@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -15,6 +16,13 @@ public class MidBossHealthUI : MonoBehaviour
     [SerializeField] private TMP_Text bossName;
     [SerializeField] private TMP_Text hpText;
 
+    //============== 데미지 잔상(흰색 바) 추가 ==============
+    [Header("데미지 잔상 (흰색 바)")]
+    [SerializeField] private Image damageFill;           // hpFill 뒤에 깔리는 흰색 바
+    [SerializeField] private float damageDelayTime = 0.5f;   // 데미지 후 흰 바가 머무는 시간(초)
+    [SerializeField] private float damageShrinkSpeed = 0.6f; // 흰 바가 줄어드는 속도 (초당 fillAmount)
+    //============== 데미지 잔상(흰색 바) 추가 끝 ==============
+
     [Header("Armor UI")]
     [SerializeField] private BossArmorUI armorUI;
 
@@ -23,8 +31,29 @@ public class MidBossHealthUI : MonoBehaviour
 
     private float maxHp;
 
+    //============== 데미지 잔상 내부 변수 ==============
+    private float targetFill = 1f;   // 현재 체력 비율 (흰 바가 따라갈 목표)
+    private float damageDelayTimer;  // 흰 바 지연 타이머
+    //============== 데미지 잔상 내부 변수 끝 ==============
+
     private CanvasGroup canvasGroup;
     private Coroutine hideCoroutine;
+
+    //============== 중간보스 이름 ==============
+    // 프리팹 이름 "Stage숫자_MidBoss"의 숫자로 이름을 고릅니다. (인덱스 0 = 스테이지 1)
+    // 예) "Stage1_MidBoss", "Stage3_MidBoss(Clone)"
+    // 이름을 바꾸고 싶으면 이 목록의 문자열만 수정하면 됩니다.
+    private static readonly string[] MidBossNames =
+    {
+        "도적단 행동대장",   // Stage1 : 성 밖의 도적단
+        "성문 파수대장",     // Stage2 : 블랙우드 성문
+        "철갑 돌격대장",     // Stage3 : 나이트테크로 무장한 병력
+        "침식 실험 감독관",  // Stage4 : 기계화 실험이 이뤄지는 연구동
+        "심층부 근위대장",   // Stage5 : 라스트보스 직전의 최심부
+    };
+
+    private static readonly Regex StagePattern =
+        new Regex(@"stage\s*_?\s*(\d+)", RegexOptions.IgnoreCase);
 
     private void Awake()
     {
@@ -51,6 +80,30 @@ public class MidBossHealthUI : MonoBehaviour
         root.SetActive(false);
     }
 
+    //============== 데미지 잔상 연출 ==============
+    // 흰 바는 지연 시간 동안 유지된 뒤, 현재 체력 위치까지 부드럽게 내려옵니다.
+    private void Update()
+    {
+        if (damageFill == null)
+            return;
+
+        if (damageFill.fillAmount <= targetFill)
+            return;
+
+        // 지연 시간 동안은 흰 바 유지
+        if (damageDelayTimer > 0f)
+        {
+            damageDelayTimer -= Time.deltaTime;
+            return;
+        }
+
+        damageFill.fillAmount = Mathf.MoveTowards(
+            damageFill.fillAmount,
+            targetFill,
+            damageShrinkSpeed * Time.deltaTime);
+    }
+    //============== 데미지 잔상 연출 끝 ==============
+
     //============== HP바 표시 ==============
 
     public void Show(string name, float currentHp, float maxHp)
@@ -69,13 +122,21 @@ public class MidBossHealthUI : MonoBehaviour
 
         this.maxHp = maxHp;
 
+        // 이름 표시: "Stage숫자_MidBoss" 형식이면 스테이지별 이름으로 바꿔서 보여줍니다.
         if (bossName != null)
-            bossName.text = name;
+            bossName.text = FormatBossName(name);
 
         float hpPercent = Mathf.Clamp01(currentHp / maxHp);
 
         if (hpFill != null)
             hpFill.fillAmount = hpPercent;
+
+        // 흰 바도 같은 위치로 맞추고 잔상 상태 초기화
+        targetFill = hpPercent;
+        damageDelayTimer = 0f;
+
+        if (damageFill != null)
+            damageFill.fillAmount = hpPercent;
 
         // HP 텍스트 갱신
         UpdateHPText(currentHp);
@@ -86,6 +147,26 @@ public class MidBossHealthUI : MonoBehaviour
             armorUI.ResetArmor();
             armorUI.UpdateArmor(hpPercent);
         }
+    }
+
+    //============== 보스 이름 변환 ==============
+    // 규칙에 맞지 않는 이름(1~5 밖의 스테이지 등)은 그대로 표시합니다.
+    private static string FormatBossName(string rawName)
+    {
+        if (string.IsNullOrEmpty(rawName))
+            return rawName;
+
+        Match stage = StagePattern.Match(rawName);
+
+        if (stage.Success
+            && int.TryParse(stage.Groups[1].Value, out int stageNumber)
+            && stageNumber >= 1
+            && stageNumber <= MidBossNames.Length)
+        {
+            return MidBossNames[stageNumber - 1];
+        }
+
+        return rawName;
     }
 
     //============== HP 갱신 ==============
@@ -99,6 +180,21 @@ public class MidBossHealthUI : MonoBehaviour
 
         if (hpFill != null)
             hpFill.fillAmount = hpPercent;
+
+        //============== 데미지 잔상 처리 ==============
+        if (hpPercent < targetFill)
+        {
+            // 데미지를 받음: 흰 바는 그대로 두고 지연 타이머 시작
+            damageDelayTimer = damageDelayTime;
+        }
+        else if (damageFill != null)
+        {
+            // 회복 등으로 체력이 늘어남: 흰 바가 체력바보다 앞서지 않도록 맞춤
+            damageFill.fillAmount = hpPercent;
+        }
+
+        targetFill = hpPercent;
+        //============== 데미지 잔상 처리 끝 ==============
 
         // HP 텍스트 갱신
         UpdateHPText(currentHp);

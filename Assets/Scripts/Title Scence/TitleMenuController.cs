@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
 using System.Collections;
@@ -64,7 +64,10 @@ public class TitleMenuController : MonoBehaviour
     // 상태 변수
     //==================================================
 
+    private AudioClip playingTitleBGM;
     private int index = 0;
+    private int lastMenuSoundIndex = -1;
+    private int lastSlotSoundIndex = -1;
 
     private bool isSelecting = false;
     private bool isOptionOpen = false;
@@ -112,6 +115,12 @@ public class TitleMenuController : MonoBehaviour
 
         yield return null;
 
+        var audioLibrary = Resources.Load<UIAudioLibrary>("Audio/UIAudioLibrary");
+        if (AudioManager.Instance != null && audioLibrary != null && audioLibrary.titleBGM != null)
+        {
+            playingTitleBGM = audioLibrary.titleBGM;
+            AudioManager.Instance.PlayBGM(playingTitleBGM);
+        }
         UpdateSelection();
     }
 
@@ -119,6 +128,14 @@ public class TitleMenuController : MonoBehaviour
     //==================================================
     // 메인 메뉴 입력
     //==================================================
+
+    private void OnDestroy()
+    {
+        var audio = AudioManager.Instance;
+        if (playingTitleBGM != null && audio != null && audio.bgmSource != null &&
+            audio.bgmSource.clip == playingTitleBGM)
+            audio.StopBGM();
+    }
 
     void Update()
     {
@@ -168,6 +185,9 @@ public class TitleMenuController : MonoBehaviour
 
     void UpdateSelection()
     {
+        if (lastMenuSoundIndex >= 0 && lastMenuSoundIndex != index)
+            UISound.Play(UISoundId.TitleNavigate);
+        lastMenuSoundIndex = index;
         Debug.Log($"UpdateSelection : {index}");
 
         for (int i = 0; i < menuChoices.Length; i++)
@@ -235,6 +255,7 @@ public class TitleMenuController : MonoBehaviour
     // 실제 새 게임 시작
     void BeginNewGame(int slot)
     {
+        UISound.Play(UISoundId.SlotConfirm);
         Debug.Log($"새 게임 시작 - 슬롯 {slot}");
 
         SaveData.Instance.currentSlot = slot;
@@ -300,6 +321,9 @@ public class TitleMenuController : MonoBehaviour
     // 현재 선택된 슬롯 표시
     void UpdateLoadSelection()
     {
+        if (isLoadOpen && lastSlotSoundIndex >= 0 && lastSlotSoundIndex != index)
+            UISound.Play(UISoundId.SlotNavigate);
+        lastSlotSoundIndex = index;
         for (int i = 0; i < saveSlotUI.Length; i++)
         {
             saveSlotUI[i].SetSelected(i == index, isNewGameMode);
@@ -309,6 +333,7 @@ public class TitleMenuController : MonoBehaviour
     // 슬롯 메뉴 열기
     void OpenLoadMenu()
     {
+        lastSlotSoundIndex = -1;
         isLoadOpen = true;
 
         mainMenu.SetActive(false);
@@ -415,6 +440,9 @@ public class TitleMenuController : MonoBehaviour
     // 슬롯 메뉴 닫기
     void CloseLoadMenu()
     {
+        UISound.Play(UISoundId.Cancel);
+        lastMenuSoundIndex = -1;
+        lastSlotSoundIndex = -1;
         isLoadOpen = false;
 
         loadPanel.SetActive(false);
@@ -478,6 +506,7 @@ public class TitleMenuController : MonoBehaviour
     // 확인창 열기
     void OpenConfirmation(ConfirmationType type, string message)
     {
+        if (!isConfirmationOpen) UISound.Play(UISoundId.DialogOpen);
         confirmationType = type;
 
         confirmationText.text = message;
@@ -550,6 +579,7 @@ public class TitleMenuController : MonoBehaviour
             return;
 
         SaveManager.Instance.Delete(deleteTargetSlot);
+        UISound.Play(UISoundId.DeleteConfirm);
 
         Debug.Log($"슬롯 {deleteTargetSlot} 삭제 완료");
 
@@ -598,6 +628,7 @@ public class TitleMenuController : MonoBehaviour
     // 확인 취소
     void CancelConfirmation()
     {
+        UISound.Play(UISoundId.Cancel);
         confirmationType = ConfirmationType.None;
 
         deleteTargetSlot = -1;
@@ -633,6 +664,7 @@ public class TitleMenuController : MonoBehaviour
 
     public void CloseSetting()
     {
+        lastMenuSoundIndex = -1;
         isOptionOpen = false;
 
         if (optionController != null)
@@ -662,6 +694,7 @@ public class TitleMenuController : MonoBehaviour
             return;
         }
 
+        UISound.Play(UISoundId.SlotConfirm);
         SaveData.Instance.currentSlot = slot;
 
         SaveManager.Instance.Load(slot);

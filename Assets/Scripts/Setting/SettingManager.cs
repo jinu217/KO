@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
@@ -30,6 +30,10 @@ public class SettingManager : MonoBehaviour
     public TMP_Dropdown displayModeDropdown;
 
     private Resolution[] resolutions;
+    private int appliedResolutionIndex = -1;
+    private int appliedDisplayMode = -1;
+    private bool settingsLoaded;
+    private float lastVolumeSoundTime = float.NegativeInfinity;
 
     //====================================================
     // FIXED ASPECT RATIO
@@ -48,6 +52,7 @@ public class SettingManager : MonoBehaviour
         InitializeResolution();
         InitializeDisplayMode();
         LoadSettings();
+        settingsLoaded = true;
     }
 
     //====================================================
@@ -179,17 +184,33 @@ public class SettingManager : MonoBehaviour
 
     public void SetMaster(float value)
     {
+        if (AudioManager.Instance == null) return;
+        bool changed = !Mathf.Approximately(AudioManager.Instance.GetMasterVolume(), Mathf.Clamp01(value));
         AudioManager.Instance.SetMasterVolume(value);
+        if (changed) PlayVolumeAdjustment();
     }
 
     public void SetBGM(float value)
     {
+        if (AudioManager.Instance == null) return;
+        bool changed = !Mathf.Approximately(AudioManager.Instance.GetBGMVolume(), Mathf.Clamp01(value));
         AudioManager.Instance.SetBGMVolume(value);
+        if (changed) PlayVolumeAdjustment();
     }
 
     public void SetSFX(float value)
     {
+        if (AudioManager.Instance == null) return;
+        bool changed = !Mathf.Approximately(AudioManager.Instance.GetSFXVolume(), Mathf.Clamp01(value));
         AudioManager.Instance.SetSFXVolume(value);
+        if (changed) PlayVolumeAdjustment();
+    }
+
+    private void PlayVolumeAdjustment()
+    {
+        if (!settingsLoaded || Time.unscaledTime - lastVolumeSoundTime < 0.14f) return;
+        lastVolumeSoundTime = Time.unscaledTime;
+        UISound.Play(UISoundId.VolumeAdjust);
     }
 
     //====================================================
@@ -206,6 +227,10 @@ public class SettingManager : MonoBehaviour
 
         Resolution res = resolutions[index];
 
+        if (settingsLoaded && appliedResolutionIndex != index)
+            UISound.Play(UISoundId.DisplayAdjust);
+        appliedResolutionIndex = index;
+
         Screen.SetResolution(
             res.width,
             res.height,
@@ -217,6 +242,10 @@ public class SettingManager : MonoBehaviour
 
     public void SetDisplayMode(int mode)
     {
+        if (mode < 0 || mode > 2) return;
+        if (settingsLoaded && appliedDisplayMode != mode)
+            UISound.Play(UISoundId.DisplayAdjust);
+        appliedDisplayMode = mode;
         switch (mode)
         {
             case 0:

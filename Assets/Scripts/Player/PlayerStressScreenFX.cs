@@ -105,6 +105,8 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
     void Update()
     {
         zoomAmount = 0;
+
+        //============== 대상(플레이어/장비/카메라) 탐색 ==============
         if (Time.unscaledTime >= nextFind)
         {
             nextFind = Time.unscaledTime + .5f;
@@ -119,9 +121,12 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
         }
         bool testing = testRoom != null && testRoom.isActiveAndEnabled;
         pulseCamera = testing ? testRoom.TestCamera : Camera.main;
+
+        //============== [수정] 효과 표시 조건 ==============
+        // 기존: && Time.timeScale > .001f && (testing || inventory == null || !inventory.IsOpen)
+        // → 정지패널/인벤토리를 열면 효과가 꺼지던 원인이라 제거
         bool visible = settings != null && settings.effectsEnabled && settings.intensity > 0
-            && (testing ? testRoom.previewScreenEffects : player != null && player.isActiveAndEnabled && player.currentHp > 0)
-            && Time.timeScale > .001f && (testing || inventory == null || !inventory.IsOpen);
+            && (testing ? testRoom.previewScreenEffects : player != null && player.isActiveAndEnabled && player.currentHp > 0);
         if (!visible)
         {
             StopDistortion();
@@ -133,8 +138,11 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
 #if UNITY_EDITOR
         if (preview) { count = previewMachineCount; bpm = previewBpm; }
 #endif
-        float dt = Time.deltaTime;
-        float blend = 1 - Mathf.Exp(-dt * 4);
+
+        //============== [수정] 정지 상태 판단 및 시간 값 ==============
+        bool paused = Time.timeScale <= .001f;
+        float dt = Time.deltaTime;                            // 정지 중에는 0 → 박동 위상이 멈춤
+        float blend = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 4); // 정지 중에도 효과 강도가 반영되도록 unscaled 사용
         machineAmount = Mathf.Lerp(machineAmount, settings.machineNoise ? Mathf.Clamp01(count / 5f) : 0, blend);
         redAmount = Mathf.Lerp(redAmount, settings.machineRed ? Mathf.Clamp01(count / 5f) : 0, blend);
         float target = settings.heartbeat ? Mathf.InverseLerp(settings.pulseStartBpm,
@@ -149,6 +157,8 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
             if (canvas != null) canvas.enabled = false;
             return;
         }
+
+        //============== 오버레이 / 노이즈 텍스처 ==============
         if (canvas == null) BuildOverlay();
         canvas.enabled = true;
         Rect viewport = testing && pulseCamera != null ? pulseCamera.rect : new Rect(0, 0, 1, 1);
@@ -188,7 +198,7 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
         }
         float beat = .5f - .5f * Mathf.Cos(phase * Mathf.PI * 2);
         float zoomBeat = .5f - .5f * Mathf.Cos(zoomPhase * Mathf.PI * 2);
-        zoomAmount = Mathf.Clamp(settings.pulseZoom, 0, .025f) * tension * zoomBeat * strength;
+        zoomAmount = paused ? 0 : Mathf.Clamp(settings.pulseZoom, 0, .025f) * tension * zoomBeat * strength;
         if (pulseMaterial != null) pulseMaterial.SetFloat("_Expansion", beat * tension);
         Color color = settings.pulseColor;
         // Edge opacity stays steady; the shader expands a faint inner glow.

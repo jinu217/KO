@@ -812,6 +812,7 @@ GameObject:
   - component: {fileID: 5591299394994831371}
   - component: {fileID: 4779578397157041746}
   - component: {fileID: 241986031425394755}
+  - component: {fileID: 1000597033375049428}
   m_Layer: 11
   m_Name: Stage1_MainBoss
   m_TagString: MainBoss
@@ -1040,7 +1041,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c5eedb97f8bef444872492dc8767078, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CoinReward
-  coinAmount: 200
+  coinAmount: 70
 --- !u!114 &241986031425394755
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1178,6 +1179,25 @@ MonoBehaviour:
   comboTimings: []
   overrides: []
   chaseStartDelay: 0.3
+--- !u!114 &1000597033375049428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4196881363146405425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0396de420ad90a4ea22b6d824089a0b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossHitFeedback
+  flashDuration: 0.14
+  flashCount: 1
+  flashMaterialOverride: {fileID: 0}
+  useHitStop: 1
+  hitStopDuration: 0.04
+  animator: {fileID: 0}
+  spriteRenderers: []
 --- !u!1 &6319042723519057792
 GameObject:
   m_ObjectHideFlags: 0
