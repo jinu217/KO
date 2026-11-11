@@ -452,15 +452,38 @@ public class EndingSceneController : MonoBehaviour
                 };
 
             case EndingType.BadEnding:
-                return new List<string>
-                {
-                    "기계가 내 이성을 앗아갔다... 내가 그들을 전부 도살했다. 나의 형... 영애... 그들의 피가 내 손에 묻었으나, 아무것도 느껴지지 않았다.",
-                    "이제, 기사들이 내가 되어버린 이 괴물을 토벌하기 위해 찾아왔다. 나에게 구원이란 없다."
-                };
+            {
+                //============== 베드엔딩 : 기계장비 5개일 때만 첫 문장 표시 ==============
+                List<string> paragraphs = new List<string>();
+
+                string firstSentence = "기계가 내 이성을 앗아갔다... ";
+                string body =
+                    "내가 그들을 전부 도살했다. 나의 형... 영애... 그들의 피가 내 손에 묻었으나, 아무것도 느껴지지 않았다.";
+
+                if (GetMachineCount() >= 5)
+                    paragraphs.Add(firstSentence + body);
+                else
+                    paragraphs.Add(body);
+
+                paragraphs.Add(
+                    "이제, 기사들이 내가 되어버린 이 괴물을 토벌하기 위해 찾아왔다. 나에게 구원이란 없다.");
+
+                return paragraphs;
+            }
 
             default:
                 return new List<string>();
         }
+    }
+
+    //============== 기계장비 개수 가져오기 ==============
+    private int GetMachineCount()
+    {
+        if (EndingManager.Instance == null)
+            return 0;
+
+        // 에디터에서 debugMachineCount를 0~5로 두면 그 값이 반환됩니다.
+        return EndingManager.Instance.MachineEquipmentCount;
     }
 
     //============== 엔딩 배경 설정 ==============
