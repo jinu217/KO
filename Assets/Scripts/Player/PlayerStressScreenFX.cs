@@ -18,12 +18,12 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
     InventoryUI inventory;
     Canvas canvas;
     RawImage noise, pulse, machineRed;
-    Material machineRedMaterial;
+    Material machineRedMaterial, pulseMaterial;
     float redAmount;
     public float CurrentMechanizationRed => redAmount;
     Texture2D[] grain;
     Texture2D vignette;
-    float nextFind, nextNoise, phase, machineAmount, tension;
+    float nextFind, nextNoise, phase, zoomPhase, machineAmount, tension;
     int frame;
     static PlayerStressScreenFX instance;
 #if UNITY_EDITOR
@@ -86,7 +86,7 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
         RestoreProjection(); zoomAmount = 0; pulseCamera = null; testRoom = null;
         StopDistortion();
         player = null; equipment = null; inventory = null;
-        nextFind = 0; machineAmount = redAmount = tension = phase = 0;
+        nextFind = 0; machineAmount = redAmount = tension = phase = zoomPhase = 0;
         if (canvas != null) canvas.enabled = false;
     }
 
@@ -114,7 +114,7 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
                 player = FindFirstObjectByType<PlayerStatus>();
                 equipment = player != null ? player.GetComponent<EquipmentManager>() : null;
                 inventory = FindFirstObjectByType<InventoryUI>();
-                phase = machineAmount = redAmount = tension = 0;
+                phase = zoomPhase = machineAmount = redAmount = tension = 0;
             }
         }
         bool testing = testRoom != null && testRoom.isActiveAndEnabled;
@@ -140,7 +140,9 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
         float target = settings.heartbeat ? Mathf.InverseLerp(settings.pulseStartBpm,
             Mathf.Max(settings.pulseStartBpm + 1, settings.pulseFullBpm), bpm) : 0;
         tension = Mathf.Lerp(tension, target, blend);
+        // One broad spatial swell per heartbeat; camera breathing stays slow.
         phase = Mathf.Repeat(phase + dt * Mathf.Clamp(bpm, 40, 220) / 60, 1);
+        zoomPhase = Mathf.Repeat(zoomPhase + dt * .6f, 1);
         if (machineAmount < .001f && redAmount < .001f && tension < .001f)
         {
             StopDistortion();
@@ -152,9 +154,11 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
         Rect viewport = testing && pulseCamera != null ? pulseCamera.rect : new Rect(0, 0, 1, 1);
         noise.rectTransform.anchorMin = pulse.rectTransform.anchorMin = machineRed.rectTransform.anchorMin = viewport.min;
         noise.rectTransform.anchorMax = pulse.rectTransform.anchorMax = machineRed.rectTransform.anchorMax = viewport.max;
+        // Five equal slots: early equipment stays subtle; full load reaches the configured maximum.
+        float noiseLevel = Mathf.Pow(machineAmount, 1.35f);
         if (Time.unscaledTime >= nextNoise)
         {
-            float noiseRate = Mathf.Clamp(settings.noiseFramesPerSecond, 2, 24) * Mathf.Lerp(.45f, 1, machineAmount);
+            float noiseRate = Mathf.Clamp(settings.noiseFramesPerSecond, 2, 24) * Mathf.Lerp(.45f, 1, noiseLevel);
             nextNoise = Time.unscaledTime + 1 / noiseRate;
             // A longer deterministic sequence, independent of combat's random stream and BPM.
             noise.texture = grain[(frame * 5 + frame / 7) % grain.Length];
@@ -163,13 +167,13 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
         float strength = Mathf.Clamp01(settings.intensity);
         if(machineRedMaterial != null)
         {
-            machineRedMaterial.SetFloat("_Progress", redAmount);
+            machineRedMaterial.SetFloat("_Progress", Mathf.Pow(redAmount, 1.35f));
             Color red = settings.machineRedColor;
-            red.a = Mathf.Clamp(settings.machineRedOpacity, 0, .4f) * strength;
+            red.a = Mathf.Clamp(settings.machineRedOpacity, 0, .25f) * redAmount * strength;
             machineRed.color = red;
         }
         noise.color = new Color(.9f, .95f, 1,
-            Mathf.Clamp(settings.noiseOpacity, 0, .18f) * machineAmount * strength);
+            Mathf.Clamp(settings.noiseOpacity, 0, .18f) * noiseLevel * strength);
         var style = testing ? testRoom.previewNoiseStyle : settings.noiseStyle;
         if (style == MachineNoiseStyle.Static || machineAmount < .001f || pulseCamera == null)
             StopDistortion();
@@ -178,25 +182,21 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
             if (distortion != null && distortion.gameObject != pulseCamera.gameObject)
             { distortion.enabled = false; Destroy(distortion); distortion = null; }
             if (distortion == null) distortion = pulseCamera.gameObject.AddComponent<MachineNoisePostProcess>();
-            float rate = Mathf.Clamp(settings.noiseFramesPerSecond, 2, 24) * Mathf.Lerp(.45f, 1, machineAmount);
-            if (distortion.Configure(style, machineAmount * strength * Mathf.Clamp(settings.noiseOpacity / .11f, 0, 1.64f), rate))
+            float rate = Mathf.Clamp(settings.noiseFramesPerSecond, 2, 24) * Mathf.Lerp(.45f, 1, noiseLevel);
+            if (distortion.Configure(style, noiseLevel * strength * Mathf.Clamp(settings.noiseOpacity / .11f, 0, 1.64f), rate))
                 noise.color = Color.clear;
         }
-        float beat = Beat(phase, 0, .23f) + .55f * Beat(phase, .30f, .19f);
-        zoomAmount = Mathf.Clamp(settings.pulseZoom, 0, .025f) * tension * beat * strength;
+        float beat = .5f - .5f * Mathf.Cos(phase * Mathf.PI * 2);
+        float zoomBeat = .5f - .5f * Mathf.Cos(zoomPhase * Mathf.PI * 2);
+        zoomAmount = Mathf.Clamp(settings.pulseZoom, 0, .025f) * tension * zoomBeat * strength;
+        if (pulseMaterial != null) pulseMaterial.SetFloat("_Expansion", beat * tension);
         Color color = settings.pulseColor;
-        color.a = Mathf.Clamp(settings.pulseOpacity, 0, .25f) * tension * beat * strength;
+        // Edge opacity stays steady; the shader expands a faint inner glow.
+        color.a = Mathf.Clamp(settings.pulseOpacity, 0, .25f) * tension * strength;
         pulse.color = color;
     }
     void StopDistortion() { if (distortion != null) distortion.enabled = false; }
 
-    static float Beat(float p, float start, float width)
-    {
-        float t = (p - start) / width;
-        if (t <= 0 || t >= 1) return 0;
-        float s = Mathf.Sin(t * Mathf.PI);
-        return s * s;
-    }
     void BuildOverlay()
     {
         var go = new GameObject("Stress FX Overlay", typeof(RectTransform), typeof(Canvas));
@@ -218,6 +218,13 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
         }
         noise = MakeImage("Machine static noise", grain[0]);
         pulse = MakeImage("BPM edge pulse", vignette);
+        var pulseShader = Resources.Load<Shader>("BpmPulseGlow");
+        if (pulseShader != null && pulseShader.isSupported)
+        {
+            pulseMaterial = new Material(pulseShader) { hideFlags = HideFlags.DontSave };
+            pulse.texture = Texture2D.whiteTexture;
+            pulse.material = pulseMaterial;
+        }
     }
     RawImage MakeImage(string label, Texture texture)
     {
@@ -278,5 +285,6 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
         if (grain != null) foreach (var texture in grain) if (texture != null) Destroy(texture);
         if (vignette != null) Destroy(vignette);
         if (machineRedMaterial != null) Destroy(machineRedMaterial);
+        if (pulseMaterial != null) Destroy(pulseMaterial);
     }
 }

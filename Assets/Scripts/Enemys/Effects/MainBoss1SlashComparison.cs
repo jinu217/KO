@@ -46,7 +46,7 @@ public sealed class MainBoss1SlashComparison : ScriptableObject
         float t=horizontal?p/2:Mathf.Clamp01(p-(a==2?0:1));
         var from=basicAttackPoses[a];var to=basicAttackPoses[b];
         Vector2 av=from.tip-from.grip,bv=to.tip-to.grip;
-        float ar=horizontal?av.magnitude:av.magnitude;
+        float ar=av.magnitude;
         float br=new Vector2(bv.x,bv.y/aspect).magnitude;
         float aa=horizontal?180:a==2?90:Mathf.Atan2(av.y,av.x)*Mathf.Rad2Deg;
         float ba=Mathf.Atan2(bv.y/aspect,bv.x)*Mathf.Rad2Deg;
@@ -96,3 +96,4 @@ public sealed class MainBoss1SlashComparison : ScriptableObject
         return effect != null && (effect.sheet != null || effect.frames != null && effect.frames.Length > 0) ? effect : fallback;
     }
 }
+

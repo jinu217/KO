@@ -72,7 +72,9 @@ public sealed class MainBoss1AttackSlash : MonoBehaviour
         sprite.sortingLayerID=blade.sortingLayerID;sprite.sortingOrder=blade.sortingOrder-1;
         sprite.transform.position=blade.transform.position;sprite.transform.rotation=Quaternion.identity;sprite.transform.localScale=Vector3.one;
         sprite.color=Color.white;
-        float alpha=.85f*Mathf.SmoothStep(0,1,Mathf.Clamp01(swingAge/.65f))*Mathf.Clamp01(3-swingAge);
+        // Let the horizontal finish settle briefly, then clear by f9 as before.
+        float fade=hit==0 ? 1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.2f,3,swingAge)) : Mathf.Clamp01(3-swingAge);
+        float alpha=.85f*Mathf.SmoothStep(0,1,Mathf.Clamp01(swingAge/.65f))*fade;
         BossSlashSweepVisual.SweepPose? pose=null;
         if(MainBoss1SlashComparison.Settings!=null && MainBoss1SlashComparison.Settings.TryBasicSweep(hit==0,swingAge,motionSpace,out var authored))pose=authored;
         BossSlashSweepVisual.Draw(sprite,blade,hit==0?BossSlashSweepVisual.Plane.Horizontal:BossSlashSweepVisual.Plane.Down,

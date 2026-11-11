@@ -50,7 +50,7 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
         Vector3 delta=bladeTip-grip;
         float sign=facing<0?-1:1;
         float aspect=plane==Plane.Horizontal?.28f:1f;
-        if(plane==Plane.Horizontal && !progress.HasValue)
+        if(plane==Plane.Horizontal && !pose.HasValue)
             aspect=Mathf.Max(aspect,Mathf.Abs(delta.y)/Mathf.Max(.001f,delta.magnitude));
         Vector2 projected=new Vector2(delta.x*sign,delta.y/aspect);
         float radius=projected.magnitude;
@@ -83,9 +83,14 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
         {
             float angle=Mathf.Lerp(start,end,i/(float)Segments)*Mathf.Deg2Rad;
             Vector3 radial=new Vector3(Mathf.Cos(angle)*sign,Mathf.Sin(angle)*aspect,0)*radius;
+            // Fill the horizontal ribbon inward, especially behind its head.
+            // Its outer trajectory and tapered blade contact stay unchanged.
+            float ribbonWidth=widths[i];
+            if(plane==Plane.Horizontal)
+                ribbonWidth*=1.25f+.15f*Mathf.SmoothStep(0,1,i/(float)Segments);
             for(int j=0;j<=Rings;j++)
             {
-                Vector3 point=grip+radial*(1-widths[i]*(1-j/(float)Rings));
+                Vector3 point=grip+radial*(1-ribbonWidth*(1-j/(float)Rings));
                 vertices[index]=transform.InverseTransformPoint(point);colors[index++]=color;
                 if(i==Segments && j==Rings)LeadingTip=point;
             }
@@ -184,4 +189,5 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
         else{if(mesh!=null)DestroyImmediate(mesh);if(material!=null)DestroyImmediate(material);}
     }
 }
+
 

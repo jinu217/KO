@@ -20,13 +20,13 @@ public sealed class PlayerStressFXSettings : ScriptableObject
     [Range(2, 24)] public float noiseFramesPerSecond = 20;
     [Header("기계 장비: 가장자리에서 중앙으로 번지는 붉은빛")]
     public bool machineRed = true;
-    [Range(0, .4f)] public float machineRedOpacity = .4f;
+    [Range(0, .25f)] public float machineRedOpacity = .25f;
     public Color machineRedColor = new Color(.65f, .015f, .025f, 1);
-    [Header("BPM: 화면 확대 박동 + 가장자리 붉은빛")]
+    [Header("BPM: 은은한 붉은빛 유지 + 박동에 따른 빛 확산")]
     public bool heartbeat = true;
-    [Range(0, .25f)] public float pulseOpacity = .22f;
-    [Range(0, .025f)] public float pulseZoom = .012f;
+    [Range(0, .25f)] public float pulseOpacity = .12f;
+    [Range(0, .025f)] public float pulseZoom = .002f;
     public float pulseStartBpm = 130;
     public float pulseFullBpm = 200;
-    public Color pulseColor = new Color(.5f, .035f, .05f, 1);
+    public Color pulseColor = new Color(.72f, .025f, .04f, 1);
 }
