@@ -4,7 +4,6 @@ using System.IO;
 
 public class MainBoss1_Attack2Generator
 {
-    const string SAVE_PATH = "Assets/Animations/MainBoss 1";
     const string CLIP_NAME = "MainBoss1_Attack2";
     const float FRAME_RATE = 12f;
     const int TOTAL_FRAMES = 36;
@@ -225,29 +224,30 @@ public class MainBoss1_Attack2Generator
     [MenuItem("Tools/1/MainBoss 1/Generate Attack2")]
     public static void Generate()
     {
-        if (!AssetDatabase.IsValidFolder(SAVE_PATH))
-        {
-            if (!AssetDatabase.IsValidFolder("Assets/Animations"))
-                AssetDatabase.CreateFolder("Assets", "Animations");
-            AssetDatabase.CreateFolder("Assets/Animations", "MainBoss 1");
-        }
-
         var clip = new AnimationClip { frameRate = FRAME_RATE };
         clip.name = CLIP_NAME;
         var s = AnimationUtility.GetAnimationClipSettings(clip);
-        s.loopTime = true;
+        s.loopTime = false;
         AnimationUtility.SetAnimationClipSettings(clip, s);
 
         void C(string path, string prop, float[] vals)
         {
             var keys = new Keyframe[TOTAL_FRAMES + 1];
             for (int i = 0; i < TOTAL_FRAMES; i++) keys[i] = new Keyframe(i / FRAME_RATE, vals[i]);
-            keys[TOTAL_FRAMES] = new Keyframe(DUR, vals[0]);
+            keys[TOTAL_FRAMES] = new Keyframe(DUR, vals[TOTAL_FRAMES - 1]);
             var curve = new AnimationCurve(keys);
             for (int i = 0; i < curve.keys.Length; i++)
             {
                 AnimationUtility.SetKeyLeftTangentMode(curve, i, AnimationUtility.TangentMode.Auto);
                 AnimationUtility.SetKeyRightTangentMode(curve, i, AnimationUtility.TangentMode.Auto);
+            }
+            // This is a one-shot combo. Hold the recovered pose at f36;
+            // copying f0 here snaps both arms back into the first windup.
+            for(int i=TOTAL_FRAMES-1;i<=TOTAL_FRAMES;i++)
+            {
+                AnimationUtility.SetKeyLeftTangentMode(curve,i,AnimationUtility.TangentMode.Free);
+                AnimationUtility.SetKeyRightTangentMode(curve,i,AnimationUtility.TangentMode.Free);
+                var key=curve[i];key.inTangent=0;key.outTangent=0;curve.MoveKey(i,key);
             }
             clip.SetCurve(path, typeof(Transform), prop, curve);
         }
@@ -257,7 +257,7 @@ public class MainBoss1_Attack2Generator
         {
             var keys = new Keyframe[TOTAL_FRAMES + 1];
             for (int i = 0; i < TOTAL_FRAMES; i++) keys[i] = new Keyframe(i / FRAME_RATE, vals[i]);
-            keys[TOTAL_FRAMES] = new Keyframe(DUR, vals[0]);
+            keys[TOTAL_FRAMES] = new Keyframe(DUR, vals[TOTAL_FRAMES - 1]);
             var curve = new AnimationCurve(keys);
             var linearSet = new System.Collections.Generic.HashSet<int>(linearFrames);
             for (int i = 0; i < curve.keys.Length; i++)
@@ -272,6 +272,14 @@ public class MainBoss1_Attack2Generator
                     AnimationUtility.SetKeyLeftTangentMode(curve, i, AnimationUtility.TangentMode.Auto);
                     AnimationUtility.SetKeyRightTangentMode(curve, i, AnimationUtility.TangentMode.Auto);
                 }
+            }
+            // This is a one-shot combo. Hold the recovered pose at f36;
+            // copying f0 here snaps both arms back into the first windup.
+            for(int i=TOTAL_FRAMES-1;i<=TOTAL_FRAMES;i++)
+            {
+                AnimationUtility.SetKeyLeftTangentMode(curve,i,AnimationUtility.TangentMode.Free);
+                AnimationUtility.SetKeyRightTangentMode(curve,i,AnimationUtility.TangentMode.Free);
+                var key=curve[i];key.inTangent=0;key.outTangent=0;curve.MoveKey(i,key);
             }
             clip.SetCurve(path, typeof(Transform), prop, curve);
         }
@@ -319,7 +327,7 @@ public class MainBoss1_Attack2Generator
         C(THIGH_B, "localEulerAngles.z", TB_ROT);
         C(CALF_B, "localEulerAngles.z", CB_ROT);
 
-        string assetPath = $"{SAVE_PATH}/{CLIP_NAME}.anim";
+        string assetPath = MainBoss1_ClipPaths.SourcePath(CLIP_NAME);
         var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(assetPath);
         if (existing != null) { EditorUtility.CopySerialized(clip, existing); existing.name = CLIP_NAME; AssetDatabase.SaveAssets(); }
         else { AssetDatabase.CreateAsset(clip, assetPath); AssetDatabase.SaveAssets(); }

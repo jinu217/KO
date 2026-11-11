@@ -45,8 +45,8 @@ public static class MainBoss1_LocomotionGenerator
             folder = Path.GetDirectoryName(p).Replace('\\', '/');
         }
         if (folder == null) { Debug.LogError("MainBoss 1_AC를 찾을 수 없습니다."); return; }
-        Save(Build(false), folder + "/MainBoss1_Walk.anim");
-        Save(Build(true), folder + "/MainBoss1_Chase.anim");
+        Save(Build(false), MainBoss1_ClipPaths.SourcePath("MainBoss1_Walk"));
+        Save(Build(true), MainBoss1_ClipPaths.SourcePath("MainBoss1_Chase"));
         AssetDatabase.SaveAssets();
         MainBoss1_AnimatorSetup.Setup();
         Debug.Log("[MainBoss1] Walk 1.2초 / Chase 0.88초 생성 및 연결 완료.");

@@ -612,10 +612,12 @@ public static class BossClipEffectsSetup
             }
         }
     }
+    public static void EndPreview() { ClearPreview(); }
     static void ClearPreview()
     { if (preview != null) preview.Release(); preview = null; }
     static void UpdatePreview()
     {
+        if(CombatFXScenePreview.ExternalClockActive)return;
         if (EditorApplication.isPlayingOrWillChangePlaymode || !AnimationMode.InAnimationMode()) { ClearPreview(); return; }
         var window = Resources.FindObjectsOfTypeAll<AnimationWindow>().FirstOrDefault(w => w.animationClip != null);
         var selected = Selection.activeGameObject;

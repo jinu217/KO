@@ -14,7 +14,7 @@ public sealed class MainBoss1SlashComparisonEditor : Editor
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
-        EditorGUILayout.HelpBox("손잡이 중심의 베기 궤적을 원본 Slash 질감으로 감쌉니다. 세로베기는 큰 원호, 가로베기는 낮은 타원으로 표현합니다.",MessageType.Info);
+        EditorGUILayout.HelpBox("무기 종류와 관계없이 가로베기는 Sting, 세로베기는 Slash를 사용합니다. 기존 공격 궤적과 픽셀 표현을 유지합니다.",MessageType.Info);
         {
             foreach(string field in new[]{"verticalSlash","horizontalSlash","verticalAngle","horizontalAngle","basicAttackPoses"})
                 EditorGUILayout.PropertyField(serializedObject.FindProperty(field),true);

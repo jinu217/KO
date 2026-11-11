@@ -65,7 +65,8 @@ public sealed class BossEffects : MonoBehaviour
     void Awake() { enemy = GetComponent<MidBossController>(); body = GetComponent<Collider2D>(); if (motionAnimator == null) motionAnimator = GetComponentInChildren<Animator>(true); }
     void OnEnable() { nextDust = 0; movingTime = 0; noticed = false; previousPosition = transform.position; }
     MainBoss1AttackSlash basicSlash;
-    void OnDisable() { MainBoss1AttackSlash.Clear(ref basicSlash); EndSkill(); if (dust != null) Destroy(dust.gameObject); dust = null; }
+    MainBoss1Skill1Slash skill1Slash;
+    void OnDisable() { MainBoss1AttackSlash.Clear(ref basicSlash); MainBoss1Skill1Slash.Clear(ref skill1Slash); EndSkill(); if (dust != null) Destroy(dust.gameObject); dust = null; }
     Vector3 Center() { return body != null ? body.bounds.center : transform.position; }
     Vector3 Feet() { Vector3 p = Center(); if (body != null) p.y = body.bounds.min.y; return p; }
     void Update()
@@ -103,6 +104,7 @@ public sealed class BossEffects : MonoBehaviour
     void LateUpdate()
     {
         MainBoss1AttackSlash.UpdateRuntime(this, ref basicSlash);
+        MainBoss1Skill1Slash.UpdateRuntime(this, ref skill1Slash);
         if (enemy != null && dust != null)
             AlignTrail(dust.GetComponent<SpriteRenderer>(), MovementContact(enemy.FXDirection), enemy.FXDirection);
         if (ClipOwnsAttack) { ClearDash(); previousPosition = transform.position; return; }
@@ -435,6 +437,7 @@ public sealed class BossEffects : MonoBehaviour
         angle = 0;
         int ordinal = Ordinal(step, pulse), index = StepIndex(step);
         if (step.actionType == BossActionType.SpawnPrefab) return Kind.None;
+        if (stage == 1 && mainBoss && step.actionType == BossActionType.DashAttack) return Kind.None;
         if (MainBoss1SlashComparison.UseOriginal(this))
             return MainBoss1SlashComparison.Settings.Resolve(step, skillIndex, ordinal, TotalHits(), out angle);
         if (stage == 4 && mainBoss)
@@ -562,13 +565,16 @@ public sealed class BossEffects : MonoBehaviour
                 if(info.weight > .5f && MainBoss1AttackSlash.Applies(this,info.clip)) return;
         }
         if (stage == 1 && !mainBoss && skillIndex == 1 && Ordinal(step, pulse) == 1) return;
+        if(Application.isPlaying && mainBoss && stage==1 && skillIndex==0 && Ordinal(step,pulse)==2 && motionAnimator!=null)
+            foreach(var info in motionAnimator.GetCurrentAnimatorClipInfo(0))
+                if(info.weight>.5f && MainBoss1Skill1Slash.Applies(this,info.clip))return;
         Kind kind = Resolve(step, pulse, out float angle);
         Vector2 extra = Vector2.zero;
         if (overrides != null)
             foreach (var rule in overrides)
                 if (rule.skillIndex == skillIndex && rule.stepIndex == StepIndex(step) && rule.pulse == pulse)
                 { kind = rule.kind; angle = rule.angle; extra = rule.offset; break; }
-        if (kind == Kind.None) return;
+        if (kind == Kind.None || kind == Kind.Down && UsesHeavyWeapon()) return;
         // MainBoss3's sustained rotation is rendered once from its motion, not per damage tick.
         if (BossMotionFXSettings.Applies(this) && stage == 3 && step.actionType == BossActionType.PersistentHitbox) return;
         if (BossMotionFXSettings.Applies(this) && stage == 3 && step.actionType == BossActionType.DashAttack) return;
@@ -630,8 +636,9 @@ public sealed class BossEffects : MonoBehaviour
             }
             instance.transform.rotation = Quaternion.Euler(0, 0, worldAngle);
             if(!fromFist && weaponAnchor!=null)FitWeaponEffect(instance.GetComponent<SpriteRenderer>(),weaponAnchor);
+            if(!fromFist && kind==Kind.Thrust && weaponAnchor!=null)instance.FollowWeaponThrust(weaponAnchor);
             if(!fromFist && weaponAnchor!=null && (kind==Kind.Down || kind==Kind.Up || kind==Kind.Horizontal || kind==Kind.Spin))
-                instance.FollowWeaponSlash(weaponAnchor,kind==Kind.Horizontal || kind==Kind.Spin ? BossSlashSweepVisual.Plane.Horizontal : kind==Kind.Up ? BossSlashSweepVisual.Plane.Up : BossSlashSweepVisual.Plane.Down);
+                instance.FollowWeaponSlash(weaponAnchor,kind==Kind.Horizontal ? BossSlashSweepVisual.Plane.Horizontal : kind==Kind.Spin ? BossSlashSweepVisual.Plane.Spin : kind==Kind.Up ? BossSlashSweepVisual.Plane.Up : BossSlashSweepVisual.Plane.Down);
             if(motionMatched && stage == 2 && step.actionType == BossActionType.DashAttack)
             {
                 var sr = instance.GetComponent<SpriteRenderer>();
@@ -687,6 +694,7 @@ public sealed class BossEffects : MonoBehaviour
     public void PlayShot(Vector3 position, float direction) { } // 생성물에는 추가 FX를 붙이지 않음
     public void PlayAttack(Vector3 position, float direction, bool ranged = false)
     {
+        if(!ranged && UsesHeavyWeapon())return;
         var instance=Play(ranged ? shot : attack, position, direction, false, 1.5f);
         if(!ranged && instance!=null && weaponAnchor!=null) { FitWeaponEffect(instance.GetComponent<SpriteRenderer>(),weaponAnchor); instance.FollowWeaponSlash(weaponAnchor); }
     }

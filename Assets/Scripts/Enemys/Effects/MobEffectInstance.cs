@@ -56,8 +56,15 @@ public sealed class MobEffectInstance : MonoBehaviour
     BossWeaponSlashAttachment weaponSlash;
     public void FollowWeaponSlash(Transform weapon, BossSlashSweepVisual.Plane plane=BossSlashSweepVisual.Plane.Down)
     {
+        if(weaponSlash==null)fps*=BossSlashSweepVisual.PlaybackSpeed;
         weaponSlash=GetComponent<BossWeaponSlashAttachment>() ?? gameObject.AddComponent<BossWeaponSlashAttachment>();
         weaponSlash.Configure(spriteRenderer,weapon,plane);
+    }
+    BossWeaponThrustAttachment weaponThrust;
+    public void FollowWeaponThrust(Transform weapon)
+    {
+        weaponThrust=GetComponent<BossWeaponThrustAttachment>() ?? gameObject.AddComponent<BossWeaponThrustAttachment>();
+        weaponThrust.Configure(spriteRenderer,weapon);
     }
     Transform followAnchor;
     Vector3 anchorPoint;
@@ -75,6 +82,7 @@ public sealed class MobEffectInstance : MonoBehaviour
         if(followAnchor!=null)transform.position += followAnchor.TransformPoint(anchorPoint) - BossEffects.VisibleBounds(spriteRenderer).center;
         if(groundHeight.HasValue)transform.position+=Vector3.up*(groundHeight.Value-BossEffects.VisibleBounds(spriteRenderer).min.y);
         if(weaponSlash!=null)weaponSlash.Align();
+        if(weaponThrust!=null)weaponThrust.Align();
     }
     public void SetFacing(float direction, bool artFacesRight)
     {

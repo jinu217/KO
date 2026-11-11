@@ -27,7 +27,7 @@ public sealed class MainBoss1AttackSlash : MonoBehaviour
     public static MobEffectInstance Sample(BossEffects source, AnimationClip clip, float time, float direction, ref MainBoss1AttackSlash current)
     {
         float frame = time * 12f;
-        int ordinal = frame > 6f + .0001f && frame < 9f - .0001f ? 0 : frame > 18f + .0001f && frame < 21f - .0001f ? 1 : -1;
+        int ordinal = frame > 6f + .0001f && frame < 8.5f - .0001f ? 0 : frame > 18f + .0001f && frame < 20.5f - .0001f ? 1 : -1;
         if(!Applies(source,clip) || ordinal < 0 || source.weaponAnchor == null) { Clear(ref current); return null; }
         var weapon = source.weaponAnchor.GetComponent<SpriteRenderer>();
         if(weapon == null || weapon.sprite == null) { Clear(ref current); return null; }
@@ -46,10 +46,10 @@ public sealed class MainBoss1AttackSlash : MonoBehaviour
         }
         current.facing=direction;current.motionSpace=source.motionAnimator!=null?source.motionAnimator.transform:source.transform;
         // f6/f18 are the windup boundary; the leading arc reaches its full shape
-        // at f8/f20, then fades before f9/f21. Never stretch a sheet into recovery.
+        // at f8/f20; the last flecks clear half a frame later.
         float age = frame - (ordinal == 0 ? 6f : 18f);
         current.swingAge=age;
-        current.effect.SetManualFrame(4);
+        current.effect.SetManualFrame(Mathf.Clamp(Mathf.FloorToInt(age<=2?age*3f:6+(age-2)*8),0,9));
         current.Align();
         return current.effect;
     }
@@ -72,13 +72,13 @@ public sealed class MainBoss1AttackSlash : MonoBehaviour
         sprite.sortingLayerID=blade.sortingLayerID;sprite.sortingOrder=blade.sortingOrder-1;
         sprite.transform.position=blade.transform.position;sprite.transform.rotation=Quaternion.identity;sprite.transform.localScale=Vector3.one;
         sprite.color=Color.white;
-        // Let the horizontal finish settle briefly, then clear by f9 as before.
-        float fade=hit==0 ? 1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.2f,3,swingAge)) : Mathf.Clamp01(3-swingAge);
-        float alpha=.85f*Mathf.SmoothStep(0,1,Mathf.Clamp01(swingAge/.65f))*fade;
+        // Keep the approved contact pose; only shorten the post-contact tail.
+        float fade=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(2,2.5f,swingAge));
+        float alpha=.85f*Mathf.SmoothStep(0,1,Mathf.Clamp01(swingAge/.45f))*fade;
         BossSlashSweepVisual.SweepPose? pose=null;
         if(MainBoss1SlashComparison.Settings!=null && MainBoss1SlashComparison.Settings.TryBasicSweep(hit==0,swingAge,motionSpace,out var authored))pose=authored;
         BossSlashSweepVisual.Draw(sprite,blade,hit==0?BossSlashSweepVisual.Plane.Horizontal:BossSlashSweepVisual.Plane.Down,
-            facing,alpha,pose:pose);
+            facing,alpha,pose:pose,alignSourceHead:true);
     }
     public static Vector3 WorldTip(SpriteRenderer renderer) => BossWeaponSlashAttachment.WorldTip(renderer);
 }

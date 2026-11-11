@@ -37,6 +37,7 @@ public sealed class BossClipEffects : MonoBehaviour
     readonly Dictionary<MobEffects.Effect, Sprite[]> frames = new Dictionary<MobEffects.Effect, Sprite[]>();
     readonly HashSet<Sprite> owned = new HashSet<Sprite>();
     readonly List<SpriteRenderer> renderers = new List<SpriteRenderer>();
+    readonly Dictionary<Cue, int> cueRenderers = new Dictionary<Cue, int>();
     readonly Dictionary<Cue, Vector3> contactPositions = new Dictionary<Cue, Vector3>();
     readonly Dictionary<Track, Track> motionTracks = new Dictionary<Track, Track>();
     AnimationClip contactClip;
@@ -75,11 +76,18 @@ public sealed class BossClipEffects : MonoBehaviour
     }
     public Track Find(AnimationClip clip)
     { foreach (var t in tracks) if (t.clip == clip) return t; return null; }
+    // Spin cues historically represented both a horizontal cut and a full rotation.
+    // Pattern names and the reviewed stage-one motions distinguish them without changing cue serialization.
+    public static bool IsHorizontalCut(BossEffects source,AnimationClip clip,Cue cue)
+    {
+        if(cue.style!=Style.Spin)return false;
+        return source!=null && source.stage==1 || clip!=null && clip.name.IndexOf("Horizontal",StringComparison.OrdinalIgnoreCase)>=0;
+    }
     public void Sample(AnimationClip clip, float time, bool runtime = false, bool supplementalOnly = false)
     {
         var slashTrail=GetComponent<BossWeaponSlashTrail>();
         if(!runtime && slashTrail!=null)slashTrail.Sample(clip,time);
-        if (clip != contactClip || time < contactTime) contactPositions.Clear();
+        if (clip != contactClip || time < contactTime) {contactPositions.Clear();foreach(var old in renderers)BossSlashSweepAnchor.Reset(old);}
         contactClip = clip; contactTime = time;
         if(runtime && clip.name.StartsWith("MainBoss5_skill1") && source!=null && source.GetComponent<Stage5_MainBoss>()?.OrbitSwordActive==true)
         { ClearVisuals(); return; }
@@ -90,7 +98,8 @@ public sealed class BossClipEffects : MonoBehaviour
         // Supplemental dust must never take ownership of the existing attack FX.
         if(runtime && !track.runtime) supplementalOnly = true;
 
-        int count = 0;
+        // A continuing cue must retain its anchor when an earlier overlapping cue ends.
+        foreach(var old in renderers)if(old!=null){old.enabled=false;BossSlashSweepVisual.Hide(old); }
         float facing = transform.lossyScale.x < 0 ? -1 : 1;
         if (runtime && source != null)
         {
@@ -99,6 +108,9 @@ public sealed class BossClipEffects : MonoBehaviour
         }
         foreach (var cue in track.cues)
         {
+            // Heavy slams emit ground contact only; keep their cues as timing markers.
+            if(cue.style==Style.Down && source!=null && source.UsesHeavyWeapon())continue;
+            if(MainBoss1Skill1Slash.Applies(source,clip) && cue.style==Style.Spin && Mathf.Abs(cue.time-2f)<.01f)continue;
             if (supplementalOnly && cue.style != Style.Buff && cue.style != Style.Sand && !(motionMatched && cue.motionOnly)) continue;
             if (runtime && clip.name.StartsWith("MidBoss 1") && cue.style != Style.Buff && cue.style != Style.Sand) continue;
             if((cue.style==Style.Spin || cue.style==Style.Down || cue.style==Style.Up) && slashTrail!=null && slashTrail.CoversImpact(clip,cue.time))continue;
@@ -117,11 +129,24 @@ public sealed class BossClipEffects : MonoBehaviour
             if (sheet.Length == 0) continue;
             bool combat = cue.style <= Style.Punch;
             float fps = Mathf.Max(1, effect.fps) * (combat ? 1.5f : 1);
+            bool slash = weapon!=null && (cue.style==Style.Down || cue.style==Style.Up || cue.style==Style.Spin
+                || motionMatched && motionKind==BossEffects.Kind.Horizontal);
+            float visualDuration=cue.duration;
+            if(slash)
+            {
+                fps*=BossSlashSweepVisual.PlaybackSpeed;
+                // Never hold the last sheet cell for the remainder of a long cue.
+                // Sustained looping attacks retain their authored attack interval.
+                if(!cue.loop)visualDuration=Mathf.Min(cue.duration/BossSlashSweepVisual.PlaybackSpeed,sheet.Length/fps);
+                if(age>=visualDuration)continue;
+            }
             int frame = Mathf.FloorToInt(Mathf.Max(0, age) * fps);
             frame = cue.loop ? frame % sheet.Length : Mathf.Min(frame, sheet.Length - 1);
             float cueFacing = cue.weaponSide && weapon != null && body != null
                 ? (weapon.position.x >= body.position.x ? 1 : -1) : facing * (cue.backwards ? -1 : 1);
-            SpriteRenderer sr = Renderer(count++);
+            if(!cueRenderers.TryGetValue(cue,out int slot))
+            {slot=renderers.Count;cueRenderers.Add(cue,slot);}
+            SpriteRenderer sr = Renderer(slot);
             sr.enabled = true; sr.sprite = sheet[frame];
             sr.flipX = effect.artFacesRight ? cueFacing < 0 : cueFacing > 0; sr.flipY = effect.flipY;
             sr.sortingLayerID = SortingLayer.NameToID("Front"); sr.sortingOrder = sortingOrder;
@@ -145,10 +170,7 @@ public sealed class BossClipEffects : MonoBehaviour
                 var blade = weapon.GetComponent<SpriteRenderer>();
                 if (blade != null && blade.sprite != null)
                 {
-                    var bounds = blade.sprite.bounds;
-                    Vector3 a = weapon.TransformPoint(new Vector3(bounds.center.x, bounds.min.y, 0));
-                    Vector3 b = weapon.TransformPoint(new Vector3(bounds.center.x, bounds.max.y, 0));
-                    position = a.y < b.y ? a : b;
+                    position = BossWeaponSlashAttachment.WorldTip(blade);
                 }
             }
             Vector2 offset = cue.offset + effect.offset;
@@ -161,7 +183,7 @@ public sealed class BossClipEffects : MonoBehaviour
                 if (!runtime) position = PreviewContact(clip, cue.time, position);
 #endif
                 if (clip.name.StartsWith("MidBoss 1")) position.x -= .8f;
-                if(cue.groundContact) position.y = GroundHeight(position);
+                if(cue.groundContact || source!=null && source.UsesHeavyWeapon()) position.y = GroundHeight(position);
                 if (runtime && contactPositions.TryGetValue(cue, out var contact)) position = contact;
                 else contactPositions[cue] = position;
             }
@@ -193,16 +215,20 @@ public sealed class BossClipEffects : MonoBehaviour
                 sr.transform.position += Vector3.up * (position.y - BossEffects.VisibleBounds(sr).min.y);
             Color color = cue.style == Style.Buff && cue.buffKind != BuffKind.Legacy ? new Color(1,1,1,.8f) :
                 cue.style == Style.Buff && !clip.name.StartsWith("MidBoss 1") ? new Color(.55f, .85f, 1, .55f) : Color.white;
-            color.a *= Mathf.Clamp01((cue.duration - age) / Mathf.Min(.12f, cue.duration * .35f));
+            color.a *= Mathf.Clamp01((visualDuration - age) / (slash ? Mathf.Min(.035f,visualDuration*.18f) : Mathf.Min(.12f,cue.duration*.35f)));
             sr.color = color;
+            if(cue.style==Style.Thrust && weapon!=null)BossWeaponThrustAttachment.Apply(sr,weapon.GetComponent<SpriteRenderer>());
             if(weapon!=null && (cue.style==Style.Down || cue.style==Style.Up || cue.style==Style.Spin
                 || motionMatched && motionKind==BossEffects.Kind.Horizontal))
             {
-                float? sweep=slashTrail!=null && slashTrail.TrySweepDegrees(clip,Mathf.Max(0,cue.time-.075f),cue.time+cue.duration,time,out float travel)?travel:(float?)null;
-                BossWeaponSlashAttachment.Apply(sr,weapon.GetComponent<SpriteRenderer>(),plane:cue.style==Style.Spin ? BossSlashSweepVisual.Plane.Horizontal : cue.style==Style.Up ? BossSlashSweepVisual.Plane.Up : BossSlashSweepVisual.Plane.Down,sweepDegrees:sweep);
+                var plane=cue.style==Style.Spin ? (IsHorizontalCut(source,clip,cue)?BossSlashSweepVisual.Plane.Horizontal:BossSlashSweepVisual.Plane.Spin) : cue.style==Style.Up ? BossSlashSweepVisual.Plane.Up : BossSlashSweepVisual.Plane.Down;
+                BossSlashSweepVisual.SweepPose? fixedPose=null;float reveal=Mathf.Clamp01(age/Mathf.Max(.001f,cue.duration)*3);
+                if(slashTrail!=null && slashTrail.TryStationarySweep(clip,Mathf.Max(0,cue.time-.075f),cue.time+cue.duration*.65f,time,plane,out var path,out float growth))
+                {fixedPose=path;reveal=growth;}
+                BossSlashSweepAnchor.Apply(sr,weapon.GetComponent<SpriteRenderer>(),plane,cue,0,age,reveal,fixedPose);
             }
         }
-        for (int i = count; i < renderers.Count; i++) if (renderers[i] != null) { renderers[i].enabled = false;BossSlashSweepVisual.Hide(renderers[i]); }
+        foreach(var old in renderers)if(old!=null && !old.enabled)BossSlashSweepVisual.Hide(old,true);
     }
     Track MotionTrack(Track track)
     {
@@ -229,6 +255,7 @@ public sealed class BossClipEffects : MonoBehaviour
             var hit = Physics2D.Raycast(new Vector2(contact.x, floor + .75f), Vector2.down, 1.5f, controller.wallLayer);
             if(hit.collider != null) return hit.point.y;
         }
+        if(collider != null)return floor;
         if(feet != null)
         {
             var foot = feet.GetComponent<SpriteRenderer>();
@@ -266,10 +293,8 @@ public sealed class BossClipEffects : MonoBehaviour
             }
             matrix *= Matrix4x4.TRS(p, Quaternion.Euler(e), scale);
         }
-        var bounds = blade.sprite.bounds;
-        Vector3 a = matrix.MultiplyPoint3x4(new Vector3(bounds.center.x, bounds.min.y, 0));
-        Vector3 b = matrix.MultiplyPoint3x4(new Vector3(bounds.center.x, bounds.max.y, 0));
-        return a.y < b.y ? a : b;
+        Vector3 localTip=blade.transform.InverseTransformPoint(BossWeaponSlashAttachment.WorldTip(blade));
+        return matrix.MultiplyPoint3x4(localTip);
     }
 #endif
     MobEffects.Effect BuffEffect(BuffKind kind)
@@ -333,12 +358,12 @@ public sealed class BossClipEffects : MonoBehaviour
         return renderers[index];
     }
     public void ClearVisuals()
-    { foreach (var sr in renderers) if (sr != null) {sr.enabled = false;BossSlashSweepVisual.Hide(sr);} }
+    { foreach (var sr in renderers) if (sr != null) {sr.enabled = false;BossSlashSweepVisual.Hide(sr,true);} }
     public void Release()
     {
         foreach (var sr in renderers) if (sr != null) Dispose(sr.gameObject);
         contactPositions.Clear();
-        motionTracks.Clear();
+        motionTracks.Clear();cueRenderers.Clear();
         renderers.Clear(); foreach (var sprite in owned) if (sprite != null) Dispose(sprite);
         owned.Clear(); frames.Clear();
     }

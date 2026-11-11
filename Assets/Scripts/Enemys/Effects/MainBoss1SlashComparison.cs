@@ -19,6 +19,8 @@ public sealed class MainBoss1SlashComparison : ScriptableObject
     [Header("이전 방식 전용 — 원래 시트 비율 유지")]
     public MobEffects.Effect verticalSlash = new MobEffects.Effect { columns = 10, fps = 24, flipY = true };
     public MobEffects.Effect horizontalSlash = new MobEffects.Effect { columns = 10, fps = 24 };
+    // Existing rotation-track vertical cuts keep their original texture.
+    [HideInInspector] public MobEffects.Effect rotationVerticalSlash = new MobEffects.Effect { columns = 10, fps = 24 };
     public float verticalAngle = 0;
     public float horizontalAngle = -90;
 
@@ -96,4 +98,3 @@ public sealed class MainBoss1SlashComparison : ScriptableObject
         return effect != null && (effect.sheet != null || effect.frames != null && effect.frames.Length > 0) ? effect : fallback;
     }
 }
-

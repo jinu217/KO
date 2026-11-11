@@ -7,22 +7,32 @@ public sealed class BossWeaponSlashAttachment : MonoBehaviour
 {
     SpriteRenderer effect, blade;
     BossSlashSweepVisual.Plane plane;
+    BossSlashSweepVisual.SweepPose? previewPose;
     static readonly Dictionary<(Texture2D, Rect), Vector2[]> tips = new Dictionary<(Texture2D, Rect), Vector2[]>();
     public void Configure(SpriteRenderer target, Transform weapon, BossSlashSweepVisual.Plane sweepPlane=BossSlashSweepVisual.Plane.Down)
     {
-        plane=sweepPlane;effect=target;blade=weapon!=null?weapon.GetComponent<SpriteRenderer>():null;Align();
+        plane=sweepPlane;effect=target;blade=weapon!=null?weapon.GetComponent<SpriteRenderer>():null;previewPose=null;BossSlashSweepAnchor.Reset(effect);Align();
+    }
+    public void CaptureFrom(Transform sampledWeapon)
+    {
+        if(blade==null || sampledWeapon==null)return;
+        var animator=blade.GetComponentInParent<Animator>();float facing=animator!=null?Mathf.Sign(animator.transform.lossyScale.x):1;
+        previewPose=BossSlashSweepAnchor.FromWeapon(blade,plane,facing,sampledWeapon);
+        BossSlashSweepAnchor.Reset(effect);Align();
     }
     void LateUpdate() { Align(); }
-    public void Align() { var lifetime=GetComponent<MobEffectInstance>();Apply(effect,blade,plane:plane,progress:lifetime!=null?lifetime.SlashProgress:(float?)null); }
+    public void Align() { var lifetime=GetComponent<MobEffectInstance>();Apply(effect,blade,plane:plane,progress:lifetime!=null?lifetime.SlashProgress:(float?)null,fixedPose:previewPose); }
     public static void Apply(SpriteRenderer effect, SpriteRenderer blade, float overlap=.04f,
-        Vector3? sampledTip=null, Vector3? sampledAxis=null, int orderOffset=1, BossSlashSweepVisual.Plane plane=BossSlashSweepVisual.Plane.Down,float? sweepDegrees=null,float? progress=null)
+        Vector3? sampledTip=null, Vector3? sampledAxis=null, int orderOffset=1, BossSlashSweepVisual.Plane plane=BossSlashSweepVisual.Plane.Down,float? sweepDegrees=null,float? progress=null,BossSlashSweepVisual.SweepPose? fixedPose=null)
     {
         if(effect==null || effect.sprite==null || blade==null || blade.sprite==null)return;
         effect.sortingLayerID=blade.sortingLayerID;effect.sortingOrder=blade.sortingOrder-Mathf.Max(1,orderOffset);
         var animator=blade.GetComponentInParent<Animator>();
         float facing=animator!=null ? Mathf.Sign(animator.transform.lossyScale.x) : 1;
         effect.transform.position=blade.transform.position;effect.transform.rotation=Quaternion.identity;effect.transform.localScale=Vector3.one;
-        BossSlashSweepVisual.Draw(effect,blade,plane,facing,.85f,progress,overlap,sweepDegrees:sweepDegrees);
+        float life=progress??1;
+        float opacity=.85f*(progress.HasValue?1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.65f,1,life)):1);
+        BossSlashSweepAnchor.Apply(effect,blade,plane,effect,0,progress??0,Mathf.Clamp01(life*3),fixedPose,opacity,overlap);
     }
     public static Vector3 WorldTip(SpriteRenderer renderer)
     {
@@ -75,6 +85,8 @@ public sealed class BossWeaponSlashAttachment : MonoBehaviour
             Vector3 point=renderer.transform.TransformPoint(local);
             // Fix the source end before animated squash/stretch; do not swap ends mid-swing.
             float d=s.rect.height>=s.rect.width ? Mathf.Abs(local.y) : Mathf.Abs(local.x);
+            // The axe pivot is above its midpoint: the longer end is its handle, not its blade.
+            if(renderer.name=="Axe")d=pixel.y;
             if(d>distance){distance=d;best=point;}
         }
         return best;

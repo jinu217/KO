@@ -4,7 +4,6 @@ using System.IO;
 
 public class MainBoss1_Idle34Generator
 {
-    const string SAVE_PATH = "Assets/Animations/MainBoss 1";
     const float FRAME_RATE = 12f;
     const int N = 32;
     const float DUR = N / FRAME_RATE;
@@ -185,13 +184,6 @@ public class MainBoss1_Idle34Generator
         float[] ftfRot, float[] ftbRot,
         float sfPosX = -0.38f, float sfPosY = 0.34f)
     {
-        if (!AssetDatabase.IsValidFolder(SAVE_PATH))
-        {
-            if (!AssetDatabase.IsValidFolder("Assets/Animations"))
-                AssetDatabase.CreateFolder("Assets", "Animations");
-            AssetDatabase.CreateFolder("Assets/Animations", "MainBoss 1");
-        }
-
         var clip = new AnimationClip { frameRate = FRAME_RATE };
         clip.name = clipName;
         var s = AnimationUtility.GetAnimationClipSettings(clip);
@@ -264,7 +256,7 @@ public class MainBoss1_Idle34Generator
         if (ftfRot != null) C(FOOT_F, "localEulerAngles.z", ftfRot);
         if (ftbRot != null) C(FOOT_B, "localEulerAngles.z", ftbRot);
 
-        string assetPath = $"{SAVE_PATH}/{clipName}.anim";
+        string assetPath = MainBoss1_ClipPaths.SourcePath(clipName);
         var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(assetPath);
         if (existing != null) { EditorUtility.CopySerialized(clip, existing); existing.name = clipName; AssetDatabase.SaveAssets(); }
         else { AssetDatabase.CreateAsset(clip, assetPath); AssetDatabase.SaveAssets(); }
