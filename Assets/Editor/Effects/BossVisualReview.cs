@@ -14,12 +14,6 @@ public static class BossVisualReview
     //============== 저장 경로 ==============
 
     static readonly string Folder = Path.Combine(Application.dataPath, "../Library/BossVisualReview");
-    [InitializeOnLoadMethod] static void Once()
-    {
-        if (SessionState.GetBool("BossVisualReview.1", false)) return;
-        SessionState.SetBool("BossVisualReview.1", true);
-        EditorApplication.delayCall += Run;
-    }
     [MenuItem("Tools/Effects/Bosses/Capture All Motion Frames")]
     public static void Run() => Capture(null);
     public static void Capture(string[] only)

@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -3489,6 +3489,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentSlot
   slotType: 2
   icon: {fileID: 274484272}
+  mechanizedBackgroundImage: {fileID: 0}
 --- !u!114 &151121614
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6291,6 +6292,10 @@ MonoBehaviour:
   displayCursorTargets:
   - {fileID: 317003282}
   - {fileID: 1131510312}
+  displayLeftArrows: []
+  displayRightArrows: []
+  arrowActiveColor: {r: 1, g: 1, b: 1, a: 1}
+  arrowDisabledColor: {r: 1, g: 1, b: 1, a: 0.15}
   audioPanel: {fileID: 691906814}
   displayPanel: {fileID: 1947230253}
   controlsPanel: {fileID: 687792393}
@@ -20229,6 +20234,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentSlot
   slotType: 4
   icon: {fileID: 2053023911}
+  mechanizedBackgroundImage: {fileID: 0}
 --- !u!114 &413150348
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21903,7 +21909,7 @@ MonoBehaviour:
   - menuLabel: "\uC774\uB3D9"
     title: "\uC774\uB3D9"
     titleParts: []
-    screenshot: {fileID: 0}
+    screenshot: {fileID: 21300000, guid: 5eb8ca7235de8b546904a9971d8f3dec, type: 3}
     descriptionParts:
     - "\uBC29\uD5A5\uD0A4\uB85C \uC774\uB3D9\uC744, Space\uD0A4\uB85C \uC810\uD504\uB97C
       \uD560  \uC218 \uC788\uB2E4."
@@ -21912,7 +21918,7 @@ MonoBehaviour:
     titleParts:
     - "\uD558\uAC15 \uC810\uD504"
     - "\uAC15\uD654 \uD558\uAC15 \uC810\uD504"
-    screenshot: {fileID: 0}
+    screenshot: {fileID: 21300000, guid: 480d27e81870b2e478e06c5163fb4bdf, type: 3}
     descriptionParts:
     - "\uC544\uB798 \uBC29\uD5A5\uD0A4 + \uC810\uD504 \uD0A4\uB97C \uB204\uB974\uBA74
       \uD558\uAC15 \uC810\uD504\uB97C \uD560 \uC218 \uC788\uB2E4."
@@ -21922,44 +21928,45 @@ MonoBehaviour:
   - menuLabel: "\uB300\uC26C"
     title: "\uB300\uC26C"
     titleParts: []
-    screenshot: {fileID: 0}
+    screenshot: {fileID: 21300000, guid: 8868398c8b731f749a4b91b0dc485344, type: 3}
     descriptionParts:
-    - "Shift\uD0A4\uB85C \uC801\uC758 \uACF5\uACA9\uC744 \uD68C\uD53C\uD558\uACE0
-      \uBE60\uB974\uAC8C \uC804\uBC29\uC73C\uB85C \uC774\uB3D9\uD55C\uB2E4."
+    - "S\uD0A4\uB85C \uC801\uC758 \uACF5\uACA9\uC744 \uD68C\uD53C\uD558\uACE0 \uBE60\uB974\uAC8C
+      \uC804\uBC29\uC73C\uB85C \uC774\uB3D9\uD55C\uB2E4."
   - menuLabel: "\uC0C1\uD638\uC791\uC6A9"
     title: 
     titleParts:
     - "\uC0C1\uD638\uC791\uC6A9"
     - "\uBCF4\uBB3C\uC0C1\uC790"
-    screenshot: {fileID: 0}
+    screenshot: {fileID: 21300000, guid: 05ad500033b4a484cbe3b66887602877, type: 3}
     descriptionParts:
     - "F\uD0A4\uB85C \uAC01\uC885 \uC0C1\uD638\uC791\uC6A9\uC744 \uD560 \uC218 \uC788\uB2E4."
     - "\uBCF4\uBB3C\uC0C1\uC790\uB294 \uC88C\uC6B0 \uBC29\uD5A5\uD0A4\uB85C \uC544\uC774\uD15C\uC744
-      \uC120\uD0DD \uD6C4 Enter\uD0A4\uB85C \uD655\uC815 \uC9C0\uC744 \uC218 \uC788\uB2E4."
+      \uC120\uD0DD \uD6C4 F\uD0A4\uB85C \uD655\uC815 \uC9C0\uC744 \uC218 \uC788\uB2E4."
   - menuLabel: "\uC778\uBCA4\uD1A0\uB9AC"
     title: "\uC778\uBCA4\uD1A0\uB9AC"
     titleParts: []
-    screenshot: {fileID: 0}
+    screenshot: {fileID: 21300000, guid: b1df43d680b01774a838496ffe7a2150, type: 3}
     descriptionParts:
-    - "I\uD0A4\uB85C \uC778\uBCA4\uD1A0\uB9AC\uB97C \uC5F4 \uC218 \uC788\uB2E4. z\uD0A4\uB85C
-      \uC544\uC774\uD15C \uC7A5\uCC29\uC774 \uAC00\uB2A5\uD558\uB2E4."
+    - "E\uD0A4\uB85C \uC778\uBCA4\uD1A0\uB9AC\uB97C \uC5F4 \uC218 \uC788\uB2E4. F\uD0A4\uB85C
+      \uC544\uC774\uD15C \uC7A5\uCC29, S\uD0A4\uB85C \uC544\uC774\uD15C \uBC84\uB9AC\uAE30\uAC00
+      \uAC00\uB2A5\uD558\uB2E4."
   - menuLabel: "\uACF5\uACA9"
-    title: 
+    title: "\uACF5\uACA9"
     titleParts: []
-    screenshot: {fileID: 0}
+    screenshot: {fileID: 21300000, guid: 12dafd4b982b3db4b9f64ba9d7529f6a, type: 3}
     descriptionParts:
-    - "Z\uD0A4\uB85C \uACF5\uACA9\uD560 \uC218 \uC788\uB2E4."
+    - "D\uD0A4\uB85C \uACF5\uACA9\uD560 \uC218 \uC788\uB2E4."
   - menuLabel: HP / SP / BPM
     title: 
     titleParts:
     - HP
     - SP
     - BPM
-    screenshot: {fileID: 0}
+    screenshot: {fileID: 21300000, guid: c05d31c940c9f6044bd2bb7fc09b70f1, type: 3}
     descriptionParts:
     - "\uC801\uC5D0\uAC8C \uACF5\uACA9 \uB2F9\uD558\uBA74 HP\uAC00 \uAC10\uC18C\uD55C\uB2E4.
-      HP \uD3EC\uC158\uC744 \uC0AC\uC6A9\uD558\uBA74 \uBE60\uB974\uAC8C \uD68C\uBCF5\uD560
-      \uC218 \uC788\uB2E4."
+      Q\uD0A4\uB85C HP \uD3EC\uC158\uC744 \uC0AC\uC6A9\uD558\uBA74 \uBE60\uB974\uAC8C
+      \uD68C\uBCF5\uD560 \uC218 \uC788\uB2E4."
     - "\uB300\uC26C\uB97C \uC0AC\uC6A9\uD558\uBA74 SP\uAC00 \uAC10\uC18C\uD55C\uB2E4.
       \uC801\uC744 \uACF5\uACA9\uD558\uBA74 SP\uB97C \uD68C\uBCF5\uD55C\uB2E4."
     - "\uB300\uC26C\uB97C \uC0AC\uC6A9\uD558\uAC70\uB098 \uACF5\uACA9\uD558\uBA74
@@ -21967,8 +21974,9 @@ MonoBehaviour:
     - "BPM\uC774 \uB192\uC544\uC9C0\uBA74 \uAC01\uC885 \uBC84\uD504\uB97C \uBC1B\uC744
       \uC218 \uC788\uB2E4. \uD558\uC9C0\uB9CC \uB108\uBB34 \uB192\uC544\uC9C0\uBA74
       \uB514\uBC84\uD504\uB97C \uBC1B\uB294\uB2E4. "
-    - "\uBA85\uC0C1\uC744 \uD558\uAC70\uB098 BPM \uD3EC\uC158\uC744 \uC0AC\uC6A9\uD558\uBA74
-      BPM\uC774 \uC77C\uC815 \uC218\uCE58\uB9CC\uD07C \uAC10\uC18C\uD55C\uB2E4."
+    - "F\uD0A4\uB97C \uB204\uB974\uB294 \uB3D9\uC548 \uBA85\uC0C1\uC744 \uD558\uAC70\uB098
+      W\uD0A4\uB85C BPM \uD3EC\uC158\uC744 \uC0AC\uC6A9\uD558\uBA74 BPM\uC774 \uC77C\uC815
+      \uC218\uCE58\uB9CC\uD07C \uAC10\uC18C\uD55C\uB2E4."
   moveActionName: Move
   closeActionName: ESC
   inputThreshold: 0.5
@@ -22321,6 +22329,8 @@ MonoBehaviour:
   sfxSlider: {fileID: 485612748}
   resolutionDropdown: {fileID: 1856938622}
   displayModeDropdown: {fileID: 622164841}
+  targetWidthRatio: 16
+  targetHeightRatio: 9
 --- !u!4 &500953927
 Transform:
   m_ObjectHideFlags: 0
@@ -22845,6 +22855,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentSlot
   slotType: 3
   icon: {fileID: 1850476990}
+  mechanizedBackgroundImage: {fileID: 0}
 --- !u!114 &524868843
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25901,6 +25912,7 @@ MonoBehaviour:
     attackSpeedUpgradeCount: 0
     dashCountUpgradeCount: 0
     dashCooldownUpgradeCount: 0
+    doubleJumpUpgradeCount: 0
     startingCoinUpgradeCount: 0
     equipmentRerollBonus: 0
     equipmentRerollUpgradeCount: 0
@@ -25916,6 +25928,7 @@ MonoBehaviour:
     headItemId: -1
     bodyItemId: -1
     footItemId: -1
+    startWeaponGiven: 0
     healPotionCount: 0
     bpmPotionCount: 0
     coin: 0
@@ -25942,6 +25955,9 @@ MonoBehaviour:
     killCount: 0
     midBossKillCount: 0
     mainBossKillCount: 0
+    machineEquipmentCount: 0
+    heroineChoice: 0
+    lastBossChoice: 0
   isLoaded: 0
   currentSlot: 0
   isLoadIntro: 0
@@ -27011,6 +27027,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentSlot
   slotType: 0
   icon: {fileID: 741805765}
+  mechanizedBackgroundImage: {fileID: 0}
 --- !u!114 &717670972
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32893,6 +32910,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InventoryDisplay
   inventory: {fileID: 1563646931}
   tooltip: {fileID: 1742354799}
+  mechanizationWarningPanel: {fileID: 0}
 --- !u!224 &1022926375
 RectTransform:
   m_ObjectHideFlags: 0
@@ -45098,6 +45116,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c058282cee80244bac4a6647d487f22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAppearance
+  weaponRenderer: {fileID: 0}
   headRenderer: {fileID: 2037537935}
   bodyRenderer: {fileID: 331501658}
   shoulderLeftRenderer: {fileID: 35065043}
@@ -45106,6 +45125,7 @@ MonoBehaviour:
   handRightRenderer: {fileID: 775524341}
   footLeftRenderer: {fileID: 480533506}
   footRightRenderer: {fileID: 1118710215}
+  applyEquipmentPositionOffsets: 1
 --- !u!114 &1563646919
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -45138,6 +45158,7 @@ MonoBehaviour:
     defense: 10
     jumpForce: 15
     maxJumpCount: 1
+  animator: {fileID: 0}
   tileHeight: 1
   jumpHeightInTiles: 3.5
   useCalculatedJumpForce: 1
@@ -45192,8 +45213,6 @@ MonoBehaviour:
   hitStopDuration: 0.03
   hitStopTimeScale: 0.05
   damageInvincibleTime: 0.1
-  meditatingDuration: 4
-  meditatingCooldown: 10
   showWeaponAttackGizmo: 1
   showEmpoweredImpactGizmo: 1
   showGroundCheckGizmo: 1
@@ -45232,6 +45251,8 @@ MonoBehaviour:
   feverBpmDecayMultiplier: 1.15
   isMeditating: 0
   meditateDecreaseSpeed: 15
+  meditationBpmDelay: 1.2
+  meditationBpmRampTime: 1.5
   bpmLocked: 0
   bpmLockTimer: 0
   lockedBpm: 91
@@ -45343,7 +45364,9 @@ MonoBehaviour:
   HP: {fileID: 793892474}
   hpWaveRect: {fileID: 328981616}
   SP: {fileID: 1407066533}
-  BPM: {fileID: 1434915651}
+  baseBpmImages: []
+  replaceStartStage: 2
+  machineBpmImages: []
   displayHp: 1
   hpSmoothSpeed: 5
 --- !u!114 &1563646926
@@ -45370,8 +45393,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907e038b999a66e46bd948f5d5817ffa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitFlashEffect
-  flashDuration: 0.2
-  blinkInterval: 0.04
 --- !u!114 &1563646928
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -45638,14 +45659,6 @@ MonoBehaviour:
   capacity: 9
   equipmentManager: {fileID: 1563646917}
   items: []
-  startItems:
-  - {fileID: 11400000, guid: e9132db6e9443a34faecb2ccf7e1186c, type: 2}
-  - {fileID: 11400000, guid: d205a7dba5fdc4e48bdac29296b95194, type: 2}
-  - {fileID: 11400000, guid: 639377ffb0be432418c6b4f7de2971c0, type: 2}
-  - {fileID: 11400000, guid: 32d991a1a79396540a0042e905cba505, type: 2}
-  - {fileID: 11400000, guid: 3bb44673ea58f7845975edc99a354616, type: 2}
-  - {fileID: 11400000, guid: cfea667cba7065144a174c172a6f4fba, type: 2}
-  - {fileID: 11400000, guid: f2548dc04e9e24a40ba7508c6cefb015, type: 2}
 --- !u!4 &1563646932
 Transform:
   m_ObjectHideFlags: 0
@@ -46593,6 +46606,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentSlot
   slotType: 1
   icon: {fileID: 118370180}
+  mechanizedBackgroundImage: {fileID: 0}
 --- !u!114 &1593314327
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49350,6 +49364,8 @@ MonoBehaviour:
   statText: {fileID: 703480549}
   tooltipTransform: {fileID: 1742354800}
   fixedPosition: {x: 500, y: 0}
+  neonNameMaterial: {fileID: 0}
+  neonNameColor: {r: 0, g: 1, b: 1, a: 1}
 --- !u!224 &1742354800
 RectTransform:
   m_ObjectHideFlags: 0
@@ -99134,6 +99150,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InventoryDisplay
   inventory: {fileID: 1563646931}
   tooltip: {fileID: 1742354799}
+  mechanizationWarningPanel: {fileID: 0}
 --- !u!114 &1778141705
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -101518,6 +101535,9 @@ MonoBehaviour:
   handRightImage: {fileID: 1348014967}
   footLeftImage: {fileID: 442382064}
   footRightImage: {fileID: 2083067775}
+  weaponSettings: []
+  weaponItemOverrides: []
+  liveTune: 0
 --- !u!1 &1892509488
 GameObject:
   m_ObjectHideFlags: 0
@@ -103532,6 +103552,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 053fa14ea54fb4148a55206227c40c52, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  hitFlashDuration: 0.2
+  enemyHitFlashDuration: 0.1
+  hitFlashInterval: 0.04
   showInitLog: 0
 --- !u!1 &2030932762
 GameObject:

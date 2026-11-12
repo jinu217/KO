@@ -9,12 +9,12 @@ using UnityEngine;
 using UnityEditor;
 
 // Explicit opt-in review commands; no automatic scene writes or gameplay/save mutations.
-[InitializeOnLoad]
+
 public static class HeavySandFXReview
 {
     const string Folder = "C:/Users/User/Documents/Codex/2026-10-26/new-chat-3/work/sand_pulse_review";
     static bool running;
-    static HeavySandFXReview() { EditorApplication.update += Poll; }
+    [MenuItem("Tools/Effects/Bosses/Run Pending Sand Review Command")]
     static void Poll()
     {
         if(EditorApplication.isCompiling || running || !File.Exists(Folder + "/request.txt"))return;
