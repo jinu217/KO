@@ -14,8 +14,8 @@ public sealed class BossAnimationGallery : EditorWindow
     const string RootName="Boss Animation Gallery";
     sealed class Entry
     {
-        public BossEffects boss;public Animator animator;public AnimationClip[] clips;public string[] names;
-        public int index;public float time;public bool playing;
+        public int stage;public bool main;public Transform actorRoot;public BossAnimationPreviewAssets.EffectsPreview effects;public Animator animator;public AnimationClip[] clips;public string[] names;
+        public int index;public float time;public bool playing;public Vector3 displayScale;public Matrix4x4 fxMatrix;
         public float fxTime=float.NaN;public AnimationClip fxClip;public CombatFXScenePreview.GalleryFrame fxFrame;
         public AnimationClip Clip=>clips[index];
     }
@@ -55,24 +55,15 @@ public sealed class BossAnimationGallery : EditorWindow
             var group=new GameObject("Stage "+stage);group.transform.SetParent(root.transform,false);
             foreach(bool main in new[]{false,true})
             {
-                string asset=$"Assets/Prefabs/Stage{stage}_Enemy/Stage{stage}_{(main?"Main":"Mid")}Boss.prefab";
-                var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(asset);if(prefab==null)throw new InvalidOperationException("Missing boss prefab: "+asset);
+                string asset=BossAnimationPreviewAssets.VisualPath(stage,main);
+                var prefab=BossAnimationPreviewAssets.Load(stage,main);
                 var cell=new GameObject(main?"Main Boss":"Mid Boss");cell.transform.SetParent(group.transform,false);cell.transform.localPosition=new Vector3((stage-3)*spacingX,main?-spacingY:0,0);
-                var boss=(GameObject)PrefabUtility.InstantiatePrefab(prefab,scene);boss.transform.SetParent(cell.transform,false);boss.transform.localPosition=Vector3.zero;
-                var fx=boss.GetComponent<BossEffects>();var animator=fx!=null?fx.motionAnimator:null;if(animator==null)animator=boss.GetComponentInChildren<Animator>(true);
-                // Preview only: no AI or physics while inspecting the gallery instances.
-                foreach(var script in boss.GetComponentsInChildren<MonoBehaviour>(true))
-                {
-                    if(script==null)continue;var type=script.GetType();
-                    if(Attribute.IsDefined(type,typeof(ExecuteAlways),true)||Attribute.IsDefined(type,typeof(ExecuteInEditMode),true))continue;
-                    script.enabled=false;PrefabUtility.RecordPrefabInstancePropertyModifications(script);
-                }
-                foreach(var body in boss.GetComponentsInChildren<Rigidbody2D>(true)){body.simulated=false;PrefabUtility.RecordPrefabInstancePropertyModifications(body);}
-                foreach(var collider in boss.GetComponentsInChildren<Collider2D>(true)){collider.enabled=false;PrefabUtility.RecordPrefabInstancePropertyModifications(collider);}
+                var boss=(GameObject)PrefabUtility.InstantiatePrefab(prefab,scene);boss.transform.SetParent(cell.transform,false);boss.transform.localPosition=Vector3.zero;boss.transform.localScale=Vector3.one*3;
+                var animator=boss.GetComponentInChildren<Animator>(true);
                 if(animator!=null && animator.runtimeAnimatorController!=null)
                 {
                     var idle=animator.runtimeAnimatorController.animationClips.FirstOrDefault(c=>c.name.EndsWith("_Idle",StringComparison.OrdinalIgnoreCase));
-                    if(idle!=null)idle.SampleAnimation(animator.gameObject,0);
+                    if(idle!=null)idle.SampleAnimation(animator.gameObject,0);boss.transform.localScale=Vector3.one*3;
                     foreach(var t in boss.GetComponentsInChildren<Transform>(true))PrefabUtility.RecordPrefabInstancePropertyModifications(t);
                     foreach(var sr in boss.GetComponentsInChildren<SpriteRenderer>(true))PrefabUtility.RecordPrefabInstancePropertyModifications(sr);
                 }
@@ -90,6 +81,31 @@ public sealed class BossAnimationGallery : EditorWindow
             foreach(var other in others)EditorSceneManager.CloseScene(other,true);
         }
     }
+    [MenuItem("Tools/Bosses/Refresh Animation Gallery Actors")]
+    public static void RefreshGalleryActors()
+    {
+        foreach(var window in Resources.FindObjectsOfTypeAll<BossAnimationGallery>())window.StopPreview();
+        var scene=SceneManager.GetSceneByPath(ScenePath);
+        if(!scene.IsValid() || !scene.isLoaded)scene=EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Additive);
+        var root=scene.GetRootGameObjects().First(g=>g.name==RootName);
+        for(int stage=1;stage<=5;stage++)foreach(bool main in new[]{false,true})
+        {
+            var prefab=BossAnimationPreviewAssets.Load(stage,main);
+            var cell=root.transform.Find($"Stage {stage}/{(main?"Main Boss":"Mid Boss")}");
+            var old=cell.GetComponentsInChildren<Animator>(true).FirstOrDefault();
+            Vector3 position=Vector3.zero,scale=Vector3.one*3;Quaternion rotation=Quaternion.identity;
+            if(old!=null)
+            {
+                var actor=old.transform;while(actor.parent!=cell)actor=actor.parent;
+                position=actor.localPosition;rotation=actor.localRotation;
+                UnityEngine.Object.DestroyImmediate(actor.gameObject);
+            }
+            var next=(GameObject)PrefabUtility.InstantiatePrefab(prefab,scene);next.transform.SetParent(cell,false);
+            next.transform.localPosition=position;next.transform.localRotation=rotation;next.transform.localScale=scale;PrefabUtility.RecordPrefabInstancePropertyModifications(next.transform);
+        }
+        EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
+        foreach(var window in Resources.FindObjectsOfTypeAll<BossAnimationGallery>())window.Refresh();
+    }
     static void Label(Transform parent,string text,Vector3 position,float size)
     {
         var go=new GameObject(text);go.transform.SetParent(parent,false);go.transform.localPosition=position;
@@ -103,16 +119,20 @@ public sealed class BossAnimationGallery : EditorWindow
     public void Refresh()
     {
         StopPreview();entries.Clear();var scene=SceneManager.GetSceneByPath(ScenePath);if(!scene.IsValid()||!scene.isLoaded)return;
-        foreach(var fx in scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<BossEffects>(true)).OrderBy(f=>f.stage).ThenBy(f=>f.mainBoss))
+        var root=scene.GetRootGameObjects().FirstOrDefault(g=>g.name==RootName);if(root==null)return;
+        for(int stage=1;stage<=5;stage++)foreach(bool main in new[]{false,true})
         {
-            var animator=fx.motionAnimator!=null?fx.motionAnimator:fx.GetComponentInChildren<Animator>(true);if(animator==null||animator.runtimeAnimatorController==null)continue;
+            var cell=root.transform.Find($"Stage {stage}/{(main?"Main Boss":"Mid Boss")}");if(cell==null)continue;
+            var animator=cell.GetComponentInChildren<Animator>(true);if(animator==null||animator.runtimeAnimatorController==null)continue;
+            var actorRoot=animator.transform;while(actorRoot.parent!=cell)actorRoot=actorRoot.parent;
             var clips=animator.runtimeAnimatorController.animationClips.Where(c=>c!=null).Distinct().OrderBy(c=>c.name).ToArray();if(clips.Length==0)continue;
             int idle=Array.FindIndex(clips,c=>c.name.EndsWith("_Idle",StringComparison.OrdinalIgnoreCase));
-            entries.Add(new Entry{boss=fx,animator=animator,clips=clips,names=clips.Select(c=>c.name).ToArray(),index=Mathf.Max(0,idle)});
+            entries.Add(new Entry{stage=stage,main=main,actorRoot=actorRoot,animator=animator,clips=clips,names=clips.Select(c=>c.name).ToArray(),index=Mathf.Max(0,idle)});
         }
         Repaint();
     }
     void BeginPreview(){if(ownsPreview)return;if(AnimationMode.InAnimationMode())AnimationMode.StopAnimationMode();restPoses.Clear();foreach(var e in entries)if(e.animator!=null)foreach(var t in e.animator.GetComponentsInChildren<Transform>(true))restPoses.Add(new RestPose{target=t,position=t.localPosition,rotation=t.localRotation,scale=t.localScale});
+        foreach(var e in entries)e.displayScale=e.actorRoot.localScale;
         BossClipEffectsSetup.EndPreview();CombatFXScenePreview.EndReview();CombatFXScenePreview.ExternalClockActive=true;AnimationMode.StartAnimationMode();ownsPreview=true;lastUpdate=EditorApplication.timeSinceStartup;}
     public void StopPreview(){foreach(var e in entries){e.playing=false;ClearEffects(e);}if(ownsPreview&&AnimationMode.InAnimationMode())AnimationMode.StopAnimationMode();
         foreach(var p in restPoses)if(p.target!=null){p.target.localPosition=p.position;p.target.localRotation=p.rotation;p.target.localScale=p.scale;}restPoses.Clear();
@@ -121,27 +141,48 @@ public sealed class BossAnimationGallery : EditorWindow
     static void ClearEffects(Entry e)
     {
         e.fxFrame?.Dispose();e.fxFrame=null;e.fxTime=float.NaN;e.fxClip=null;
-        if(e.animator==null)return;e.animator.GetComponent<BossClipEffects>()?.Release();e.animator.GetComponent<BossWeaponSlashTrail>()?.Clear();
+        e.effects?.Dispose();e.effects=null;
     }
     void SampleEffects(Entry e)
     {
         if(!showEffects){ClearEffects(e);return;}
-        if(e.fxClip==e.Clip && Mathf.Abs(e.fxTime-e.time)<.00001f)return;
+        if(e.fxClip==e.Clip && Mathf.Abs(e.fxTime-e.time)<.00001f && e.fxMatrix==e.actorRoot.localToWorldMatrix)return;
         e.fxFrame?.Dispose();e.fxFrame=null;
-        var driver=e.animator.GetComponent<BossClipEffects>();
-        bool basicMain1=MainBoss1AttackSlash.Applies(e.boss,e.Clip);
+        if(e.effects==null)e.effects=new BossAnimationPreviewAssets.EffectsPreview(e.stage,e.main,e.actorRoot);
+        e.effects.Sync();e.Clip.SampleAnimation(e.effects.animator.gameObject,Mathf.Min(e.time,e.Clip.length));
+        e.effects.SyncPose(e.animator);
+        e.effects.BeginEffects();
+        var driver=e.effects.driver;
+        bool basicMain1=MainBoss1AttackSlash.Applies(e.effects.boss,e.Clip);
         var track=driver!=null?driver.Find(e.Clip):null;
-        bool boxing=e.boss.stage==4 && e.boss.mainBoss;
+        bool boxing=e.stage==4 && e.main;
         bool clipAttack=!boxing && track!=null && track.cues.Any(c=>c.style<=BossClipEffects.Style.Punch);
         if(driver!=null)driver.Sample(e.Clip,e.time,false,basicMain1 || boxing);
-        else e.animator.GetComponent<BossWeaponSlashTrail>()?.Sample(e.Clip,e.time);
-        e.fxFrame=CombatFXScenePreview.SampleForGallery(e.animator,e.Clip,e.time,clipAttack);
-        e.fxClip=e.Clip;e.fxTime=e.time;
+        else e.effects.animator.GetComponent<BossWeaponSlashTrail>()?.Sample(e.Clip,e.time);
+        e.fxFrame=CombatFXScenePreview.SampleForGallery(e.effects.animator,e.Clip,e.time,clipAttack,e.effects.template);
+        e.effects.DisplayEffects();
+        e.fxClip=e.Clip;e.fxTime=e.time;e.fxMatrix=e.actorRoot.localToWorldMatrix;
     }
     void Sample()
     {
         BeginPreview();AnimationMode.BeginSampling();
-        try{foreach(var e in entries)if(e.animator!=null)AnimationMode.SampleAnimationClip(e.animator.gameObject,e.Clip,Mathf.Min(e.time,e.Clip.length));}
+        try{foreach(var e in entries)if(e.animator!=null)
+        {
+            AnimationMode.SampleAnimationClip(e.animator.gameObject,e.Clip,Mathf.Min(e.time,e.Clip.length));
+            // Keep the scene's chosen size when a clip animates root scale, including flips.
+            if(e.animator.transform==e.actorRoot)
+            {
+                var scale=e.displayScale;
+                foreach(var binding in AnimationUtility.GetCurveBindings(e.Clip))
+                {
+                    if(binding.path!="" || binding.type!=typeof(Transform) || !binding.propertyName.StartsWith("m_LocalScale."))continue;
+                    int axis=binding.propertyName.EndsWith(".x")?0:binding.propertyName.EndsWith(".y")?1:2;
+                    var curve=AnimationUtility.GetEditorCurve(e.Clip,binding);float initial=curve.Evaluate(0);
+                    if(Mathf.Abs(initial)>.001f)scale[axis]*=curve.Evaluate(Mathf.Min(e.time,e.Clip.length))/Mathf.Abs(initial);
+                }
+                e.actorRoot.localScale=scale;
+            }
+        }}
         finally{AnimationMode.EndSampling();}
         foreach(var e in entries)if(e.animator!=null)SampleEffects(e);
         SceneView.RepaintAll();EditorApplication.QueuePlayerLoopUpdate();
@@ -184,12 +225,12 @@ public sealed class BossAnimationGallery : EditorWindow
             scroll=EditorGUILayout.BeginScrollView(scroll);
             foreach(var e in entries)
             {
-                if(e.boss==null)continue;
+                if(e.animator==null)continue;
                 using(new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                 {
                     using(new EditorGUILayout.HorizontalScope())
                     {
-                        EditorGUILayout.LabelField($"{e.boss.stage}스테이지 · {(e.boss.mainBoss?"메인보스":"중간보스")}  ({e.clips.Length}클립)",EditorStyles.boldLabel);
+                        EditorGUILayout.LabelField($"{e.stage}스테이지 · {(e.main?"메인보스":"중간보스")}  ({e.clips.Length}클립)",EditorStyles.boldLabel);
                         if(GUILayout.Button("선택 · 확대",GUILayout.Width(95))){Selection.activeGameObject=e.animator.gameObject;var view=SceneView.lastActiveSceneView;if(view!=null){view.in2DMode=true;view.Frame(BoundsOf(e),false);}}
                     }
                     using(new EditorGUILayout.HorizontalScope())

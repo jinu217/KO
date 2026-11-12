@@ -353,7 +353,7 @@ public static class BossClipEffectsSetup
             {
                 var down = cues.Where(c => c.style == S.Down).Skip(1).FirstOrDefault();
                 if (down != null) { down.time += .1f; down.style = S.Sand; down.anchor = A.WeaponTip;
-                    down.offset = Vector2.zero; down.duration = .5f; }
+                    down.offset = new Vector2(0,.5f); down.groundOrigin = true; down.duration = .5f; }
             }
         }
         AddHeavySand(cues, fx, clip);

@@ -40,6 +40,7 @@ static class CombatFXScenePreview
     }
     public static bool ExternalClockActive { get; set; }
     static bool galleryClipOwnsAttack;
+    static MidBossController galleryTemplate;
     static void Update()
     {
         if(ExternalClockActive)return;
@@ -154,9 +155,9 @@ static class CombatFXScenePreview
             transient=null;attacks=null;pose=null;
         }
     }
-    public static GalleryFrame SampleForGallery(Animator animator,AnimationClip clip,float time,bool clipOwnsAttack=false)
+    public static GalleryFrame SampleForGallery(Animator animator,AnimationClip clip,float time,bool clipOwnsAttack=false,MidBossController template=null)
     {
-        galleryClipOwnsAttack=clipOwnsAttack;
+        galleryClipOwnsAttack=clipOwnsAttack;galleryTemplate=template;
         try
         {
             SampleForReview(animator,clip,time);
@@ -164,7 +165,7 @@ static class CombatFXScenePreview
             transient=null;attacks.Clear();pose=null;Clear();return frame;
         }
         catch {Clear();throw;}
-        finally{galleryClipOwnsAttack=false;}
+        finally{galleryClipOwnsAttack=false;galleryTemplate=null;}
     }
     public static void EndReview(){Clear();}
     static void PreviewBossAttacks(BossEffects boss, string name, float time, float direction)
@@ -187,7 +188,7 @@ static class CombatFXScenePreview
         var driver = owner.GetComponentInChildren<BossClipEffects>(true);
         if (boss.mainBoss && boss.stage == 5 && driver != null && driver.runtimeEnabled && driver.Find(activeClip)?.runtime == true) return;
         if (!name.Contains("attack") && !name.Contains("combo") && !name.Contains("skill")) return;
-        var controller = RuntimeFXPreviewSource.BossTemplate ?? boss.GetComponent<MidBossController>();
+        var controller = galleryTemplate ?? RuntimeFXPreviewSource.BossTemplate ?? boss.GetComponent<MidBossController>();
         if (controller == null || controller.data == null) return;
         int index = -1;
         var match = System.Text.RegularExpressions.Regex.Match(name, @"skill([1-9])");

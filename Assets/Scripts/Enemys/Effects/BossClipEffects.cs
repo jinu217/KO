@@ -16,7 +16,7 @@ public sealed class BossClipEffects : MonoBehaviour
         public Style style;
         public Anchor anchor = Anchor.Weapon;
         public Vector2 offset;
-        public bool alignBlade, loop, weaponSide, backwards, groundContact, motionOnly;
+        public bool alignBlade, loop, weaponSide, backwards, groundContact, groundOrigin, motionOnly;
         public BuffKind buffKind;
     }
     [Serializable] public class Track
@@ -182,8 +182,8 @@ public sealed class BossClipEffects : MonoBehaviour
 #if UNITY_EDITOR
                 if (!runtime) position = PreviewContact(clip, cue.time, position);
 #endif
-                if (clip.name.StartsWith("MidBoss 1")) position.x -= .8f;
-                if(cue.groundContact || source!=null && source.UsesHeavyWeapon()) position.y = GroundHeight(position);
+                if (clip.name.StartsWith("MidBoss 1")) position.x -= .8f * (cue.groundOrigin ? facing : 1);
+                if(cue.groundContact || cue.groundOrigin || source!=null && source.UsesHeavyWeapon()) position.y = GroundHeight(position) + cue.offset.y;
                 if (runtime && contactPositions.TryGetValue(cue, out var contact)) position = contact;
                 else contactPositions[cue] = position;
             }
@@ -211,7 +211,9 @@ public sealed class BossClipEffects : MonoBehaviour
             }
             if (cue.style == Style.Dash || cue.style == Style.Dust)
                 BossEffects.AlignTrail(sr, position, cueFacing);
-            if (cue.style == Style.Sand)
+            // This contact cue places the original sheet's origin at the floor.
+            // Other sand cues retain their existing bottom alignment.
+            if (cue.style == Style.Sand && !cue.groundOrigin)
                 sr.transform.position += Vector3.up * (position.y - BossEffects.VisibleBounds(sr).min.y);
             Color color = cue.style == Style.Buff && cue.buffKind != BuffKind.Legacy ? new Color(1,1,1,.8f) :
                 cue.style == Style.Buff && !clip.name.StartsWith("MidBoss 1") ? new Color(.55f, .85f, 1, .55f) : Color.white;
@@ -248,6 +250,9 @@ public sealed class BossClipEffects : MonoBehaviour
     float GroundHeight(Vector3 contact)
     {
         var controller = source != null ? source.GetComponent<MidBossController>() : GetComponentInParent<MidBossController>();
+#if UNITY_EDITOR
+        if(controller!=null && UnityEditor.EditorUtility.IsPersistent(controller))controller=null;
+#endif
         var collider = controller != null ? controller.GetComponent<Collider2D>() : null;
         float floor = collider != null ? collider.bounds.min.y : feet != null ? feet.position.y : contact.y;
         if(controller != null)
