@@ -3,7 +3,6 @@ using UnityEditor;
 
 public class MainBoss1_Attack3BCGenerator
 {
-    const string SAVE_PATH = "Assets/Animations/MainBoss 1";
     const float FRAME_RATE = 12f;
     const int TOTAL_FRAMES = 23;
     const float DUR = TOTAL_FRAMES / FRAME_RATE;
@@ -177,12 +176,7 @@ public class MainBoss1_Attack3BCGenerator
 
     static void DoGenerate(string clipName, float[] bodyRot, float[] botRot)
     {
-        if (!AssetDatabase.IsValidFolder(SAVE_PATH))
-        {
-            if (!AssetDatabase.IsValidFolder("Assets/Animations"))
-                AssetDatabase.CreateFolder("Assets", "Animations");
-            AssetDatabase.CreateFolder("Assets/Animations", "MainBoss 1");
-        }
+
         var clip = new AnimationClip { frameRate = FRAME_RATE };
         clip.name = clipName;
         var s = AnimationUtility.GetAnimationClipSettings(clip);
@@ -235,7 +229,7 @@ public class MainBoss1_Attack3BCGenerator
         CLinear(THIGH_B, "localEulerAngles.z", TB_ROT); CLinear(CALF_B, "localEulerAngles.z", CB_ROT);
         CLinear(FOOT_B, "localEulerAngles.z", FOOT_B_ROT);
 
-        string assetPath = $"{SAVE_PATH}/{clipName}.anim";
+        string assetPath = MainBoss1_ClipPaths.SourcePath(clipName);
         var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(assetPath);
         if (existing != null) { EditorUtility.CopySerialized(clip, existing); existing.name = clipName; AssetDatabase.SaveAssets(); }
         else { AssetDatabase.CreateAsset(clip, assetPath); AssetDatabase.SaveAssets(); }

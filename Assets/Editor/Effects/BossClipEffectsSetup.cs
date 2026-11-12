@@ -47,8 +47,10 @@ public static class BossClipEffectsSetup
         MobEffects.Effect Charge(string name)=>new MobEffects.Effect {
             sheet=Sheet("공격&데미지받을시&사망&대쉬등 다있는곳/"+name+".png"),columns=20,fps=20/.7f,scale=1
         };
-        driver.buffOffense=Charge("charge_red_01");driver.buffDefense=Charge("charge_blue_01");
-        driver.buffSpeed=Charge("charge_yellow_01");driver.buffRecovery=Charge("charge_green_01");
+        if(driver.buffOffense?.sheet==null)driver.buffOffense=Charge(fx.stage==1 && !fx.mainBoss ? "charge_red_02" : "charge_red_01");
+        if(driver.buffDefense?.sheet==null)driver.buffDefense=Charge(fx.stage==3 && fx.mainBoss ? "charge_blue_02" : "charge_blue_01");
+        if(driver.buffSpeed?.sheet==null)driver.buffSpeed=Charge("charge_yellow_01");
+        if(driver.buffRecovery?.sheet==null)driver.buffRecovery=Charge("charge_green_01");
         var controller=fx.GetComponent<MidBossController>();if(controller==null || controller.data==null)return;
         foreach(var track in driver.tracks)
         {
@@ -62,8 +64,8 @@ public static class BossClipEffectsSetup
             index=BossEffects.ClipSkillIndex(fx.stage,fx.mainBoss,track.clip.name,index);
             if(index>=controller.data.skills.Count)continue;
             var skill=controller.data.skills[index];if(skill.skillType!=BossSkillType.Buff)continue;
-            // Keep the user's existing MidBoss1 typhoon, including its original size/timing.
-            if(fx.stage==1 && !fx.mainBoss){track.runtime=true;driver.runtimeEnabled=true;continue;}
+            // Preserve reviewed charge sheets, start frames, anchors and durations.
+            if(track.cues.Any(c=>c.style==S.Buff)){track.runtime=true;driver.runtimeEnabled=true;continue;}
             var kind=BossClipEffects.BuffKind.Speed;
             if(skill.buff.effects.Any(e=>e.stat==BossBuffStat.Damage))kind=BossClipEffects.BuffKind.Offense;
             if(skill.buff.effects.Any(e=>e.stat==BossBuffStat.Defense || e.stat==BossBuffStat.DamageReduction))kind=BossClipEffects.BuffKind.Defense;
@@ -175,24 +177,9 @@ public static class BossClipEffectsSetup
         }
         AssetDatabase.SaveAssets();
     }
-    const string InstallRequest = "Library/BossFX_R51.install";
-    static bool installRequested = System.IO.File.Exists(InstallRequest); // R51: normalized sheet cells support imported texture resizing.
-    static void InstallWhenReady()
-    {
-        if (!installRequested || EditorApplication.isCompiling || EditorApplication.isUpdating ||
-            EditorApplication.isPlayingOrWillChangePlaymode || AnimationMode.InAnimationMode()) return;
-        installRequested = false;
-        try { ApplyAndVerify(); System.IO.File.Delete(InstallRequest); }
-        catch (Exception error)
-        {
-            System.IO.File.WriteAllText("Library/BossFX_R51_Verification_ERROR.txt", error.ToString());
-            Debug.LogException(error);
-        }
-    }
     static BossClipEffectsSetup()
     {
         EditorApplication.update += UpdatePreview;
-        EditorApplication.update += InstallWhenReady;
         AssemblyReloadEvents.beforeAssemblyReload += ClearPreview;
         EditorApplication.playModeStateChanged += _ => ClearPreview();
         Selection.selectionChanged += ClearPreview;
@@ -353,7 +340,7 @@ public static class BossClipEffectsSetup
             {
                 var down = cues.Where(c => c.style == S.Down).Skip(1).FirstOrDefault();
                 if (down != null) { down.time += .1f; down.style = S.Sand; down.anchor = A.WeaponTip;
-                    down.offset = Vector2.zero; down.duration = .5f; }
+                    down.offset = new Vector2(0,.5f); down.groundOrigin = true; down.duration = .5f; }
             }
         }
         AddHeavySand(cues, fx, clip);
@@ -401,7 +388,7 @@ public static class BossClipEffectsSetup
         foreach (var e in events)
         {
             string signal = e.stringParameter ?? "";
-            if (signal.EndsWith("Slam")) { Add(cues, S.Down, e.time); if(!main) Add(cues, S.Punch, e.time, .22f, A.Feet).scale = .65f; }
+            if (signal.EndsWith("Slam")) { Add(cues, S.Down, e.time); }
             else if (signal == "Skill3.FollowImpact" && main)
             {
                 Add(cues,S.Down,e.time-1f/12,.25f,A.Weapon).scale=.8f;
@@ -612,10 +599,12 @@ public static class BossClipEffectsSetup
             }
         }
     }
+    public static void EndPreview() { ClearPreview(); }
     static void ClearPreview()
     { if (preview != null) preview.Release(); preview = null; }
     static void UpdatePreview()
     {
+        if(CombatFXScenePreview.ExternalClockActive)return;
         if (EditorApplication.isPlayingOrWillChangePlaymode || !AnimationMode.InAnimationMode()) { ClearPreview(); return; }
         var window = Resources.FindObjectsOfTypeAll<AnimationWindow>().FirstOrDefault(w => w.animationClip != null);
         var selected = Selection.activeGameObject;

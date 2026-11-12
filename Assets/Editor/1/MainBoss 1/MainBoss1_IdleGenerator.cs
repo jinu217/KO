@@ -4,7 +4,6 @@ using System.IO;
 
 public class MainBoss1_IdleGenerator
 {
-    const string SAVE_PATH = "Assets/Animations/MainBoss 1";
     const string CLIP_NAME = "MainBoss1_Idle";
     const float FRAME_RATE = 12f;
     const int N = 36;
@@ -184,13 +183,6 @@ public class MainBoss1_IdleGenerator
     [MenuItem("Tools/1/MainBoss 1/Generate Idle")]
     public static void Generate()
     {
-        if (!AssetDatabase.IsValidFolder(SAVE_PATH))
-        {
-            if (!AssetDatabase.IsValidFolder("Assets/Animations"))
-                AssetDatabase.CreateFolder("Assets", "Animations");
-            AssetDatabase.CreateFolder("Assets/Animations", "MainBoss 1");
-        }
-
         var clip = new AnimationClip { frameRate = FRAME_RATE };
         clip.name = CLIP_NAME;
         var settings = AnimationUtility.GetAnimationClipSettings(clip);
@@ -249,7 +241,7 @@ public class MainBoss1_IdleGenerator
         C(THIGH_B, "localEulerAngles.z", TB_ROT);
         C(CALF_B, "localEulerAngles.z", CB_ROT);
 
-        string assetPath = $"{SAVE_PATH}/{CLIP_NAME}.anim";
+        string assetPath = MainBoss1_ClipPaths.SourcePath(CLIP_NAME);
         var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(assetPath);
         if (existing != null)
         {

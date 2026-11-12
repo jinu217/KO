@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using System.IO;
 using System.Linq;
@@ -13,7 +13,7 @@ public static class BossVisualReview
 {
     //============== 저장 경로 ==============
 
-    static readonly string Folder = Path.Combine(Application.dataPath, "../BossVisualReview");
+    static readonly string Folder = Path.Combine(Application.dataPath, "../Library/BossVisualReview");
     [MenuItem("Tools/Effects/Bosses/Capture All Motion Frames")]
     public static void Run() => Capture(null);
     public static void Capture(string[] only)

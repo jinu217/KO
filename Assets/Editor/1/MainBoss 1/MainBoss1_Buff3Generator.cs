@@ -3,7 +3,6 @@ using UnityEditor;
 
 public class MainBoss1_Buff3Generator
 {
-    const string SAVE_PATH = "Assets/Animations/MainBoss 1";
     const string CLIP_NAME = "MainBoss1_Buff3";
     const float FRAME_RATE = 12f;
     const int TOTAL_FRAMES = 32;
@@ -100,12 +99,7 @@ public class MainBoss1_Buff3Generator
     [MenuItem("Tools/1/MainBoss 1/Generate Buff3")]
     public static void Generate()
     {
-        if (!AssetDatabase.IsValidFolder(SAVE_PATH))
-        {
-            if (!AssetDatabase.IsValidFolder("Assets/Animations"))
-                AssetDatabase.CreateFolder("Assets", "Animations");
-            AssetDatabase.CreateFolder("Assets/Animations", "MainBoss 1");
-        }
+
         var clip = new AnimationClip { frameRate = FRAME_RATE };
         clip.name = CLIP_NAME;
         var s = AnimationUtility.GetAnimationClipSettings(clip);
@@ -156,7 +150,7 @@ public class MainBoss1_Buff3Generator
         CLinear(FOOT_F, "localEulerAngles.z", FOOT_F_ROT);
         CLinear(THIGH_B, "localEulerAngles.z", TB_ROT); CLinear(CALF_B, "localEulerAngles.z", CB_ROT);
 
-        string assetPath = $"{SAVE_PATH}/{CLIP_NAME}.anim";
+        string assetPath = MainBoss1_ClipPaths.SourcePath(CLIP_NAME);
         var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(assetPath);
         if (existing != null) { EditorUtility.CopySerialized(clip, existing); existing.name = CLIP_NAME; AssetDatabase.SaveAssets(); }
         else { AssetDatabase.CreateAsset(clip, assetPath); AssetDatabase.SaveAssets(); }

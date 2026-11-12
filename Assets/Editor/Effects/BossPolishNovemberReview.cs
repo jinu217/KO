@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using System.IO;
 using System.Collections;
@@ -8,35 +8,33 @@ using UnityEditor;
 using UnityEngine;
 
 // Explicit, one-shot retime preserves all current authored poses and references.
-[InitializeOnLoad]
+
 public static class BossPolishNovemberReview
 {
     const string Folder="C:/Users/User/Documents/Codex/2026-10-26/new-chat-3/work/boss_polish_1103";
-    static BossPolishNovemberReview()
+    [MenuItem("Tools/Effects/Bosses/Run Pending Polish Review Command")]
+    public static void RunPendingCommand()
     {
-        EditorApplication.update+=()=>
+        if(Application.isPlaying && File.Exists(Folder+"/fxprobe.txt"))
         {
-            if(Application.isPlaying && File.Exists(Folder+"/fxprobe.txt"))
-            {
-                string request=File.ReadAllText(Folder+"/fxprobe.txt");
-                var boss=UnityEngine.Object.FindFirstObjectByType<MidBossController>();
-                if(boss!=null && SessionState.GetString("FXProbe","")!=request)
-                {SessionState.SetString("FXProbe",request);boss.StartCoroutine(ProbeFX(boss,request));}
-            }
-            if(Application.isPlaying && File.Exists(Folder+"/observe.txt"))
-            {
-                string request=File.ReadAllText(Folder+"/observe.txt");
-                var sword=UnityEngine.Object.FindFirstObjectByType<Stage5OrbitSword>();
-                if(sword!=null && sword.Active && SessionState.GetString("OrbitObserve","")!=request)
-                {SessionState.SetString("OrbitObserve",request);sword.StartCoroutine(Observe(sword,request));}
-            }
-            if(Application.isPlaying || EditorApplication.isCompiling || !File.Exists(Folder+"/apply.txt"))return;
-            string id=File.ReadAllText(Folder+"/apply.txt");
-            if(SessionState.GetString("BossPolishNovember","")==id)return;
-            SessionState.SetString("BossPolishNovember",id);
-            try{Apply();File.WriteAllText(Folder+"/result.txt","DONE");}
-            catch(Exception e){File.WriteAllText(Folder+"/result.txt",e.ToString());}
-        };
+            string request=File.ReadAllText(Folder+"/fxprobe.txt");
+            var boss=UnityEngine.Object.FindFirstObjectByType<MidBossController>();
+            if(boss!=null && SessionState.GetString("FXProbe","")!=request)
+            {SessionState.SetString("FXProbe",request);boss.StartCoroutine(ProbeFX(boss,request));}
+        }
+        if(Application.isPlaying && File.Exists(Folder+"/observe.txt"))
+        {
+            string request=File.ReadAllText(Folder+"/observe.txt");
+            var sword=UnityEngine.Object.FindFirstObjectByType<Stage5OrbitSword>();
+            if(sword!=null && sword.Active && SessionState.GetString("OrbitObserve","")!=request)
+            {SessionState.SetString("OrbitObserve",request);sword.StartCoroutine(Observe(sword,request));}
+        }
+        if(Application.isPlaying || EditorApplication.isCompiling || !File.Exists(Folder+"/apply.txt"))return;
+        string id=File.ReadAllText(Folder+"/apply.txt");
+        if(SessionState.GetString("BossPolishNovember","")==id)return;
+        SessionState.SetString("BossPolishNovember",id);
+        try{Apply();File.WriteAllText(Folder+"/result.txt","DONE");}
+        catch(Exception e){File.WriteAllText(Folder+"/result.txt",e.ToString());}
     }
     static IEnumerator ProbeFX(MidBossController boss,string id)
     {

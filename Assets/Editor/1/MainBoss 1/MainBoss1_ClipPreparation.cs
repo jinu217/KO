@@ -35,17 +35,15 @@ public static class MainBoss1_ClipPreparation
     public static Dictionary<string, AnimationClip> Prepare(Dictionary<string, AnimationClip> source, string controllerPath)
     {
         string parent = Path.GetDirectoryName(controllerPath).Replace('\\', '/');
-        string folder = parent + "/MainBoss1_Prepared";
-        if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder(parent, "MainBoss1_Prepared");
         var output = new Dictionary<string, AnimationClip>();
         foreach (var item in source)
         {
             bool loop = item.Key == "Idle" || item.Key == "Idle2" || item.Key == "Walk" || item.Key == "Chase";
             bool phaseEntry = item.Key == "P2E" || item.Key == "P3E";
             AnimationClip idle = source[item.Key == "Idle2" || item.Key == "P3E" ? "Idle2" : "Idle"];
-            output.Add(item.Key, Bake(item.Value, idle, item.Key, loop, folder));
+            output.Add(item.Key, Bake(item.Value, idle, item.Key, loop, MainBoss1_ClipPaths.RuntimeFolder(parent,item.Key)));
             if (!loop && !phaseEntry)
-                output.Add(item.Key + "_Phase3", Bake(item.Value, source["Idle2"], item.Key + "_Phase3", false, folder));
+                output.Add(item.Key + "_Phase3", Bake(item.Value, source["Idle2"], item.Key + "_Phase3", false, MainBoss1_ClipPaths.RuntimeFolder(parent,item.Key+"_Phase3")));
         }
         return output;
     }

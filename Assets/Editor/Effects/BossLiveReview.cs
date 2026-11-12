@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using System.IO;
 using System.Linq;
@@ -18,7 +18,7 @@ using UnityEditor.SceneManagement;
 public static class BossLiveReview
 {
     // (수정) 권한 문제가 없는 프로젝트 폴더 옆(Assets 밖)에 저장
-    static readonly string Folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../boss_live_review")).Replace("\\", "/");
+    static readonly string Folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../Library/BossLiveReview")).Replace("\\", "/");
     const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
     [Serializable] class Command { public string id, op, scene; public int index=-1, phase=1, facing=1; public float distance=3, height; }
     [Serializable] class State { public string commandId, scene, boss, clip, error, run, interpolation, bossId; public bool playing, attacking; public float time, hp, normalized; public Vector3 bossPosition, playerPosition; public int skills, captures, hits; }

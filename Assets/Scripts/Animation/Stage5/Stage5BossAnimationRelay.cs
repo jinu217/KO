@@ -17,11 +17,23 @@ public sealed class Stage5BossAnimationRelay : MonoBehaviour
     [SerializeField, HideInInspector] private int backHandLayer, bladeLayer, frontLayer, backForearmLayer;
     [SerializeField, HideInInspector] private SpriteRenderer[] visualRenderers;
     [SerializeField, HideInInspector] private bool[] rendererEnabled;
+    [SerializeField, HideInInspector] private int backHandOrder;
     private bool runtimeHidden;
+    // Runtime spare sword owns only blade depth; the hand keeps its authored layer.
+    private int orbitBladeLayer = -1;
+    private bool orbitAboveFrontArm, orbitOrderCaptured;
+    private int orbitOriginalOrder;
+    public void SetOrbitBladeDepth(bool? inFront, bool attacking = false)
+    {
+        orbitBladeLayer = inFront.HasValue ? SortingLayer.NameToID(inFront.Value ? "Front" : "Back") : -1;
+        orbitAboveFrontArm = inFront.HasValue && (inFront.Value || attacking);
+        ApplyVisuals();
+    }
 
     public void ConfigureVisuals(SpriteRenderer hand, SpriteRenderer weapon, SpriteRenderer[] renderers)
     {
         backHand = hand; blade = weapon; visualRenderers = renderers;
+        backHandOrder=hand!=null?hand.sortingOrder:0;
         backHandLayer = hand != null ? hand.sortingLayerID : 0; bladeLayer = weapon != null ? weapon.sortingLayerID : 0;
         backForearm = hand != null && hand.transform.parent != null ? hand.transform.parent.GetComponent<SpriteRenderer>() : null;
         backForearmLayer = backForearm != null ? backForearm.sortingLayerID : 0;
@@ -65,12 +77,13 @@ public sealed class Stage5BossAnimationRelay : MonoBehaviour
             previewWasActive = false;
             // AnimationMode has restored the registered renderer properties already.
             frontWeapon = 0; frontBlade = 0; frontRearArm = 0; npcBlade = 0; hideVisual = 0; runtimeHidden = false;
+            SetOrbitBladeDepth(null);
             UnityEditor.SceneView.RepaintAll();
         }
     }
 #endif
     private void RestoreVisuals()
-    { frontWeapon = 0; frontBlade = 0; frontRearArm = 0; npcBlade = 0; hideVisual = 0; runtimeHidden = false; ApplyVisuals(); }
+    { frontWeapon = 0; frontBlade = 0; frontRearArm = 0; npcBlade = 0; hideVisual = 0; runtimeHidden = false; orbitBladeLayer = -1; orbitAboveFrontArm = false; ApplyVisuals(); }
     private void ApplyVisuals()
     {
         // Resolve the new reference on already-configured scene instances as well.
@@ -81,11 +94,40 @@ public sealed class Stage5BossAnimationRelay : MonoBehaviour
         }
         SetLayer(backForearm, frontRearArm > .5f ? frontLayer : backForearmLayer);
         SetLayer(backHand, frontWeapon > .5f || frontRearArm > .5f ? frontLayer : backHandLayer);
+        SetOrder(backHand,backHandOrder);
         int desiredBlade = frontWeapon > .5f || frontBlade > .5f ? frontLayer : bladeLayer;
         if (npcBlade > .5f)
             foreach (var layer in SortingLayer.layers)
                 if (layer.name == "Npc") { desiredBlade = layer.id; break; }
+        if (orbitBladeLayer != -1) desiredBlade = orbitBladeLayer;
+        // Front-side orbiting and attacks both pass over the front arm. Layer alone is not
+        // sufficient when the arm and sword share that layer but have different orders.
+        if (blade != null && orbitAboveFrontArm)
+        {
+            if (!orbitOrderCaptured) { orbitOriginalOrder = blade.sortingOrder; orbitOrderCaptured = true; }
+            int order = orbitOriginalOrder;
+            var parts = visualRenderers ?? GetComponentsInChildren<SpriteRenderer>(true);
+            foreach (var part in parts)
+            {
+                if (part == null || (part.name != "Shoulder_F" && part.name != "Forearm_F" && part.name != "Hand_F")) continue;
+                int armLayer = SortingLayer.GetLayerValueFromID(part.sortingLayerID);
+                int swordLayer = SortingLayer.GetLayerValueFromID(desiredBlade);
+                if (armLayer > swordLayer) { desiredBlade = part.sortingLayerID; order = part.sortingOrder + 1; }
+                else if (armLayer == swordLayer) order = Mathf.Max(order, part.sortingOrder + 1);
+            }
+            SetOrder(blade, order);
+        }
+        else if (blade != null && orbitOrderCaptured)
+        {
+            SetOrder(blade, orbitOriginalOrder); orbitOrderCaptured = false;
+        }
         SetLayer(blade, desiredBlade);
+        if(backHand!=null && blade!=null)
+        {
+            int h=SortingLayer.GetLayerValueFromID(backHand.sortingLayerID),w=SortingLayer.GetLayerValueFromID(blade.sortingLayerID);
+            if(h<w || h==w && backHand.sortingOrder<=blade.sortingOrder)
+            {SetLayer(backHand,blade.sortingLayerID);SetOrder(backHand,Mathf.Max(backHandOrder,blade.sortingOrder+1));}
+        }
         if (visualRenderers == null || rendererEnabled == null) return;
         for (int i = 0; i < visualRenderers.Length && i < rendererEnabled.Length; i++)
         {
@@ -97,6 +139,14 @@ public sealed class Stage5BossAnimationRelay : MonoBehaviour
 #endif
             renderer.enabled = value;
         }
+    }
+    private void SetOrder(SpriteRenderer renderer, int order)
+    {
+        if (renderer==null || renderer.sortingOrder == order) return;
+#if UNITY_EDITOR
+        RecordPreview(renderer, "m_SortingOrder", renderer.sortingOrder.ToString());
+#endif
+        renderer.sortingOrder = order;
     }
     private void SetLayer(SpriteRenderer renderer, int id)
     {

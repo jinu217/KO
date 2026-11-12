@@ -1,7 +1,8 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Independent lifetime: death effects finish even when the enemy is disabled or pooled.
+[DefaultExecutionOrder(1400)]
 public sealed class MobEffectInstance : MonoBehaviour
 {
 #if UNITY_EDITOR
@@ -11,7 +12,9 @@ public sealed class MobEffectInstance : MonoBehaviour
     SpriteRenderer spriteRenderer;
     bool ownsFrames;
     bool looping;
-    float elapsed, fps;
+    bool manualFrame;
+    float elapsed, fps, visualLead;
+    public float SlashProgress => frames!=null && frames.Length>0?Mathf.Clamp01(elapsed*fps/frames.Length):0;
     bool fading;
     float fadeAge, fadeHold, fadeDuration, fadeAlpha;
     public static MobEffectInstance Spawn(MobEffects.Effect effect, Vector3 position, float direction,
@@ -51,6 +54,45 @@ public sealed class MobEffectInstance : MonoBehaviour
         // Update owns the lifetime so stop-fade can finish past the last animation frame.
         return instance;
     }
+    BossWeaponSlashAttachment weaponSlash;
+    public void FollowWeaponSlash(Transform weapon, BossSlashSweepVisual.Plane plane=BossSlashSweepVisual.Plane.Down)
+    {
+        if(weaponSlash==null)fps*=BossSlashSweepVisual.PlaybackSpeed;
+        weaponSlash=GetComponent<BossWeaponSlashAttachment>() ?? gameObject.AddComponent<BossWeaponSlashAttachment>();
+        weaponSlash.Configure(spriteRenderer,weapon,plane);
+    }
+    BossWeaponThrustAttachment weaponThrust;
+    public void FollowWeaponThrust(Transform weapon,bool broad=false)
+    {
+        weaponThrust=GetComponent<BossWeaponThrustAttachment>() ?? gameObject.AddComponent<BossWeaponThrustAttachment>();
+        weaponThrust.Configure(spriteRenderer,weapon,broad);
+    }
+    SpriteRenderer followedFist;
+    SpriteRenderer[] fistCharacterParts;
+    public void FollowFist(SpriteRenderer fist)
+    {
+        followedFist=fist;followAnchor=null;
+        var animator=fist!=null?fist.GetComponentInParent<Animator>():null;
+        fistCharacterParts=animator!=null?animator.GetComponentsInChildren<SpriteRenderer>(true):new[]{fist};
+        AlignToAnchor();
+    }
+    // One short burst at contact; recovery must not drag the flash back to the guard.
+    Vector3 fistOffset;bool betweenFrontHand;
+    public void FistImpact(SpriteRenderer fist,Vector3 offset=default,float lead=0,bool behindFrontHand=false)
+    {
+        betweenFrontHand=behindFrontHand;visualLead=lead;fistOffset=offset;FollowFist(fist);
+        if(spriteRenderer!=null)spriteRenderer.color=new Color(1f,.24f,.18f,1f);
+        followedFist=null;
+        looping=false;
+        if(frames!=null)fps=Mathf.Max(fps,frames.Length/.12f);
+    }
+    public void CaptureFistImpact(SpriteRenderer sampledFist)
+    {
+        // Editor scrubbing supplies the impact pose, retaining the actor's sorting bounds.
+        followedFist=sampledFist;
+        AlignToAnchor();
+        followedFist=null;
+    }
     Transform followAnchor;
     Vector3 anchorPoint;
     float? groundHeight;
@@ -60,12 +102,38 @@ public sealed class MobEffectInstance : MonoBehaviour
         followAnchor = anchor; anchorPoint = anchor.InverseTransformPoint(worldPoint);
         AlignToAnchor();
     }
+    SpriteRenderer sortingWeapon;
+    public void FollowBehindWeapon(SpriteRenderer weapon){sortingWeapon=weapon;AlignToAnchor();}
     void LateUpdate() { AlignToAnchor(); }
     void AlignToAnchor()
     {
         if (spriteRenderer == null || spriteRenderer.sprite == null) return;
+        if(followedFist!=null)
+        {
+            var fist=followedFist;var bounds=BossEffects.VisibleBounds(fist);
+            Vector3 contact=BossEffects.PunchContactPoint(fist,out var axis);
+            float size=Mathf.Max(bounds.size.x,bounds.size.y);
+            float cell=Mathf.Max(spriteRenderer.sprite.rect.width,spriteRenderer.sprite.rect.height)/spriteRenderer.sprite.pixelsPerUnit;
+            transform.localScale=Vector3.one*(size*1.65f/Mathf.Max(.001f,cell));
+            // MainBoss4's rear hand is the left jab. Lift only the visual, not contact.
+            Vector3 lift=fist.name=="Hand_B"?Vector3.up*size*.10f:Vector3.zero;
+            transform.SetPositionAndRotation(contact+axis*size*.08f+lift+fistOffset,Quaternion.Euler(0,0,Mathf.Atan2(axis.y,axis.x)*Mathf.Rad2Deg));
+            int layer=fist.sortingLayerID,order=fist.sortingOrder-1;
+            foreach(var part in fistCharacterParts)
+            {
+                if(part==null || part.sprite==null)continue;
+                int value=SortingLayer.GetLayerValueFromID(part.sortingLayerID),current=SortingLayer.GetLayerValueFromID(layer);
+                if(value<current){layer=part.sortingLayerID;order=part.sortingOrder-1;}
+                else if(value==current)order=Mathf.Min(order,part.sortingOrder-1);
+            }
+            if(betweenFrontHand)foreach(var part in fistCharacterParts)if(part!=null && part.name=="Hand_F"){layer=part.sortingLayerID;order=part.sortingOrder-1;break;}
+            spriteRenderer.sortingLayerID=layer;spriteRenderer.sortingOrder=order;
+        }
         if(followAnchor!=null)transform.position += followAnchor.TransformPoint(anchorPoint) - BossEffects.VisibleBounds(spriteRenderer).center;
         if(groundHeight.HasValue)transform.position+=Vector3.up*(groundHeight.Value-BossEffects.VisibleBounds(spriteRenderer).min.y);
+        if(weaponSlash!=null)weaponSlash.Align();
+        if(weaponThrust!=null)weaponThrust.Align();
+        if(sortingWeapon!=null){spriteRenderer.sortingLayerID=sortingWeapon.sortingLayerID;spriteRenderer.sortingOrder=sortingWeapon.sortingOrder-1;}
     }
     public void SetFacing(float direction, bool artFacesRight)
     {
@@ -84,8 +152,15 @@ public sealed class MobEffectInstance : MonoBehaviour
         // Freeze both current sprite and world position; emitter may immediately create a new trail.
         transform.SetParent(null, true);
     }
+    public void SetManualFrame(int index)
+    {
+        manualFrame = true;
+        spriteRenderer.enabled = index >= 0 && index < frames.Length;
+        if(spriteRenderer.enabled) spriteRenderer.sprite = frames[index];
+    }
     void Update()
     {
+        if(manualFrame) return;
         if (frames == null || frames.Length == 0) { Destroy(gameObject); return; }
         if (fading)
         {
@@ -97,7 +172,7 @@ public sealed class MobEffectInstance : MonoBehaviour
             return;
         }
         elapsed += Time.deltaTime;
-        int index = Mathf.FloorToInt(elapsed * fps);
+        int index = Mathf.FloorToInt((elapsed+visualLead) * fps);
         if (looping) index %= frames.Length;
         if (index >= frames.Length)
         { spriteRenderer.sprite = null; gameObject.SetActive(false); Destroy(gameObject); return; }
@@ -108,7 +183,8 @@ public sealed class MobEffectInstance : MonoBehaviour
     {
         if (Application.isPlaying || spriteRenderer == null) return;
         gameObject.hideFlags = HideFlags.HideAndDontSave;
-        int index = Mathf.FloorToInt(Mathf.Max(0, age) * fps);
+        elapsed=Mathf.Max(0,age);
+        int index = Mathf.FloorToInt((Mathf.Max(0, age)+visualLead) * fps);
         if (looping) index %= frames.Length;
         spriteRenderer.enabled = age >= 0 && index < frames.Length;
         if (spriteRenderer.enabled) spriteRenderer.sprite = frames[index];

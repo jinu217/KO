@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -38,8 +38,12 @@ static class CombatFXScenePreview
             if (go != null && go.name == "Combat FX Scene Preview" && go.scene.IsValid() && !EditorUtility.IsPersistent(go))
                 UnityEngine.Object.DestroyImmediate(go);
     }
+    public static bool ExternalClockActive { get; set; }
+    static bool galleryClipOwnsAttack;
+    static MidBossController galleryTemplate;
     static void Update()
     {
+        if(ExternalClockActive)return;
         if (EditorApplication.isPlayingOrWillChangePlaymode || !AnimationMode.InAnimationMode()) { Clear(); return; }
         if (EditorApplication.timeSinceStartup < nextUpdate) return;
         nextUpdate = EditorApplication.timeSinceStartup + 1.0 / 60;
@@ -128,23 +132,69 @@ static class CombatFXScenePreview
         catch (Exception ex) { Clear(); Debug.LogException(ex); }
         SceneView.RepaintAll();
     }
+    public static bool IsMovementClip(BossEffects boss, string name, out bool dash)
+    {
+        name=name.ToLowerInvariant();
+        dash=name.Contains("dash") && !name.Contains("prepare") && !name.Contains("end");
+        return dash || name.Contains("run") || name.Contains("chase")
+            || name.Contains("walk") && !(boss.stage==1 && !boss.mainBoss);
+    }
     public static void SampleForReview(Animator animator,AnimationClip clip,float time)
     {
         Clear();owner=animator;activeClip=clip;
         var boss=RuntimeFXPreviewSource.Boss(animator);if(boss==null)return;
         string name=clip.name.ToLowerInvariant();float direction=Mathf.Sign(animator.transform.lossyScale.x);
-        bool run=name.Contains("run") || name.Contains("chase") || name.Contains("walk") && !(boss.stage==1 && !boss.mainBoss);
-        bool dash=name.Contains("dash") && !name.Contains("prepare") && !name.Contains("end");
-        if(run || dash)transient=boss.PreviewMovement(dash,direction,time-(run?boss.chaseStartDelay:0));
+        if(IsMovementClip(boss,name,out bool dash))
+            transient=boss.PreviewMovement(dash,direction,time-(dash?0:boss.chaseStartDelay));
         else PreviewBossAttacks(boss,name,time,direction);
+    }
+    // A gallery entry owns its generated objects, independent of the selected
+    // Animation window and of the other nine actors' preview frames.
+    public sealed class GalleryFrame : IDisposable
+    {
+        internal MobEffectInstance transient;internal MobEffectInstance[] attacks;internal GameObject pose;
+        public void Dispose()
+        {
+            if(transient!=null)UnityEngine.Object.DestroyImmediate(transient.gameObject);
+            if(attacks!=null)foreach(var fx in attacks)if(fx!=null)UnityEngine.Object.DestroyImmediate(fx.gameObject);
+            if(pose!=null)UnityEngine.Object.DestroyImmediate(pose);
+            transient=null;attacks=null;pose=null;
+        }
+    }
+    public static GalleryFrame SampleForGallery(Animator animator,AnimationClip clip,float time,bool clipOwnsAttack=false,MidBossController template=null)
+    {
+        galleryClipOwnsAttack=clipOwnsAttack;galleryTemplate=template;
+        try
+        {
+            SampleForReview(animator,clip,time);
+            var frame=new GalleryFrame{transient=transient,attacks=attacks.ToArray(),pose=pose};
+            transient=null;attacks.Clear();pose=null;Clear();return frame;
+        }
+        catch {Clear();throw;}
+        finally{galleryClipOwnsAttack=false;galleryTemplate=null;}
     }
     public static void EndReview(){Clear();}
     static void PreviewBossAttacks(BossEffects boss, string name, float time, float direction)
     {
+        if(MainBoss1AttackSlash.Applies(boss,activeClip))
+        {
+            MainBoss1AttackSlash slash = null;
+            var instance = MainBoss1AttackSlash.Sample(boss,activeClip,time,direction,ref slash);
+            if(instance != null) attacks.Add(instance);
+            return;
+        }
+        bool skill1Finisher=MainBoss1Skill1Slash.Applies(boss,activeClip);
+        if(skill1Finisher)
+        {
+            MainBoss1Skill1Slash slash=null;
+            var instance=MainBoss1Skill1Slash.Sample(boss,activeClip,time,ref slash);
+            if(instance!=null)attacks.Add(instance);
+        }
+        if(galleryClipOwnsAttack)return;
         var driver = owner.GetComponentInChildren<BossClipEffects>(true);
         if (boss.mainBoss && boss.stage == 5 && driver != null && driver.runtimeEnabled && driver.Find(activeClip)?.runtime == true) return;
         if (!name.Contains("attack") && !name.Contains("combo") && !name.Contains("skill")) return;
-        var controller = RuntimeFXPreviewSource.BossTemplate ?? boss.GetComponent<MidBossController>();
+        var controller = galleryTemplate ?? RuntimeFXPreviewSource.BossTemplate ?? boss.GetComponent<MidBossController>();
         if (controller == null || controller.data == null) return;
         int index = -1;
         var match = System.Text.RegularExpressions.Regex.Match(name, @"skill([1-9])");
@@ -155,6 +205,24 @@ static class CombatFXScenePreview
         BossSkillData skill = index < 0 ? controller.data.basicAttack : index < controller.data.skills.Count ? controller.data.skills[index] : null;
         if (skill?.active?.attackSteps == null) return;
         bool main4 = boss.stage == 4 && boss.mainBoss;
+        if(main4 && name.Contains("desire"))
+        {
+            // The enhanced clips include extra punches that are absent from base data.
+            skill=JsonUtility.FromJson<BossSkillData>(JsonUtility.ToJson(skill));
+            if(index<0)skill.active.attackSteps.Add(Stage4BossPatterns.Punch("4th straight",20,.16f,true));
+            else if(index==1)
+            {
+                skill.active.attackSteps.Add(new BossAttackStepData{actionType=BossActionType.Jump,duration=.18f});
+                var air=Stage4BossPatterns.Punch("Air straight",22,.18f);air.postDelay=.50f;
+                skill.active.attackSteps.Add(air);
+            }
+            else if(index==3)
+            {
+                skill.active.attackSteps[4].postDelay=.10f;
+                var finish=Stage4BossPatterns.Punch("Final straight",25,.08f,true);finish.postDelay=.28f;
+                skill.active.attackSteps.Add(finish);
+            }
+        }
         bool uppercut = main4 && name.Contains("uppercut");
         float onset = uppercut ? 0 : skill.preDelay; int ordinal = 0;
         foreach (var step in skill.active.attackSteps)
@@ -172,17 +240,19 @@ static class CombatFXScenePreview
             if (movementTrail && time >= onset && time < (motionWindow ? windowEnd : onset + step.duration))
             {
                 var trail = boss.PreviewMovement(true, direction * (retreat ? -1 : 1), time - onset, retreat);
-                if (trail != null) attacks.Add(trail);
+                if (trail != null){if(main4&&index==3){trail.transform.localScale*=2.5f/3.5f;BossEffects.AlignTrail(trail.GetComponent<SpriteRenderer>(),boss.MovementContact(direction,false),direction);}attacks.Add(trail);}
             }
             int count = step.damage > 0 && step.actionType != BossActionType.SpawnPrefab ? step.attackCount : 0;
+            if(main4 && (step.actionType==BossActionType.MeleeAttack || step.actionType==BossActionType.DashAttack))count=Mathf.Min(1,count);
             for (int pulse = 0; pulse < count; pulse++)
             {
                 int hitOrdinal = ordinal + pulse;
+                if(skill1Finisher && hitOrdinal==2)continue;
                 float impact = onset + pulse * step.interval;
                 if ((step.actionType == BossActionType.MeleeAttack || step.actionType == BossActionType.Slam)
                     && boss.TryMotionImpact(activeClip, hitOrdinal, out float authoredImpact)) impact = authoredImpact;
                 if (main4 && step.damage > 0 && (step.actionType == BossActionType.MeleeAttack || step.actionType == BossActionType.DashAttack))
-                    impact += Stage4_MainBoss.PunchLaunchTime(index, stepIndex, step) - step.preDelay;
+                    impact += Mathf.Max(.04f, step.preDelay) - step.preDelay;
                 if (time < impact) continue;
                 float reach = controller is Stage1_MidBoss mid && (step.actionType == BossActionType.MeleeAttack || step.actionType == BossActionType.Slam) ? mid.MeleeReachBonus : 0;
                 Vector3 center = SamplePosition(owner.transform, impact) + new Vector3(direction * (step.hitboxOffset.x + reach), step.hitboxOffset.y, 0);
@@ -191,7 +261,17 @@ static class CombatFXScenePreview
                 var kind=boss.ResolveForPreview(skill,index,step,pulse,out _);
                 if(!(boss.stage==3 && !boss.mainBoss && step.actionType==BossActionType.Slam) && arc!=null && arc.CoversImpact(activeClip,impact) && (kind==BossEffects.Kind.Spin || kind==BossEffects.Kind.Horizontal || kind==BossEffects.Kind.Down || kind==BossEffects.Kind.Up))continue;
                 var instance = boss.PreviewStep(skill, index, step, pulse, center, direction, time - impact);
-                if (instance != null) attacks.Add(instance);
+                if (instance != null)
+                {
+                    if(main4 && boss.TryPunchGeometry(index,stepIndex,out var fist,out _))
+                    {
+                        var sampled=SampleTransform(fist.transform,impact).GetComponent<SpriteRenderer>();
+                        if(sampled!=null)instance.CaptureFistImpact(sampled);
+                    }
+                    var slash=instance.GetComponent<BossWeaponSlashAttachment>();
+                    if(slash!=null && boss.weaponAnchor!=null)slash.CaptureFrom(SampleTransform(boss.weaponAnchor,impact));
+                    attacks.Add(instance);
+                }
             }
             if (step.actionType == BossActionType.MeleeAttack || step.actionType == BossActionType.Slam
                 || (boss.stage == 4 && boss.mainBoss && step.actionType == BossActionType.DashAttack)) ordinal += Mathf.Max(1, step.attackCount);
@@ -227,9 +307,10 @@ static class CombatFXScenePreview
     }
     static Vector3 Center(Transform root) { var c = root.GetComponent<Collider2D>(); return c != null ? c.bounds.center : root.position; }
     static Vector3 Feet(Transform root) { var c = root.GetComponent<Collider2D>(); return c != null ? new Vector3(c.bounds.center.x, c.bounds.min.y, root.position.z) : root.position; }
-    static Vector3 SamplePosition(Transform target, float time)
+    static Vector3 SamplePosition(Transform target,float time) => SampleTransform(target,time).position;
+    static Transform SampleTransform(Transform target, float time)
     {
-        if (target != owner.transform && !target.IsChildOf(owner.transform)) return target.position;
+        if (target != owner.transform && !target.IsChildOf(owner.transform)) return target;
         if (pose == null) pose = CopyTransforms(owner.transform, null).gameObject;
         pose.transform.position = owner.transform.position;
         pose.transform.rotation = owner.transform.rotation;
@@ -237,7 +318,7 @@ static class CombatFXScenePreview
         activeClip.SampleAnimation(pose, time);
         string path = AnimationUtility.CalculateTransformPath(target, owner.transform);
         var sampled = string.IsNullOrEmpty(path) ? pose.transform : pose.transform.Find(path);
-        return sampled != null ? sampled.position : target.position;
+        return sampled != null ? sampled : target;
     }
     static Transform CopyTransforms(Transform source, Transform parent)
     {
@@ -247,6 +328,13 @@ static class CombatFXScenePreview
         go.transform.localPosition = source.localPosition;
         go.transform.localRotation = source.localRotation;
         go.transform.localScale = source.localScale;
+        var sprite=source.GetComponent<SpriteRenderer>();
+        if(sprite!=null)
+        {
+            var copy=go.AddComponent<SpriteRenderer>();copy.sprite=sprite.sprite;
+            copy.flipX=sprite.flipX;copy.flipY=sprite.flipY;copy.enabled=false;
+            copy.sortingLayerID=sprite.sortingLayerID;copy.sortingOrder=sprite.sortingOrder;
+        }
         foreach (Transform child in source) CopyTransforms(child, go.transform);
         return go.transform;
     }

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 // Editor-only movement display. Runtime movement remains owned by Stage5_MainBoss.
 [ExecuteAlways, DisallowMultipleComponent]
@@ -7,7 +7,10 @@ public sealed class Stage5MainBossPathPreview : MonoBehaviour
     public Transform target;
     [HideInInspector] public float active, frame;
 #if UNITY_EDITOR
-    bool captured;
+    public static bool ExternalClockActive;
+    bool sampling, captured;
+    public void SampleForGallery(){sampling=true;try{Refresh();}finally{sampling=false;}}
+    public void EndGalleryPreview()=>Restore();
     Vector3 origin, center, localOrigin, originalScale;
     int lastMode;
     void OnEnable() { UnityEditor.EditorApplication.update += Refresh; }
@@ -21,7 +24,7 @@ public sealed class Stage5MainBossPathPreview : MonoBehaviour
     }
     void Refresh()
     {
-        if (this == null || Application.isPlaying) return;
+        if (this == null || Application.isPlaying || ExternalClockActive && !sampling) return;
         if (!UnityEditor.AnimationMode.InAnimationMode() || active < .5f) { Restore(); return; }
         if (captured && lastMode != Mathf.RoundToInt(active)) Restore();
         if (!captured)
@@ -60,11 +63,14 @@ public sealed class Stage5MainBossPathPreview : MonoBehaviour
         int pass = Mathf.Clamp(Mathf.FloorToInt((frame - 8) / 14), 0, 3);
         float uPass = Mathf.Clamp01((frame - (8 + pass * 14)) / 8);
         float progress = Stage5_MainBoss.CrossSlashProgress(uPass);
-        if (frame < 8) position = origin;
+        if (frame < 8) position = Vector3.Lerp(origin,firstStart,Mathf.SmoothStep(0,1,frame/8));
         else if (pass == 0) position = Vector3.Lerp(firstStart, up, progress);
         else if (pass == 1) position = Vector3.Lerp(up, down, progress);
         else if (pass == 2) position = Vector3.Lerp(thirdStart, thirdEnd, progress);
         else position = Vector3.Lerp(lastStart, lastEnd, progress);
+        // Blink to the third preparation pose after pass two; keep the final reposition continuous.
+        if(frame>=30 && frame<36)position=thirdStart;
+        if(frame>=44 && frame<50)position=Vector3.Lerp(thirdEnd,lastStart,Mathf.SmoothStep(0,1,(frame-44)/6));
         float direction = center.x >= origin.x ? 1 : -1;
         int mode = Mathf.RoundToInt(active);
         if (mode == 2) position = origin + Vector3.right * direction * 5.6f * Mathf.Clamp01((frame - 22) / 7);

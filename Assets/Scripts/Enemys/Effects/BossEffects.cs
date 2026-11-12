@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.Rendering;
@@ -11,7 +11,7 @@ public sealed class BossEffects : MonoBehaviour
     public MobEffects.Effect hit = new MobEffects.Effect();
     public MobEffects.Effect death = new MobEffects.Effect { columns = 24, scale = 1.3f };
     public MobEffects.Effect notice = new MobEffects.Effect { columns = 1, fps = 20, scale = 1.5f, artFacesRight = false };
-    public MobEffects.Effect chase = new MobEffects.Effect { columns = 8, fps = 16, scale = 1.5f, offset = new Vector2(-.3f, .05f), artFacesRight = false };
+    public MobEffects.Effect chase = new MobEffects.Effect { columns = 8, fps = 16, scale = 2.5f, offset = new Vector2(-.3f, .05f), artFacesRight = false };
     [Min(1)] public float pixelsPerUnit = 64;
     [Min(.05f)] public float chaseInterval = .18f;
     public string sortingLayerOverride = "";
@@ -22,7 +22,7 @@ public sealed class BossEffects : MonoBehaviour
     public MobEffects.Effect horizontal = new MobEffects.Effect();
     public MobEffects.Effect spin = new MobEffects.Effect();
     public MobEffects.Effect punch = new MobEffects.Effect();
-    public MobEffects.Effect dash = new MobEffects.Effect { fps = 20, scale = 3f, artFacesRight = false };
+    public MobEffects.Effect dash = new MobEffects.Effect { fps = 20, scale = 3.5f, artFacesRight = false };
     [Header("둔기 / 도끼 보스 가로베기 이펙트")]
     [Min(.01f)] public float midBoss1HorizontalScale = 1.35f;
     public float midBoss1HorizontalHeight = .25f;
@@ -64,7 +64,9 @@ public sealed class BossEffects : MonoBehaviour
 
     void Awake() { enemy = GetComponent<MidBossController>(); body = GetComponent<Collider2D>(); if (motionAnimator == null) motionAnimator = GetComponentInChildren<Animator>(true); }
     void OnEnable() { nextDust = 0; movingTime = 0; noticed = false; previousPosition = transform.position; }
-    void OnDisable() { EndSkill(); if (dust != null) Destroy(dust.gameObject); dust = null; }
+    MainBoss1AttackSlash basicSlash;
+    MainBoss1Skill1Slash skill1Slash;
+    void OnDisable() { MainBoss1AttackSlash.Clear(ref basicSlash); MainBoss1Skill1Slash.Clear(ref skill1Slash); EndSkill(); if (dust != null) Destroy(dust.gameObject); dust = null; }
     Vector3 Center() { return body != null ? body.bounds.center : transform.position; }
     Vector3 Feet() { Vector3 p = Center(); if (body != null) p.y = body.bounds.min.y; return p; }
     void Update()
@@ -94,13 +96,16 @@ public sealed class BossEffects : MonoBehaviour
     {
         get
         {
-            if (!mainBoss || stage != 5) return false;
+
+            if(stage==1 || stage==4 && mainBoss)return false;
             if (clipEffects == null) clipEffects = GetComponentInChildren<BossClipEffects>(true);
             return clipEffects != null && clipEffects.OwnsCurrentAttack;
         }
     }
     void LateUpdate()
     {
+        MainBoss1AttackSlash.UpdateRuntime(this, ref basicSlash);
+        MainBoss1Skill1Slash.UpdateRuntime(this, ref skill1Slash);
         if (enemy != null && dust != null)
             AlignTrail(dust.GetComponent<SpriteRenderer>(), MovementContact(enemy.FXDirection), enemy.FXDirection);
         if (ClipOwnsAttack) { ClearDash(); previousPosition = transform.position; return; }
@@ -119,6 +124,7 @@ public sealed class BossEffects : MonoBehaviour
         if (dashInstance == null) dashInstance = Play(dash, contact, travelDirection, true);
         if (dashInstance != null)
         {
+            dashInstance.transform.localScale=Vector3.one*dash.scale*1.5f*(mainBoss&&stage==4&&skillIndex==3?2.5f/3.5f:1);
             dashInstance.SetFacing(travelDirection, dash.artFacesRight);
             dashInstance.transform.rotation = Quaternion.identity;
             AlignTrail(dashInstance.GetComponent<SpriteRenderer>(), contact, travelDirection);
@@ -146,6 +152,7 @@ public sealed class BossEffects : MonoBehaviour
     public Vector3 MovementContact(float direction, bool rear = false)
     {
         var root = motionAnimator != null ? motionAnimator.transform : transform;
+        if(mainBoss && stage==3)rear=false;
         foreach (var foot in root.GetComponentsInChildren<SpriteRenderer>(true))
             if (foot.name == (rear ? "Foot_B" : "Foot_F") && foot.sprite != null)
             {
@@ -229,6 +236,21 @@ public sealed class BossEffects : MonoBehaviour
         bottom = new Vector3((left + right) * .5f, lowest, renderer.transform.position.z);
         return bounds;
     }
+    public static Vector3 VisibleBottom(SpriteRenderer renderer, Matrix4x4? sampled=null)
+    {
+        VisibleBounds(renderer,out var bottom);
+        if(!sampled.HasValue)return bottom;
+        var sprite=renderer.sprite;float lowest=float.PositiveInfinity,left=0,right=0;
+        foreach(var pixel in silhouettes[(sprite.texture,sprite.rect)])
+        {
+            Vector2 p=(pixel-sprite.pivot)/sprite.pixelsPerUnit;
+            if(renderer.flipX)p.x=-p.x;if(renderer.flipY)p.y=-p.y;
+            Vector3 world=sampled.Value.MultiplyPoint3x4(p);
+            if(world.y<lowest-.00001f){lowest=world.y;left=right=world.x;}
+            else if(Mathf.Abs(world.y-lowest)<=.00001f){left=Mathf.Min(left,world.x);right=Mathf.Max(right,world.x);}
+        }
+        return new Vector3((left+right)*.5f,lowest,renderer.transform.position.z);
+    }
     public bool TryWeaponImpact(BossAttackStepData step, out Vector3 point)
     {
         point = default;
@@ -265,9 +287,9 @@ public sealed class BossEffects : MonoBehaviour
     // authored attack poses; movement/landing-only actions keep their own clocks.
     static readonly Dictionary<string, float[]> MotionImpacts = new Dictionary<string, float[]>
     {
-        { "MainBoss1_Attack", new[] { 9f / 12f, 24f / 12f } },
-        { "MainBoss1_Prepared_Attack", new[] { 9f / 12f, 24f / 12f } },
-        { "MainBoss1_Prepared_Attack_Phase3", new[] { 9f / 12f, 24f / 12f } },
+        { "MainBoss1_Attack", new[] { 8f / 12f, 19f / 12f } },
+        { "MainBoss1_Prepared_Attack", new[] { 8f / 12f, 19f / 12f } },
+        { "MainBoss1_Prepared_Attack_Phase3", new[] { 8f / 12f, 19f / 12f } },
         { "MainBoss1_skill1", new[] { 3f / 12f, 12f / 12f, 24f / 12f } },
         { "MainBoss1_Prepared_skill1", new[] { 3f / 12f, 12f / 12f, 24f / 12f } },
         { "MainBoss1_Prepared_skill1_Phase3", new[] { 3f / 12f, 12f / 12f, 24f / 12f } },
@@ -422,9 +444,18 @@ public sealed class BossEffects : MonoBehaviour
     }
     Kind Resolve(BossAttackStepData step, int pulse, out float angle)
     {
+        Kind kind = ResolveExisting(step, pulse, out angle);
+        if (!BossMotionFXSettings.Applies(this)) return kind;
+        kind = BossMotionFXSettings.Resolve(this, step, skillIndex, Ordinal(step, pulse), kind);
+        if (kind == Kind.Horizontal) angle = -90;
+        return kind;
+    }
+    Kind ResolveExisting(BossAttackStepData step, int pulse, out float angle)
+    {
         angle = 0;
         int ordinal = Ordinal(step, pulse), index = StepIndex(step);
         if (step.actionType == BossActionType.SpawnPrefab) return Kind.None;
+        if (stage == 1 && mainBoss && step.actionType == BossActionType.DashAttack) return Kind.None;
         if (MainBoss1SlashComparison.UseOriginal(this))
             return MainBoss1SlashComparison.Settings.Resolve(step, skillIndex, ordinal, TotalHits(), out angle);
         if (stage == 4 && mainBoss)
@@ -503,7 +534,37 @@ public sealed class BossEffects : MonoBehaviour
         }
         finally { executing = oldSkill; skillIndex = oldIndex; }
     }
-    SpriteRenderer punchFront, punchBack;
+    // The same opaque knuckle edge drives gameplay contact and the rear FX.
+    // Project the silhouette along the forearm, respecting sprite flips and rig scale.
+    public static Vector3 PunchContactPoint(SpriteRenderer hand,out Vector3 axis)
+    {
+        var bounds=VisibleBounds(hand);
+        var arm=hand.transform.parent!=null?hand.transform.parent.GetComponent<SpriteRenderer>():null;
+        Vector3 wrist=arm!=null?VisibleBounds(arm).center:hand.transform.parent!=null?hand.transform.parent.position:bounds.center-Vector3.right;
+        axis=bounds.center-wrist;axis=axis.sqrMagnitude>.0001f?axis.normalized:Vector3.right;
+        var sprite=hand.sprite;var points=silhouettes[(sprite.texture,sprite.rect)];
+        if(points.Length==0)return bounds.center;
+        Vector3 World(Vector2 pixel)
+        {
+            Vector2 p=(pixel-sprite.pivot)/sprite.pixelsPerUnit;
+            if(hand.flipX)p.x=-p.x;if(hand.flipY)p.y=-p.y;
+            return hand.transform.TransformPoint(p);
+        }
+        float edge=float.NegativeInfinity;
+        foreach(var pixel in points)edge=Mathf.Max(edge,Vector3.Dot(World(pixel),axis));
+        var normal=new Vector3(-axis.y,axis.x,0);
+        float band=Mathf.Max(hand.transform.TransformVector(Vector3.right/sprite.pixelsPerUnit).magnitude,
+            hand.transform.TransformVector(Vector3.up/sprite.pixelsPerUnit).magnitude)*1.5f;
+        float lateral=0;int count=0;
+        foreach(var pixel in points)
+        {
+            var point=World(pixel);
+            if(Vector3.Dot(point,axis)>=edge-band){lateral+=Vector3.Dot(point,normal);count++;}
+        }
+        Vector3 contact=axis*edge+normal*(lateral/Mathf.Max(1,count));contact.z=hand.transform.position.z;
+        return contact;
+    }
+    SpriteRenderer punchFront, punchBack, punchTorso;
     // The animation generator uses this same front/rear-hand sequence.
     public bool TryPunchGeometry(int index, int stepIndex, out SpriteRenderer hand, out Bounds bounds)
     {
@@ -513,13 +574,21 @@ public sealed class BossEffects : MonoBehaviour
             : index == 1 ? stepIndex != 1 : stepIndex == 2 || stepIndex == 4;
         if (punchFront == null || punchBack == null)
             foreach (var renderer in GetComponentsInChildren<SpriteRenderer>(true))
-            { if (renderer.name == "Hand_F") punchFront = renderer; else if (renderer.name == "Hand_B") punchBack = renderer; }
+            { if (renderer.name == "Hand_F") punchFront = renderer; else if (renderer.name == "Hand_B") punchBack = renderer; else if(renderer.name=="Body")punchTorso=renderer; }
         hand = front ? punchFront : punchBack;
         if (hand == null || hand.sprite == null) return false;
         bounds = VisibleBounds(hand);
-        // A small contact margin around the visible fist, scaled with the rig.
-        bounds.Expand(new Vector3(.9f * Mathf.Abs(hand.transform.lossyScale.x), .9f * Mathf.Abs(hand.transform.lossyScale.y), 0));
+        bounds.center = PunchContactPoint(hand,out _)+PunchOffset(index,stepIndex,hand);
+        // A compact striking face around the visible knuckles, not the whole palm.
+        bounds.size=bounds.size*.65f+new Vector3(.20f*Mathf.Abs(hand.transform.lossyScale.x),.20f*Mathf.Abs(hand.transform.lossyScale.y),0);
         return true;
+    }
+    public Vector3 PunchOffset(int index,int stepIndex,SpriteRenderer hand)
+    {
+        float scale=Mathf.Abs(motionAnimator.transform.lossyScale.x),facing=Mathf.Sign(motionAnimator.transform.TransformVector(Vector3.right).x);
+        if(index==1 && stepIndex>=4)return new Vector3(.35f*facing,0,0)*scale;
+        if(index==3 && (stepIndex==1||stepIndex==3))return Vector3.down*.14f*scale;
+        return Vector3.zero;
     }
     public bool TryAttackBounds(BossAttackStepData step, out Bounds bounds)
     {
@@ -531,6 +600,9 @@ public sealed class BossEffects : MonoBehaviour
         if (blade == null || blade.sprite == null) return false;
         bounds = VisibleBounds(blade);
         bounds.Expand(new Vector3(.2f, .2f, 0));
+        if(stage==4 && !mainBoss && skillIndex==0 && StepIndex(step)==0)bounds.Expand(bounds.size*.30f);
+        if (stage == 1 && !mainBoss && Resolve(step, 0, out _) == Kind.Horizontal)
+            bounds.center += Vector3.right * .2f * (enemy != null ? enemy.FXDirection : Mathf.Sign(motionAnimator.transform.lossyScale.x));
         return true;
     }
     bool UsesWeaponContact(BossAttackStepData step)
@@ -546,14 +618,25 @@ public sealed class BossEffects : MonoBehaviour
         if (step == null || step.damage <= 0) return;
         int pulse = pulses.TryGetValue(step, out int n) ? n : 0;
         pulses[step] = pulse + 1;
+        if(Application.isPlaying && mainBoss && stage == 1 && skillIndex < 0 && Ordinal(step,pulse) < 2 && motionAnimator != null)
+        {
+            foreach(var info in motionAnimator.GetCurrentAnimatorClipInfo(0))
+                if(info.weight > .5f && MainBoss1AttackSlash.Applies(this,info.clip)) return;
+        }
         if (stage == 1 && !mainBoss && skillIndex == 1 && Ordinal(step, pulse) == 1) return;
+        if(Application.isPlaying && mainBoss && stage==1 && skillIndex==0 && Ordinal(step,pulse)==2 && motionAnimator!=null)
+            foreach(var info in motionAnimator.GetCurrentAnimatorClipInfo(0))
+                if(info.weight>.5f && MainBoss1Skill1Slash.Applies(this,info.clip))return;
         Kind kind = Resolve(step, pulse, out float angle);
         Vector2 extra = Vector2.zero;
         if (overrides != null)
             foreach (var rule in overrides)
                 if (rule.skillIndex == skillIndex && rule.stepIndex == StepIndex(step) && rule.pulse == pulse)
                 { kind = rule.kind; angle = rule.angle; extra = rule.offset; break; }
-        if (kind == Kind.None) return;
+        if (kind == Kind.None || kind == Kind.Down && UsesHeavyWeapon()) return;
+        // MainBoss3's sustained rotation is rendered once from its motion, not per damage tick.
+        if (BossMotionFXSettings.Applies(this) && stage == 3 && step.actionType == BossActionType.PersistentHitbox) return;
+        if (BossMotionFXSettings.Applies(this) && stage == 3 && step.actionType == BossActionType.DashAttack) return;
         if(!(stage==3 && !mainBoss && step.actionType==BossActionType.Slam) && (kind==Kind.Spin || kind==Kind.Horizontal || kind==Kind.Down || kind==Kind.Up) && motionAnimator!=null)
         {
             var trail=motionAnimator.GetComponent<BossWeaponSlashTrail>();
@@ -567,6 +650,9 @@ public sealed class BossEffects : MonoBehaviour
             kind == Kind.Spin || kind == Kind.Horizontal ? spin : kind == Kind.Punch || kind == Kind.Uppercut ? punch : attack;
         bool mainOneOriginal = MainBoss1SlashComparison.UseOriginal(this);
         if (mainOneOriginal) effect = MainBoss1SlashComparison.Settings.SelectEffect(kind, effect);
+        bool motionMatched = BossMotionFXSettings.Applies(this);
+        if (motionMatched && BossMotionFXSettings.Settings != null)
+            effect = BossMotionFXSettings.Settings.Effect(kind, effect);
         if (TryWeaponImpact(step, out var weaponPoint))
             center = weaponPoint - new Vector3(effect.offset.x * direction, effect.offset.y, 0);
         if (kind == Kind.Uppercut) angle = 65;
@@ -576,7 +662,7 @@ public sealed class BossEffects : MonoBehaviour
         bool fromWeapon = UsesWeaponContact(step) && TryAttackBounds(step, out weaponBounds);
         if (fromWeapon) center = weaponBounds.center - new Vector3((effect.offset.x + extra.x) * direction, effect.offset.y + extra.y, 0);
         // The dash slash follows the blade visually without changing the dash hitbox.
-        bool originalDash = mainOneOriginal && step.actionType == BossActionType.DashAttack && weaponAnchor != null;
+        bool originalDash = (mainOneOriginal || motionMatched && stage != 2 && stage != 4) && step.actionType == BossActionType.DashAttack && weaponAnchor != null;
         if (originalDash)
         {
             var blade = weaponAnchor.GetComponent<SpriteRenderer>();
@@ -604,11 +690,28 @@ public sealed class BossEffects : MonoBehaviour
                 var arm = fist.transform.parent.GetComponent<SpriteRenderer>();
                 Vector3 axis = fistBounds.center - (arm != null ? VisibleBounds(arm).center : fist.transform.parent.position);
                 if (axis.sqrMagnitude > .0001f) worldAngle = Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg - (direction < 0 ? 180f : 0f);
-                instance.transform.localScale *= Mathf.Abs(fist.transform.lossyScale.y);
-                instance.FollowAnchor(fist.transform, fistBounds.center);
             }
             instance.transform.rotation = Quaternion.Euler(0, 0, worldAngle);
+            if(fromFist){
+                var shift=PunchOffset(skillIndex,StepIndex(step),fist);
+                if(skillIndex==1 && StepIndex(step)==2 && punchTorso!=null){
+                    var torso=VisibleBounds(punchTorso);float facing=Mathf.Sign(motionAnimator.transform.TransformVector(Vector3.right).x);
+                    var target=torso.center+new Vector3(facing*(torso.extents.x+.25f*Mathf.Abs(motionAnimator.transform.lossyScale.x)),torso.size.y*.15f,0);
+                    shift=target-PunchContactPoint(fist,out _);
+                }
+                instance.FistImpact(fist,shift,skillIndex<0?.02f:0,skillIndex==1 && StepIndex(step)==2);
+            }
             if(!fromFist && weaponAnchor!=null)FitWeaponEffect(instance.GetComponent<SpriteRenderer>(),weaponAnchor);
+            if(!fromFist && kind==Kind.Thrust && weaponAnchor!=null)instance.FollowWeaponThrust(weaponAnchor,stage==4 && !mainBoss);
+            if(!fromFist && weaponAnchor!=null && (kind==Kind.Down || kind==Kind.Up || kind==Kind.Horizontal || kind==Kind.Spin))
+                instance.FollowWeaponSlash(weaponAnchor,kind==Kind.Horizontal ? BossSlashSweepVisual.Plane.Horizontal : kind==Kind.Spin ? BossSlashSweepVisual.Plane.Spin : kind==Kind.Up ? BossSlashSweepVisual.Plane.Up : BossSlashSweepVisual.Plane.Down);
+            if(motionMatched && stage == 2 && step.actionType == BossActionType.DashAttack)
+            {
+                var sr = instance.GetComponent<SpriteRenderer>();
+                float height = body != null ? body.bounds.size.y * .45f : 1f;
+                instance.transform.localScale = Vector3.one * height / Mathf.Max(.01f, sr.sprite.bounds.size.y);
+                instance.FollowAnchor(transform, center);
+            }
             if(stage==3 && !mainBoss && step.actionType==BossActionType.Slam)
             {
                 // Preserve the weapon-tip X and world-fixed impact, but keep every sheet frame above the floor.
@@ -624,7 +727,8 @@ public sealed class BossEffects : MonoBehaviour
             }
         }
     }
-    // Use the full cell extent, not each animated frame's changing silhouette.
+    // Keep the authored sheet proportions and blend its size halfway toward the blade length.
+    // Full-cell sizing avoids pumping as the animated silhouette changes.
     public static void FitWeaponEffect(SpriteRenderer effect,Transform weapon,float multiplier=1.1f)
     {
         var blade=weapon!=null?weapon.GetComponent<SpriteRenderer>():null;
@@ -632,7 +736,9 @@ public sealed class BossEffects : MonoBehaviour
         Vector3 size=blade.sprite.bounds.size;
         float length=Mathf.Max(weapon.TransformVector(Vector3.right*size.x).magnitude,weapon.TransformVector(Vector3.up*size.y).magnitude);
         float cell=Mathf.Max(effect.sprite.rect.width,effect.sprite.rect.height)/effect.sprite.pixelsPerUnit;
-        effect.transform.localScale=Vector3.one*Mathf.Max(.01f,length*multiplier/Mathf.Max(.01f,cell));
+        float fitted=Mathf.Max(.01f,length*multiplier/Mathf.Max(.01f,cell));
+        float authored=Mathf.Max(.01f,Mathf.Abs(effect.transform.localScale.x));
+        effect.transform.localScale=Vector3.one*Mathf.Lerp(authored,fitted,.5f);
     }
     bool Grounded()
     {
@@ -646,13 +752,17 @@ public sealed class BossEffects : MonoBehaviour
         if (heavy) position.y += HeavyHorizontalHeight;
         var instance = Play(spin, position, direction, false, 1.5f);
         if (instance != null && weaponAnchor != null)
+        {
             FitWeaponEffect(instance.GetComponent<SpriteRenderer>(), weaponAnchor);
+            instance.FollowWeaponSlash(weaponAnchor,BossSlashSweepVisual.Plane.Horizontal);
+        }
     }
     public void PlayShot(Vector3 position, float direction) { } // 생성물에는 추가 FX를 붙이지 않음
     public void PlayAttack(Vector3 position, float direction, bool ranged = false)
     {
+        if(!ranged && UsesHeavyWeapon())return;
         var instance=Play(ranged ? shot : attack, position, direction, false, 1.5f);
-        if(!ranged && instance!=null && weaponAnchor!=null)FitWeaponEffect(instance.GetComponent<SpriteRenderer>(),weaponAnchor);
+        if(!ranged && instance!=null && weaponAnchor!=null) { FitWeaponEffect(instance.GetComponent<SpriteRenderer>(),weaponAnchor); instance.FollowWeaponSlash(weaponAnchor); }
     }
     public void PlayHit(Vector2 source) { Play(hit, Center(), source.x < transform.position.x ? -1 : 1); }
     public void PlayDeath() { Play(death, Center(), enemy != null ? enemy.FXDirection : 1); }
@@ -715,7 +825,10 @@ public sealed class BossEffects : MonoBehaviour
         }
         if (!string.IsNullOrEmpty(sortingLayerOverride)) layer = SortingLayer.NameToID(sortingLayerOverride);
         position += new Vector3(effect.offset.x * Mathf.Sign(direction), effect.offset.y, 0);
-        return MobEffectInstance.Spawn(effect, position, direction, pixelsPerUnit, layer,
+        var instance=MobEffectInstance.Spawn(effect, position, direction, pixelsPerUnit, layer,
             order + sortingOrderOffset, gameObject.scene, loop || ReferenceEquals(effect, chase), ReferenceEquals(effect, death) ? 1f : 1.5f, speedMultiplier);
+        if(instance!=null && stage==2 && !mainBoss && weaponAnchor!=null)
+            instance.FollowBehindWeapon(weaponAnchor.GetComponent<SpriteRenderer>());
+        return instance;
     }
 }

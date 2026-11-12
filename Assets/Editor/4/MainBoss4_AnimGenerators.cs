@@ -32,6 +32,7 @@ public static class MainBoss4_AnimGenerators
         public bool rearForearmFlip;
         public bool frontHandFlip;
         public float frontForearmScaleY = 1f;
+        public float leftJabExtension;
     }
     sealed class ClipSpec
     {
@@ -199,6 +200,7 @@ public static class MainBoss4_AnimGenerators
     {
         u = Smooth(Mathf.Clamp01(u)); var p = new Pose();
         p.frontForearmScaleY = Mathf.Lerp(a.frontForearmScaleY, b.frontForearmScaleY, u);
+        p.leftJabExtension = Mathf.Lerp(a.leftJabExtension, b.leftJabExtension, u);
         p.rearHandGuardFlip = u < .5f ? a.rearHandGuardFlip : b.rearHandGuardFlip;
         p.rearForearmFlip = u < .5f ? a.rearForearmFlip : b.rearForearmFlip;
         p.frontHandFlip = u < .5f ? a.frontHandFlip : b.frontHandFlip;
@@ -483,9 +485,18 @@ public static class MainBoss4_AnimGenerators
         // Skill1: lower jab, hook and straight impacts without changing the body blow.
         if (skill == 0 && !body) hit.angle[front ? SF : SB] -= 8f;
         bool airborneStrike = skill == 1 && n >= 4;
-        // At 0.6 visual scale the opponent is below the boss's chin. Aim the
-        // extended fist down-forward, retaining the elbow/wrist articulation.
-        if (!upper) hit.angle[front ? SF : SB] -= skill < 0 && !front ? 32f : 18f;
+        // At the current actor scale the opponent is at similar height. Grounded
+        // straights extend horizontally; only the airborne strike aims down.
+        if (straightPunch && !airborneStrike)
+        {
+            int shoulder=front?SF:SB,forearm=front?AF:AB,hand=front?HF:HB;
+            hit.angle[forearm]=-5f;
+            hit.position[shoulder]+=(Vector3)Rotate(new Vector2(front?.18f:.08f,0),-WorldAngle(hit,Body));
+            Vector2 reach=(Vector2)hit.position[forearm]+Rotate(hit.position[hand],hit.angle[forearm]);
+            // Front-hand art places the knuckles above its pivot; aim the visible face level.
+            hit.angle[shoulder]=(front?-22f:-4f)-Mathf.Atan2(reach.y,reach.x)*Mathf.Rad2Deg-WorldAngle(hit,Body);
+        }
+        else if (airborneStrike) hit.angle[front ? SF : SB] -= 18f;
         if (airborneStrike)
         {
             wind = Mix(hit, hit, 0);
@@ -523,7 +534,8 @@ public static class MainBoss4_AnimGenerators
                 float whip = front ? Mathf.Clamp01(u) : Mathf.Clamp01((u - .30f) / .70f);
                 pose.angle[forearm] = Mathf.Lerp(wind.angle[forearm], hit.angle[forearm], front ? Smooth(whip) : whip * whip);
             }
-            return FinishPunch(pose, front, hook, upper);
+            pose = FinishPunch(pose, front, hook, upper);
+            return !front && straightPunch ? LiftLeftShoulder(pose, 8f * Smooth(u)) : pose;
         }
         // Brief impact, then controlled recoil; next step can interrupt early on a wall.
         float hold = finalStraight ? .18f : airborneStrike ? .18f : body ? .08f : upper ? .12f : straightPunch && front ? .10f : .025f;
@@ -546,7 +558,18 @@ public static class MainBoss4_AnimGenerators
             recovered.angle[SB] = Mathf.Lerp(20f, guard.angle[SB], armReturn);
             recovered.angle[AB] = Mathf.Lerp(recovered.angle[AB], guard.angle[AB], armReturn);
         }
-        return recovered;
+        return !front && straightPunch ? LiftLeftShoulder(recovered, 8f * (1f - Smooth(recovery))) : recovered;
+    }
+    static Pose LiftLeftShoulder(Pose p, float degrees)
+    {
+        // Raise the cutout shoulder while preserving the forearm and fist world pose.
+        // Counter-transform the child joint, so the opaque knuckle contact stays fixed.
+        p.leftJabExtension = Mathf.Clamp01(degrees / 8f);
+        p.angle[SB] += degrees;
+        Vector2 joint = Rotate(p.position[AB], -degrees);
+        p.position[AB] = new Vector3(joint.x, joint.y, p.position[AB].z);
+        p.angle[AB] -= degrees;
+        return p;
     }
     static Pose FinishPunch(Pose p, bool front, bool hook, bool upper)
     {
@@ -739,12 +762,58 @@ public static class MainBoss4_AnimGenerators
         p.angle[Head] += 35f * Smooth(Mathf.Clamp01((t - .75f) / .65f));
         return p;
     }
+    // Bake the wrist correction against the same opaque knuckle contact used in gameplay.
+    // This helper exists only while writing a clip; it adds no runtime components.
+    sealed class LeftJabContactLock : IDisposable
+    {
+        readonly GameObject root;
+        readonly Transform arm, hand;
+        readonly SpriteRenderer handSprite;
+        public LeftJabContactLock()
+        {
+            const string art = "Assets/Mob/4/4스테 메인보스/";
+            root = new GameObject("MainBoss4 Jab Contact Bake") { hideFlags = HideFlags.HideAndDontSave };
+            arm = root.transform;
+            var armSprite = root.AddComponent<SpriteRenderer>();
+            armSprite.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(art + "Forearm_B.png");
+            armSprite.enabled = false;
+            hand = new GameObject("Hand_B") { hideFlags = HideFlags.HideAndDontSave }.transform;
+            hand.SetParent(arm, false);
+            handSprite = hand.gameObject.AddComponent<SpriteRenderer>();
+            handSprite.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(art + "Hand_B.png");
+            handSprite.enabled = false;
+        }
+        Vector3 Contact(Pose p)
+        {
+            arm.SetPositionAndRotation(WorldPosition(p, AB), Quaternion.Euler(0, 0, WorldAngle(p, AB)));
+            hand.localPosition = p.position[HB];
+            hand.localRotation = Quaternion.Euler(0, 0, p.angle[HB]);
+            hand.localScale = new Vector3(p.rearHandGuardFlip ? -1f : 1f, 1f, 1f);
+            return BossEffects.PunchContactPoint(handSprite, out _);
+        }
+        public void Apply(Pose p)
+        {
+            if (p.leftJabExtension <= .0001f) return;
+            Vector3 target = Contact(p);
+            // Straighten the drooping knuckles as the jab opens; retain the chin guard.
+            p.angle[HB] += 25f * p.leftJabExtension;
+            for (int i = 0; i < 16; i++)
+            {
+                Vector3 delta = target - Contact(p);
+                if (delta.sqrMagnitude < .00000001f) break;
+                p.position[HB] += (Vector3)Rotate(delta, -WorldAngle(p, AB));
+            }
+        }
+        public void Dispose() { UnityEngine.Object.DestroyImmediate(root); }
+    }
     static AnimationClip Save(ClipSpec spec)
     {
         var clip = new AnimationClip { name = Prefix + spec.name, frameRate = 60 }; int count = Mathf.CeilToInt(spec.length * 60);
+        using var contactLock = new LeftJabContactLock();
         var poses = new Pose[count + 1]; for (int i = 0; i <= count; i++)
         {
             poses[i] = spec.pose(spec.loop && i == count ? 0 : spec.length * i / count);
+            contactLock.Apply(poses[i]);
             poses[i].angle[HF] = Mathf.Clamp(poses[i].angle[HF], 0, 60); poses[i].angle[HB] = Mathf.Clamp(poses[i].angle[HB], -60, 60);
         }
         for (int bone = 0; bone < 15; bone++) for (int axis = 0; axis < 3; axis++)
@@ -772,6 +841,7 @@ public static class MainBoss4_AnimGenerators
             AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(Paths[part], typeof(MainBoss4ArmLayerPreview), "forceFront"),
                 AnimationCurve.Constant(0, spec.length, front));
         var settings = AnimationUtility.GetAnimationClipSettings(clip); settings.loopTime = spec.loop; AnimationUtility.SetAnimationClipSettings(clip, settings);
+        BossMotionSortingSetup.BakeGeneratedClip(clip, 4, true);
         string path = Folder + "/" + clip.name + ".anim"; var old = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
         if (old != null) { var events = AnimationUtility.GetAnimationEvents(old); EditorUtility.CopySerialized(clip, old); AnimationUtility.SetAnimationEvents(old, events); UnityEngine.Object.DestroyImmediate(clip); EditorUtility.SetDirty(old); return old; }
         AssetDatabase.CreateAsset(clip, path); return clip;

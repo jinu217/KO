@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -1386,6 +1386,7 @@ MonoBehaviour:
   lockX: 0
   lockY: 0
   showTargetLineGizmo: 0
+  cameraBounds: {fileID: 0}
 --- !u!1 &142957970
 GameObject:
   m_ObjectHideFlags: 0
@@ -1664,6 +1665,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e5f58771bd3f8c44a72a9e36e460dc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  baseStats:
+    maxHp: 50
+    attackDamage: 10
+    attackSpeed: 1
+    critChance: 0.5
+    critDamage: 1.5
+    moveSpeed: 5
+    defense: 10
+    jumpForce: 15
+    maxJumpCount: 1
+  stats:
+    maxHp: 50
+    attackDamage: 10
+    attackSpeed: 1
+    critChance: 0.5
+    critDamage: 1.5
+    moveSpeed: 5
+    defense: 10
+    jumpForce: 15
+    maxJumpCount: 1
+  animator: {fileID: 0}
   tileHeight: 1
   jumpHeightInTiles: 2.8
   useCalculatedJumpForce: 1
@@ -1704,7 +1726,7 @@ MonoBehaviour:
   fallDamagePerUnit: 1
   fallDamageStunDelay: 0.5
   groundCheck: {fileID: 1720215050}
-  groundCheckRadius: 0.2
+  groundCheckSize: {x: 0.4, y: 0.1}
   groundLayer:
     serializedVersion: 2
     m_Bits: 4288
@@ -1712,16 +1734,18 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 2816
   currentWeapon: 2
-  currentHp: 0
   knockbackForceX: 3
   knockbackForceY: 5
   knockbackDuration: 0.2
   hitStopDuration: 0.03
   hitStopTimeScale: 0.05
   damageInvincibleTime: 0.1
-  invincibleBlinkInterval: 0.04
   showWeaponAttackGizmo: 1
   showEmpoweredImpactGizmo: 1
+  showGroundCheckGizmo: 1
+  fadeGroup: {fileID: 0}
+  fadeDuration: 0.8
+  playerStatus: {fileID: 0}
 --- !u!4 &144988826 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1756117263892283272, guid: 8b0c64cebc3a9074180fa8db1d5f0810, type: 3}
@@ -1897,8 +1921,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.73}
-    oldSize: {x: 0.85, y: 0.85}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1.328125, y: 1.328125}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -2029,37 +2053,22 @@ MonoBehaviour:
     m_Bits: 0
   wallCheck: {fileID: 0}
   turnDeadZone: 0.2
-  stopDistanceX: 0.35
-  patternTransitionDelay: 0.5
-  showDetectRangeGizmo: 1
-  showChaseRangeGizmo: 1
-  showBasicAttackGizmo: 1
-  showPattern1Gizmo: 1
-  showPattern2Gizmo: 1
-  showPattern3Gizmo: 1
-  showWallCheckGizmo: 1
+  showGizmos: 1
+  attackGizmoSelection: 0
+  showDetectionGizmos: 0
+  logSkillUsage: 1
   currentHp: 0
-  buffColor: {r: 1, g: 0.45, b: 0.25, a: 1}
-  pattern2FirstHitDamageMultiplier: 0.8
-  pattern2SecondHitDamageMultiplier: 1
-  pattern2ThirdHitDamageMultiplier: 1.8
-  pattern2Hit1Range: 1.6
-  pattern2Hit1Height: 2.4
-  pattern2Hit1Offset: 1.2
-  pattern2Hit1HeightOffset: 0
-  pattern2Hit2Range: 1.8
-  pattern2Hit2Height: 2.5
-  pattern2Hit2Offset: 1.5
-  pattern2Hit2HeightOffset: 0
-  pattern2Hit3Range: 3.2
-  pattern2Hit3Height: 1.8
-  pattern2Hit3Offset: 1.7
-  pattern2Hit3HeightOffset: 0
-  pattern2ThirdHitKnockbackPower: 12
-  pattern2ThirdHitUpPower: 0.35
-  showPattern2Hit1Gizmo: 1
-  showPattern2Hit2Gizmo: 1
-  showPattern2Hit3Gizmo: 1
+  deathAnimator: {fileID: 0}
+  deathStateName: 
+  deathEndHold: 0.15
+  dashCooldownReductionDistance: 6
+  skill3ReductionDistance: 6
+  visualRoot: {fileID: 0}
+  artworkFacesLeft: 0
+  bossAnimator: {fileID: 0}
+  animationOverrides: []
+  meleeReachBonus: 0.2
+  additionalMeleeReach: 0.15
 --- !u!4 &201497166 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1756117263892283272, guid: 8b0c64cebc3a9074180fa8db1d5f0810, type: 3}
@@ -2846,8 +2855,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.73}
-    oldSize: {x: 0.85, y: 0.85}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1.328125, y: 1.328125}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -2979,51 +2988,24 @@ MonoBehaviour:
     m_Bits: 0
   wallCheck: {fileID: 0}
   turnDeadZone: 0.2
-  stopDistanceX: 0.35
-  skillGlobalLockDuration: 1
-  showDetectRangeGizmo: 1
-  showChaseRangeGizmo: 1
-  showBasicAttackGizmo: 1
-  showSkill4Gizmo: 1
-  showWallCheckGizmo: 1
+  showGizmos: 1
+  attackGizmoSelection: 0
+  showDetectionGizmos: 0
+  logSkillUsage: 1
   currentHp: 0
-  showSkillDebugLog: 1
-  swordWavePrefab: {fileID: 6521345192943851699, guid: 5f458570f6d849d4b85b8746677b33f1, type: 3}
-  swordWaveSpawnPoint: {fileID: 1598348055}
-  basicHit1Range: 1.5
-  basicHit1Height: 2.4
-  basicHit1Offset: 1.2
-  basicHit2Range: 2.6
-  basicHit2Height: 1.5
-  basicHit2Offset: 1.4
-  basicHit3Range: 1.8
-  basicHit3Height: 2.5
-  basicHit3Offset: 1.4
-  skill1Hit1Range: 1.6
-  skill1Hit1Height: 2.5
-  skill1Hit1Offset: 1.2
-  skill1Hit2Range: 1.8
-  skill1Hit2Height: 2.5
-  skill1Hit2Offset: 1.5
-  skill1Hit3Range: 3
-  skill1Hit3Height: 1.7
-  skill1Hit3Offset: 1.7
-  skill1Hit4Range: 2
-  skill1Hit4Height: 2.6
-  skill1Hit4Offset: 1.6
-  skill1Hit5Range: 3.5
-  skill1Hit5Height: 1.8
-  skill1Hit5Offset: 1.9
-  desireSkill1TrackSpeed: 2.5
-  desireSkill1TurnDelay: 0.15
-  showBasicHit1Gizmo: 1
-  showBasicHit2Gizmo: 1
-  showBasicHit3Gizmo: 1
-  showSkill1Hit1Gizmo: 1
-  showSkill1Hit2Gizmo: 1
-  showSkill1Hit3Gizmo: 1
-  showSkill1Hit4Gizmo: 1
-  showSkill1Hit5Gizmo: 1
+  deathAnimator: {fileID: 0}
+  deathStateName: 
+  deathEndHold: 0.15
+  dashCooldownReductionDistance: 6
+  bossAnimator: {fileID: 0}
+  visualRoot: {fileID: 0}
+  artworkFacesLeft: 0
+  dialogueController: {fileID: 0}
+  bossId: Knight1
+  playEncounterDialogue: 1
+  desireSkill: {fileID: 0}
+  skill2ReductionDistance: 5
+  skill4ReductionDistance: 8
 --- !u!1 &373570394
 GameObject:
   m_ObjectHideFlags: 0
@@ -52105,8 +52087,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.73}
-    oldSize: {x: 0.85, y: 0.85}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1.328125, y: 1.328125}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -52236,18 +52218,16 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 192
+  breakableLayer:
+    serializedVersion: 2
+    m_Bits: 0
   groundCheck: {fileID: 1304859350}
-  groundCheckForwardOffset: 0.5
   wallCheck: {fileID: 1467673174}
   wallCheckDistance: 0.2
+  knockbackCheck: {fileID: 0}
+  knockbackCliffYPower: 3
   maxHesitation: 5
   ledgeProbeSize: {x: 0.18, y: 0.12}
-  ledgeProbeForwardOffset: 0.16
-  ledgeProbeFarOffset: 0.2
-  ledgeProbeMaxDrop: 0.85
-  ledgeNoGroundFramesToTrigger: 2
-  ledgeIgnoreAfterTurnTime: 0.1
-  showLedgeDebugLog: 0
   wanderEndGraceTime: 0.5
   stuckRecoveryTime: 0.4
   microStepEscapeHeight: 0.1
@@ -52276,8 +52256,16 @@ MonoBehaviour:
   showMeleeAttackGizmo: 1
   showGroundCheckGizmo: 1
   showWallCheckGizmo: 1
-  showStateDebugLog: 0
+  showKnockbackCheckGizmo: 1
+  knockbackProbeSize: {x: 0.3, y: 0.3}
   currentHp: 0
+  visualTransform: {fileID: 0}
+  waitForAttackAnimation: 0
+  movementLockAttackClips: []
+  hitAnimation: {fileID: 0}
+  deathAnimation: {fileID: 0}
+  hitAnimationState: 
+  deathAnimationState: 
   showRangedAttackRangeGizmo: 1
   showAttackLog: 1
 --- !u!4 &1412929534 stripped
@@ -53172,8 +53160,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.73}
-    oldSize: {x: 0.85, y: 0.85}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1.328125, y: 1.328125}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -53303,18 +53291,16 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 192
+  breakableLayer:
+    serializedVersion: 2
+    m_Bits: 0
   groundCheck: {fileID: 885992899}
-  groundCheckForwardOffset: 0.5
   wallCheck: {fileID: 328469929}
   wallCheckDistance: 0.2
+  knockbackCheck: {fileID: 0}
+  knockbackCliffYPower: 3
   maxHesitation: 5
   ledgeProbeSize: {x: 0.18, y: 0.12}
-  ledgeProbeForwardOffset: 0.16
-  ledgeProbeFarOffset: 0.2
-  ledgeProbeMaxDrop: 0.85
-  ledgeNoGroundFramesToTrigger: 2
-  ledgeIgnoreAfterTurnTime: 0.1
-  showLedgeDebugLog: 0
   wanderEndGraceTime: 0.5
   stuckRecoveryTime: 0.4
   microStepEscapeHeight: 0.1
@@ -53343,8 +53329,16 @@ MonoBehaviour:
   showMeleeAttackGizmo: 1
   showGroundCheckGizmo: 1
   showWallCheckGizmo: 1
-  showStateDebugLog: 0
+  showKnockbackCheckGizmo: 1
+  knockbackProbeSize: {x: 0.3, y: 0.3}
   currentHp: 0
+  visualTransform: {fileID: 0}
+  waitForAttackAnimation: 0
+  movementLockAttackClips: []
+  hitAnimation: {fileID: 0}
+  deathAnimation: {fileID: 0}
+  hitAnimationState: 
+  deathAnimationState: 
   showAttackLog: 0
 --- !u!4 &1715056759 stripped
 Transform:

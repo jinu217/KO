@@ -973,8 +973,8 @@ MonoBehaviour:
     frames: []
     columns: 8
     fps: 16
-    scale: 1.5
-    offset: {x: -0.3, y: 0.05}
+    scale: 2.5
+    offset: {x: 0, y: 0}
     artFacesRight: 0
     flipY: 0
   pixelsPerUnit: 64
@@ -1020,18 +1020,12 @@ MonoBehaviour:
     artFacesRight: 1
     flipY: 0
   dash:
-    sheet: {fileID: 0}
-    frames:
-    - {fileID: 21300000, guid: d228300f31dd7b74ba6d3c5924d5990c, type: 3}
-    - {fileID: 21300000, guid: 6db9e40131646054595319fc5f9887a9, type: 3}
-    - {fileID: 21300000, guid: efa7b3fd5b91d704887329c1026d1579, type: 3}
-    - {fileID: 21300000, guid: 4a4c4ce2d85f70644bb986e5ef8df8d8, type: 3}
-    - {fileID: 21300000, guid: 044ab47ea57746047adc58fcf999bfe5, type: 3}
-    - {fileID: 21300000, guid: b004bf4185d1238489a4fe2599112d04, type: 3}
-    columns: 10
+    sheet: {fileID: 2800000, guid: 07c6a616ea5bd7348b3b97b9de5dc387, type: 3}
+    frames: []
+    columns: 8
     fps: 20
-    scale: 3
-    offset: {x: -0.3, y: 0}
+    scale: 3.5
+    offset: {x: 0, y: 0}
     artFacesRight: 0
     flipY: 0
   midBoss1HorizontalScale: 1.35
@@ -1486,6 +1480,7 @@ GameObject:
   - component: {fileID: 415351201561655936}
   - component: {fileID: 1332103827260695697}
   - component: {fileID: 5334526740825660540}
+  - component: {fileID: 2445115477676253906}
   m_Layer: 0
   m_Name: MidBoss 2
   m_TagString: Untagged
@@ -1553,7 +1548,7 @@ MonoBehaviour:
     runtime: 0
     cues: []
   - clip: {fileID: 7400000, guid: 3ca92c295baa5ce409d96b23d94c102f, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 0.5
       duration: 0.28
@@ -1567,9 +1562,41 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
-    - time: 1.0833334
-      duration: 0.28
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 0.8333333
+      duration: 0.20833333
       angle: 0
       scale: 1
       style: 1
@@ -1580,7 +1607,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 30
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 1
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 1
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: -55
+      sweepEnd: 130
+      sweepAspect: 1
+      sweepScale: 1.02
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: c701eb80aae8ff1418f7a32e58dd5f92, type: 2}
     runtime: 0
     cues:
@@ -1596,7 +1655,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: 63e7b79d30671e448ba2c0655fefe021, type: 2}
     runtime: 0
     cues:
@@ -1612,12 +1703,44 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: 3941d5a4dea15774f93e67ac33536b3d, type: 2}
     runtime: 1
     cues:
-    - time: 0.58000004
-      duration: 0.7
+    - time: 1.3333334
+      duration: 0.72
       angle: 0
       scale: 1
       style: 9
@@ -1628,12 +1751,44 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 4
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: 53fc547742039eb46b3a20beab9fe5ea, type: 2}
     runtime: 1
     cues:
-    - time: 0.58000004
-      duration: 0.7
+    - time: 1.3333334
+      duration: 0.72
       angle: 0
       scale: 1
       style: 9
@@ -1644,9 +1799,41 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 4
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: a33eeb2fa29344240963c712da8d9e09, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 0.41666666
       duration: 0.28
@@ -1660,7 +1847,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 0.9166667
       duration: 0.28
       angle: 0
@@ -1673,7 +1892,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 1.4166666
       duration: 0.28
       angle: 0
@@ -1686,7 +1937,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 1.9166666
       duration: 0.28
       angle: 0
@@ -1699,7 +1982,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 2.4166667
       duration: 0.28
       angle: 0
@@ -1712,9 +2027,41 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: 64f3299e78f2bf845ab1cf8f8b7e1b26, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 0.41666666
       duration: 0.28
@@ -1728,7 +2075,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 0.9166667
       duration: 0.28
       angle: 0
@@ -1741,7 +2120,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 1.4166666
       duration: 0.28
       angle: 0
@@ -1754,7 +2165,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 1.9166666
       duration: 0.28
       angle: 0
@@ -1767,7 +2210,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 2.4166667
       duration: 0.28
       angle: 0
@@ -1780,9 +2255,41 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: d39d780c5703edc47a7133370fe977ae, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 0.41666666
       duration: 0.28
@@ -1796,7 +2303,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 0.8333333
       duration: 0.28
       angle: 0
@@ -1809,7 +2348,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 1.25
       duration: 0.28
       angle: 0
@@ -1822,7 +2393,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 1.6666666
       duration: 0.28
       angle: 0
@@ -1835,7 +2438,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 2.0833333
       duration: 0.28
       angle: 0
@@ -1848,12 +2483,44 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: 6eb2b93d3e465c74eb1e612e48c1df26, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 1.1666666
-      duration: 0.28
+      duration: 0.26666668
       angle: 0
       scale: 1
       style: 0
@@ -1864,9 +2531,41 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
-    - time: 1.55
-      duration: 0.55
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1.16
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 1.5
+      duration: 1.1666666
       angle: 0
       scale: 1
       style: 5
@@ -1877,12 +2576,89 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 1.5
+      duration: 1.12
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 1
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 30
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: cde40757185703142a969cb272493a34, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 1.1666666
-      duration: 0.28
+      duration: 0.26666668
       angle: 0
       scale: 1
       style: 0
@@ -1893,9 +2669,41 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
-    - time: 1.55
-      duration: 0.55
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1.16
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 1.5
+      duration: 1.1666666
       angle: 0
       scale: 1
       style: 5
@@ -1906,12 +2714,89 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 1.5
+      duration: 1.12
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 1
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 30
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: 9375c9cbc01949e4eb9eaebc11939888, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
-    - time: 1.1666666
-      duration: 0.28
+    - time: 1
+      duration: 0.26666668
       angle: 0
       scale: 1
       style: 0
@@ -1922,9 +2807,41 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
-    - time: 1.55
-      duration: 0.55
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1.16
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 1.5
+      duration: 1.1666666
       angle: 0
       scale: 1
       style: 5
@@ -1935,7 +2852,84 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 1.5
+      duration: 1.12
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 1
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 30
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: d2372f1adbf458642a46d0c455483c99, type: 2}
     runtime: 0
     cues:
@@ -1951,7 +2945,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: d8e316136c7b62c428e13a6fe1f65a4c, type: 2}
     runtime: 0
     cues:
@@ -1967,7 +2993,39 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   runtimeEnabled: 1
   down:
     sheet: {fileID: 2800000, guid: 4c696c1001b33c943be90cb1f55f5d94, type: 3}
@@ -2015,18 +3073,12 @@ MonoBehaviour:
     artFacesRight: 1
     flipY: 0
   dash:
-    sheet: {fileID: 0}
-    frames:
-    - {fileID: 21300000, guid: d228300f31dd7b74ba6d3c5924d5990c, type: 3}
-    - {fileID: 21300000, guid: 6db9e40131646054595319fc5f9887a9, type: 3}
-    - {fileID: 21300000, guid: efa7b3fd5b91d704887329c1026d1579, type: 3}
-    - {fileID: 21300000, guid: 4a4c4ce2d85f70644bb986e5ef8df8d8, type: 3}
-    - {fileID: 21300000, guid: 044ab47ea57746047adc58fcf999bfe5, type: 3}
-    - {fileID: 21300000, guid: b004bf4185d1238489a4fe2599112d04, type: 3}
-    columns: 10
+    sheet: {fileID: 2800000, guid: 07c6a616ea5bd7348b3b97b9de5dc387, type: 3}
+    frames: []
+    columns: 8
     fps: 20
-    scale: 3
-    offset: {x: -0.3, y: 0}
+    scale: 3.5
+    offset: {x: 0, y: 0}
     artFacesRight: 0
     flipY: 0
   dust:
@@ -2034,8 +3086,8 @@ MonoBehaviour:
     frames: []
     columns: 8
     fps: 16
-    scale: 1.5
-    offset: {x: -0.3, y: 0.05}
+    scale: 2.5
+    offset: {x: 0, y: 0}
     artFacesRight: 0
     flipY: 0
   hit:
@@ -2066,13 +3118,13 @@ MonoBehaviour:
     artFacesRight: 1
     flipY: 0
   sand:
-    sheet: {fileID: 0}
+    sheet: {fileID: 2800000, guid: ba5e4f56df7f9f747a66d4ef0e0e40b4, type: 3}
     frames: []
-    columns: 10
-    fps: 24
-    scale: 1
+    columns: 24
+    fps: 60
+    scale: 2
     offset: {x: 0, y: 0}
-    artFacesRight: 1
+    artFacesRight: 0
     flipY: 0
   buffOffense:
     sheet: {fileID: 2800000, guid: f5b9def926bb8fd4b88f610ecc98d7e4, type: 3}
@@ -2262,7 +3314,8 @@ MonoBehaviour:
     - {x: -2.1815853, y: 1.9715469, z: 0}
     - {x: -2.1815853, y: 1.9715469, z: 0}
     windows:
-    - {x: 0.8125, y: 1.1041666}
+    - {x: 0.8333333, y: 1.0416666}
+    reviewedWindows: 1
   - clip: {fileID: 7400000, guid: 9375c9cbc01949e4eb9eaebc11939888, type: 2}
     centers:
     - {x: 1.3901266, y: 0.20723519, z: 0}
@@ -2541,7 +3594,596 @@ MonoBehaviour:
     - {x: 1.3901267, y: 1.2072351, z: 0}
     - {x: 1.3901267, y: 1.2072351, z: 0}
     windows:
-    - {x: 1.0625, y: 1.1875}
+    - {x: 1, y: 1.2666667}
+    reviewedWindows: 1
+  - clip: {fileID: 7400000, guid: 6eb2b93d3e465c74eb1e612e48c1df26, type: 2}
+    centers:
+    - {x: 1.3901266, y: 0.20723519, z: 0}
+    - {x: 1.4483641, y: 0.3997051, z: 0}
+    - {x: 1.482106, y: 0.5985931, z: 0}
+    - {x: 1.490721, y: 0.80096215, z: 0}
+    - {x: 1.4739149, y: 1.0038097, z: 0}
+    - {x: 1.4317054, y: 1.2041069, z: 0}
+    - {x: 1.3645786, y: 1.3988357, z: 0}
+    - {x: 1.2734545, y: 1.5850668, z: 0}
+    - {x: 1.1595796, y: 1.7600062, z: 0}
+    - {x: 1.022344, y: 1.9232533, z: 0}
+    - {x: 0.8633313, y: 2.0708754, z: 0}
+    - {x: 0.68930227, y: 2.1965182, z: 0}
+    - {x: 0.5091096, y: 2.2964816, z: 0}
+    - {x: 0.32708955, y: 2.372129, z: 0}
+    - {x: 0.14409322, y: 2.4261487, z: 0}
+    - {x: -0.03533284, y: 2.4598145, z: 0}
+    - {x: -0.20696802, y: 2.4753263, z: 0}
+    - {x: -0.36832142, y: 2.4756026, z: 0}
+    - {x: -0.5189712, y: 2.4634893, z: 0}
+    - {x: -0.6584686, y: 2.441472, z: 0}
+    - {x: -0.7867092, y: 2.411743, z: 0}
+    - {x: -0.9031064, y: 2.3764691, z: 0}
+    - {x: -1.0074828, y: 2.3377926, z: 0}
+    - {x: -1.1006645, y: 2.297381, z: 0}
+    - {x: -1.1835661, y: 2.2565784, z: 0}
+    - {x: -1.2569625, y: 2.2164743, z: 0}
+    - {x: -1.3207233, y: 2.1783903, z: 0}
+    - {x: -1.3744959, y: 2.1437557, z: 0}
+    - {x: -1.4179682, y: 2.1139224, z: 0}
+    - {x: -1.4488412, y: 2.09164, z: 0}
+    - {x: -1.4687222, y: 2.0767624, z: 0}
+    - {x: -1.4829614, y: 2.0658383, z: 0}
+    - {x: -1.4967258, y: 2.0551057, z: 0}
+    - {x: -1.5105597, y: 2.044167, z: 0}
+    - {x: -1.5220613, y: 2.034946, z: 0}
+    - {x: -1.5318689, y: 2.0269904, z: 0}
+    - {x: -1.540603, y: 2.01982, z: 0}
+    - {x: -1.5482417, y: 2.013477, z: 0}
+    - {x: -1.554542, y: 2.0082018, z: 0}
+    - {x: -1.5597792, y: 2.0037928, z: 0}
+    - {x: -1.5642242, y: 2.0000424, z: 0}
+    - {x: -1.5677344, y: 1.9970826, z: 0}
+    - {x: -1.570247, y: 1.9949737, z: 0}
+    - {x: -1.5721444, y: 1.9934022, z: 0}
+    - {x: -1.573811, y: 1.9920505, z: 0}
+    - {x: -1.5752482, y: 1.990942, z: 0}
+    - {x: -1.5762881, y: 1.990214, z: 0}
+    - {x: -1.5770533, y: 1.9897106, z: 0}
+    - {x: -1.5776668, y: 1.9892764, z: 0}
+    - {x: -1.6836556, y: 1.8516191, z: 0}
+    - {x: -1.832753, y: 1.6079443, z: 0}
+    - {x: -1.8583513, y: 1.5572703, z: 0}
+    - {x: -1.5784361, y: 1.9884348, z: 0}
+    - {x: -0.27624097, y: 2.764695, z: 0}
+    - {x: 1.8450744, y: 2.201604, z: 0}
+    - {x: 2.5869875, y: 0.3477667, z: 0}
+    - {x: 2.0873363, y: -0.70835155, z: 0}
+    - {x: 1.7996874, y: -0.92393315, z: 0}
+    - {x: 1.8330976, y: -0.90445024, z: 0}
+    - {x: 1.9952343, y: -0.79016393, z: 0}
+    - {x: 2.0873363, y: -0.70835155, z: 0}
+    - {x: 2.092261, y: -0.70761776, z: 0}
+    - {x: 2.1004467, y: -0.7063664, z: 0}
+    - {x: 2.1020806, y: -0.70611197, z: 0}
+    - {x: 2.0873363, y: -0.70835155, z: 0}
+    - {x: 2.047852, y: -0.7165769, z: 0}
+    - {x: 1.9899787, y: -0.7274269, z: 0}
+    - {x: 1.9260187, y: -0.7328893, z: 0}
+    - {x: 1.8687446, y: -0.72702336, z: 0}
+    - {x: 1.8126136, y: -0.70970756, z: 0}
+    - {x: 1.7519236, y: -0.6837729, z: 0}
+    - {x: 1.7019027, y: -0.650955, z: 0}
+    - {x: 1.680484, y: -0.61466384, z: 0}
+    - {x: 1.7042261, y: -0.5688199, z: 0}
+    - {x: 1.7579886, y: -0.50913656, z: 0}
+    - {x: 1.8147331, y: -0.44569957, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8724258, y: -0.37822884, z: 0}
+    - {x: 1.8842227, y: -0.3775016, z: 0}
+    - {x: 1.8931487, y: -0.3843773, z: 0}
+    - {x: 1.9034573, y: -0.38768637, z: 0}
+    - {x: 1.9159573, y: -0.38563168, z: 0}
+    - {x: 1.9284573, y: -0.3837489, z: 0}
+    - {x: 1.9409572, y: -0.38208482, z: 0}
+    - {x: 1.9534572, y: -0.3806864, z: 0}
+    - {x: 1.9659573, y: -0.37951452, z: 0}
+    - {x: 1.9784572, y: -0.37856138, z: 0}
+    - {x: 1.9909573, y: -0.37792075, z: 0}
+    - {x: 2.003457, y: -0.37768638, z: 0}
+    - {x: 2.015957, y: -0.37792075, z: 0}
+    - {x: 2.0284572, y: -0.37856138, z: 0}
+    - {x: 2.0409572, y: -0.37951452, z: 0}
+    - {x: 2.0534573, y: -0.3806864, z: 0}
+    - {x: 2.0659573, y: -0.38208482, z: 0}
+    - {x: 2.078457, y: -0.3837489, z: 0}
+    - {x: 2.0909572, y: -0.38563168, z: 0}
+    - {x: 2.1034572, y: -0.38768637, z: 0}
+    - {x: 2.1159573, y: -0.39044416, z: 0}
+    - {x: 2.1284573, y: -0.39374888, z: 0}
+    - {x: 2.1409574, y: -0.39652234, z: 0}
+    - {x: 2.1534572, y: -0.39768636, z: 0}
+    - {x: 2.1659572, y: -0.39652228, z: 0}
+    - {x: 2.1784573, y: -0.39374888, z: 0}
+    - {x: 2.190957, y: -0.39044422, z: 0}
+    - {x: 2.203457, y: -0.38768637, z: 0}
+    - {x: 2.2159572, y: -0.38563168, z: 0}
+    - {x: 2.228457, y: -0.3837489, z: 0}
+    - {x: 2.2409573, y: -0.38208482, z: 0}
+    - {x: 2.253457, y: -0.3806864, z: 0}
+    - {x: 2.265957, y: -0.37951452, z: 0}
+    - {x: 2.2784572, y: -0.37856138, z: 0}
+    - {x: 2.2909572, y: -0.37792075, z: 0}
+    - {x: 2.3034573, y: -0.37768638, z: 0}
+    - {x: 2.3159573, y: -0.37792075, z: 0}
+    - {x: 2.328457, y: -0.37856138, z: 0}
+    - {x: 2.3409572, y: -0.37951452, z: 0}
+    - {x: 2.3534572, y: -0.3806864, z: 0}
+    - {x: 2.3659573, y: -0.38208482, z: 0}
+    - {x: 2.378457, y: -0.3837489, z: 0}
+    - {x: 2.390957, y: -0.38563168, z: 0}
+    - {x: 2.4034572, y: -0.38768637, z: 0}
+    - {x: 2.425698, y: -0.39427054, z: 0}
+    - {x: 2.4543285, y: -0.40373176, z: 0}
+    - {x: 2.4700394, y: -0.40770325, z: 0}
+    - {x: 2.453457, y: -0.39768636, z: 0}
+    - {x: 2.38952, y: -0.3640116, z: 0}
+    - {x: 2.2857544, y: -0.30499586, z: 0}
+    - {x: 2.1562312, y: -0.22633423, z: 0}
+    - {x: 2.0206652, y: -0.14208978, z: 0}
+    - {x: 1.8844644, y: -0.05876948, z: 0}
+    - {x: 1.7343915, y: 0.028704425, z: 0}
+    - {x: 1.5697196, y: 0.11814078, z: 0}
+    - {x: 1.3901266, y: 0.20723519, z: 0}
+    - {x: 1.3901266, y: 0.20723519, z: 0}
+    - {x: 1.3901266, y: 0.20723519, z: 0}
+    - {x: 1.3901266, y: 0.20723519, z: 0}
+    - {x: 1.3901266, y: 0.20723519, z: 0}
+    tips:
+    - {x: 1.3901267, y: 1.2072351, z: 0}
+    - {x: 1.3559494, y: 1.3954257, z: 0}
+    - {x: 1.2980664, y: 1.581512, z: 0}
+    - {x: 1.2166331, y: 1.762667, z: 0}
+    - {x: 1.1121275, y: 1.9360704, z: 0}
+    - {x: 0.9853181, y: 2.098947, z: 0}
+    - {x: 0.83741426, y: 2.248599, z: 0}
+    - {x: 0.67002416, y: 2.3824825, z: 0}
+    - {x: 0.48504502, y: 2.4982495, z: 0}
+    - {x: 0.28156877, y: 2.5950062, z: 0}
+    - {x: 0.062300205, y: 2.669498, z: 0}
+    - {x: -0.16385514, y: 2.7181716, z: 0}
+    - {x: -0.3868116, y: 2.7406945, z: 0}
+    - {x: -0.60291445, y: 2.7396784, z: 0}
+    - {x: -0.812477, y: 2.7176504, z: 0}
+    - {x: -1.0113772, y: 2.6773868, z: 0}
+    - {x: -1.1960765, y: 2.6225145, z: 0}
+    - {x: -1.365023, y: 2.5567572, z: 0}
+    - {x: -1.5187818, y: 2.48295, z: 0}
+    - {x: -1.6577514, y: 2.403606, z: 0}
+    - {x: -1.7825699, y: 2.3208504, z: 0}
+    - {x: -1.8933394, y: 2.2370455, z: 0}
+    - {x: -1.990534, y: 2.1544607, z: 0}
+    - {x: -2.0755103, y: 2.0744998, z: 0}
+    - {x: -2.1496139, y: 1.9982147, z: 0}
+    - {x: -2.2139864, y: 1.9264652, z: 0}
+    - {x: -2.2689111, y: 1.8606789, z: 0}
+    - {x: -2.3144565, y: 1.8024722, z: 0}
+    - {x: -2.350708, y: 1.7533721, z: 0}
+    - {x: -2.3760943, y: 1.7172042, z: 0}
+    - {x: -2.3922505, y: 1.6932316, z: 0}
+    - {x: -2.4037275, y: 1.6757237, z: 0}
+    - {x: -2.414792, y: 1.6586784, z: 0}
+    - {x: -2.4259028, y: 1.6414919, z: 0}
+    - {x: -2.4351277, y: 1.627135, z: 0}
+    - {x: -2.4429772, y: 1.6148229, z: 0}
+    - {x: -2.4499335, y: 1.6037452, z: 0}
+    - {x: -2.4559884, y: 1.5939579, z: 0}
+    - {x: -2.4609685, y: 1.5858378, z: 0}
+    - {x: -2.465089, y: 1.5790408, z: 0}
+    - {x: -2.46856, y: 1.5732208, z: 0}
+    - {x: -2.4712527, y: 1.5685328, z: 0}
+    - {x: -2.473131, y: 1.5650886, z: 0}
+    - {x: -2.4745336, y: 1.5624807, z: 0}
+    - {x: -2.4758022, y: 1.5602955, z: 0}
+    - {x: -2.476964, y: 1.5586123, z: 0}
+    - {x: -2.4778638, y: 1.557592, z: 0}
+    - {x: -2.478555, y: 1.5569346, z: 0}
+    - {x: -2.4790916, y: 1.5563408, z: 0}
+    - {x: -2.5443645, y: 1.3425215, z: 0}
+    - {x: -2.6116257, y: 0.9807621, z: 0}
+    - {x: -2.6188123, y: 0.90788656, z: 0}
+    - {x: -2.479619, y: 1.5549957, z: 0}
+    - {x: -1.231997, y: 3.0588553, z: 0}
+    - {x: 1.6654994, y: 3.185348, z: 0}
+    - {x: 3.3771834, y: 0.96062094, z: 0}
+    - {x: 3.083531, y: -0.7955074, z: 0}
+    - {x: 2.7404861, y: -1.2628989, z: 0}
+    - {x: 2.7832446, y: -1.2162523, z: 0}
+    - {x: 2.9802294, y: -0.9627463, z: 0}
+    - {x: 3.083531, y: -0.7955074, z: 0}
+    - {x: 3.0885682, y: -0.7934779, z: 0}
+    - {x: 3.0969377, y: -0.7900683, z: 0}
+    - {x: 3.0986078, y: -0.7893821, z: 0}
+    - {x: 3.083531, y: -0.7955074, z: 0}
+    - {x: 3.0428667, y: -0.8163059, z: 0}
+    - {x: 2.9829502, y: -0.845781, z: 0}
+    - {x: 2.9168453, y: -0.8680277, z: 0}
+    - {x: 2.8585756, y: -0.8692723, z: 0}
+    - {x: 2.8032696, y: -0.846092, z: 0}
+    - {x: 2.7444386, y: -0.8058953, z: 0}
+    - {x: 2.696534, y: -0.75443804, z: 0}
+    - {x: 2.6769066, y: -0.69917643, z: 0}
+    - {x: 2.702221, y: -0.6321171, z: 0}
+    - {x: 2.7572408, y: -0.5478013, z: 0}
+    - {x: 2.814608, y: -0.4615235, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8724082, y: -0.37227944, z: 0}
+    - {x: 2.884209, y: -0.37221313, z: 0}
+    - {x: 2.8931468, y: -0.3823945, z: 0}
+    - {x: 2.9034572, y: -0.38768607, z: 0}
+    - {x: 2.9159572, y: -0.38563138, z: 0}
+    - {x: 2.9284573, y: -0.3837486, z: 0}
+    - {x: 2.940957, y: -0.38208452, z: 0}
+    - {x: 2.953457, y: -0.3806861, z: 0}
+    - {x: 2.9659572, y: -0.37951422, z: 0}
+    - {x: 2.9784572, y: -0.37856108, z: 0}
+    - {x: 2.9909573, y: -0.37792045, z: 0}
+    - {x: 3.003457, y: -0.37768608, z: 0}
+    - {x: 3.015957, y: -0.37792045, z: 0}
+    - {x: 3.0284572, y: -0.37856108, z: 0}
+    - {x: 3.0409572, y: -0.37951422, z: 0}
+    - {x: 3.0534573, y: -0.3806861, z: 0}
+    - {x: 3.0659573, y: -0.38208452, z: 0}
+    - {x: 3.078457, y: -0.3837486, z: 0}
+    - {x: 3.0909572, y: -0.38563138, z: 0}
+    - {x: 3.1034572, y: -0.38768607, z: 0}
+    - {x: 3.1159573, y: -0.39044386, z: 0}
+    - {x: 3.1284573, y: -0.39374858, z: 0}
+    - {x: 3.1409574, y: -0.39652205, z: 0}
+    - {x: 3.1534572, y: -0.39768606, z: 0}
+    - {x: 3.1659572, y: -0.396522, z: 0}
+    - {x: 3.1784573, y: -0.39374858, z: 0}
+    - {x: 3.190957, y: -0.39044392, z: 0}
+    - {x: 3.203457, y: -0.38768607, z: 0}
+    - {x: 3.2159572, y: -0.38563138, z: 0}
+    - {x: 3.228457, y: -0.3837486, z: 0}
+    - {x: 3.2409573, y: -0.38208452, z: 0}
+    - {x: 3.253457, y: -0.3806861, z: 0}
+    - {x: 3.265957, y: -0.37951422, z: 0}
+    - {x: 3.2784572, y: -0.37856108, z: 0}
+    - {x: 3.2909572, y: -0.37792045, z: 0}
+    - {x: 3.3034573, y: -0.37768608, z: 0}
+    - {x: 3.3159573, y: -0.37792045, z: 0}
+    - {x: 3.328457, y: -0.37856108, z: 0}
+    - {x: 3.3409572, y: -0.37951422, z: 0}
+    - {x: 3.3534572, y: -0.3806861, z: 0}
+    - {x: 3.3659573, y: -0.38208452, z: 0}
+    - {x: 3.378457, y: -0.3837486, z: 0}
+    - {x: 3.390957, y: -0.38563138, z: 0}
+    - {x: 3.4034572, y: -0.38768607, z: 0}
+    - {x: 3.4255288, y: -0.412677, z: 0}
+    - {x: 3.453124, y: -0.4527992, z: 0}
+    - {x: 3.468515, y: -0.46289814, z: 0}
+    - {x: 3.453457, y: -0.39768606, z: 0}
+    - {x: 3.379578, y: -0.2233527, z: 0}
+    - {x: 3.2272987, y: 0.03189358, z: 0}
+    - {x: 2.9977868, y: 0.31383634, z: 0}
+    - {x: 2.727772, y: 0.56501716, z: 0}
+    - {x: 2.4400353, y: 0.77269983, z: 0}
+    - {x: 2.1170762, y: 0.9525833, z: 0}
+    - {x: 1.7648094, y: 1.0989262, z: 0}
+    - {x: 1.3901267, y: 1.2072351, z: 0}
+    - {x: 1.3901267, y: 1.2072351, z: 0}
+    - {x: 1.3901267, y: 1.2072351, z: 0}
+    - {x: 1.3901267, y: 1.2072351, z: 0}
+    - {x: 1.3901267, y: 1.2072351, z: 0}
+    windows:
+    - {x: 1.1666666, y: 1.4333333}
+    reviewedWindows: 1
+  - clip: {fileID: 7400000, guid: cde40757185703142a969cb272493a34, type: 2}
+    centers:
+    - {x: 1.3901266, y: 0.20723519, z: 0}
+    - {x: 1.4483641, y: 0.3997051, z: 0}
+    - {x: 1.482106, y: 0.5985931, z: 0}
+    - {x: 1.490721, y: 0.80096215, z: 0}
+    - {x: 1.4739149, y: 1.0038097, z: 0}
+    - {x: 1.4317054, y: 1.2041069, z: 0}
+    - {x: 1.3645786, y: 1.3988357, z: 0}
+    - {x: 1.2734545, y: 1.5850668, z: 0}
+    - {x: 1.1595796, y: 1.7600062, z: 0}
+    - {x: 1.022344, y: 1.9232533, z: 0}
+    - {x: 0.8633313, y: 2.0708754, z: 0}
+    - {x: 0.68930227, y: 2.1965182, z: 0}
+    - {x: 0.5091096, y: 2.2964816, z: 0}
+    - {x: 0.32708955, y: 2.372129, z: 0}
+    - {x: 0.14409322, y: 2.4261487, z: 0}
+    - {x: -0.03533284, y: 2.4598145, z: 0}
+    - {x: -0.20696802, y: 2.4753263, z: 0}
+    - {x: -0.36832142, y: 2.4756026, z: 0}
+    - {x: -0.5189712, y: 2.4634893, z: 0}
+    - {x: -0.6584686, y: 2.441472, z: 0}
+    - {x: -0.7867092, y: 2.411743, z: 0}
+    - {x: -0.9031064, y: 2.3764691, z: 0}
+    - {x: -1.0074828, y: 2.3377926, z: 0}
+    - {x: -1.1006645, y: 2.297381, z: 0}
+    - {x: -1.1835661, y: 2.2565784, z: 0}
+    - {x: -1.2569625, y: 2.2164743, z: 0}
+    - {x: -1.3207233, y: 2.1783903, z: 0}
+    - {x: -1.3744959, y: 2.1437557, z: 0}
+    - {x: -1.4179682, y: 2.1139224, z: 0}
+    - {x: -1.4488412, y: 2.09164, z: 0}
+    - {x: -1.4687222, y: 2.0767624, z: 0}
+    - {x: -1.4829614, y: 2.0658383, z: 0}
+    - {x: -1.4967258, y: 2.0551057, z: 0}
+    - {x: -1.5105597, y: 2.044167, z: 0}
+    - {x: -1.5220613, y: 2.034946, z: 0}
+    - {x: -1.5318689, y: 2.0269904, z: 0}
+    - {x: -1.540603, y: 2.01982, z: 0}
+    - {x: -1.5482417, y: 2.013477, z: 0}
+    - {x: -1.554542, y: 2.0082018, z: 0}
+    - {x: -1.5597792, y: 2.0037928, z: 0}
+    - {x: -1.5642242, y: 2.0000424, z: 0}
+    - {x: -1.5677344, y: 1.9970826, z: 0}
+    - {x: -1.570247, y: 1.9949737, z: 0}
+    - {x: -1.5721444, y: 1.9934022, z: 0}
+    - {x: -1.573811, y: 1.9920505, z: 0}
+    - {x: -1.5752482, y: 1.990942, z: 0}
+    - {x: -1.5762881, y: 1.990214, z: 0}
+    - {x: -1.5770533, y: 1.9897106, z: 0}
+    - {x: -1.5776668, y: 1.9892764, z: 0}
+    - {x: -1.6836556, y: 1.8516191, z: 0}
+    - {x: -1.832753, y: 1.6079443, z: 0}
+    - {x: -1.8583513, y: 1.5572703, z: 0}
+    - {x: -1.5784361, y: 1.9884348, z: 0}
+    - {x: -0.27624097, y: 2.764695, z: 0}
+    - {x: 1.8450744, y: 2.201604, z: 0}
+    - {x: 2.5869875, y: 0.3477667, z: 0}
+    - {x: 2.0873363, y: -0.70835155, z: 0}
+    - {x: 1.7996874, y: -0.92393315, z: 0}
+    - {x: 1.8330976, y: -0.90445024, z: 0}
+    - {x: 1.9952343, y: -0.79016393, z: 0}
+    - {x: 2.0873363, y: -0.70835155, z: 0}
+    - {x: 2.092261, y: -0.70761776, z: 0}
+    - {x: 2.1004467, y: -0.7063664, z: 0}
+    - {x: 2.1020806, y: -0.70611197, z: 0}
+    - {x: 2.0873363, y: -0.70835155, z: 0}
+    - {x: 2.047852, y: -0.7165769, z: 0}
+    - {x: 1.9899787, y: -0.7274269, z: 0}
+    - {x: 1.9260187, y: -0.7328893, z: 0}
+    - {x: 1.8687446, y: -0.72702336, z: 0}
+    - {x: 1.8126136, y: -0.70970756, z: 0}
+    - {x: 1.7519236, y: -0.6837729, z: 0}
+    - {x: 1.7019027, y: -0.650955, z: 0}
+    - {x: 1.680484, y: -0.61466384, z: 0}
+    - {x: 1.705398, y: -0.5685855, z: 0}
+    - {x: 1.7611135, y: -0.50851154, z: 0}
+    - {x: 1.8182487, y: -0.44499642, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8634415, y: -0.38009605, z: 0}
+    - {x: 1.8623477, y: -0.3820641, z: 0}
+    - {x: 1.8568206, y: -0.39185387, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.854995, y: -0.4017471, z: 0}
+    - {x: 1.8574536, y: -0.40829426, z: 0}
+    - {x: 1.8579301, y: -0.40957046, z: 0}
+    - {x: 1.8534573, y: -0.39768636, z: 0}
+    - {x: 1.839911, y: -0.3633085, z: 0}
+    - {x: 1.8138794, y: -0.30437085, z: 0}
+    - {x: 1.7730274, y: -0.22609985, z: 0}
+    - {x: 1.7206652, y: -0.14208978, z: 0}
+    - {x: 1.6594642, y: -0.05876948, z: 0}
+    - {x: 1.584391, y: 0.028704425, z: 0}
+    - {x: 1.4947197, y: 0.11814078, z: 0}
+    - {x: 1.3901266, y: 0.20723519, z: 0}
+    - {x: 1.3901266, y: 0.20723519, z: 0}
+    - {x: 1.3901266, y: 0.20723519, z: 0}
+    - {x: 1.3901266, y: 0.20723519, z: 0}
+    - {x: 1.3901266, y: 0.20723519, z: 0}
+    tips:
+    - {x: 1.3901267, y: 1.2072351, z: 0}
+    - {x: 1.3559494, y: 1.3954257, z: 0}
+    - {x: 1.2980664, y: 1.581512, z: 0}
+    - {x: 1.2166331, y: 1.762667, z: 0}
+    - {x: 1.1121275, y: 1.9360704, z: 0}
+    - {x: 0.9853181, y: 2.098947, z: 0}
+    - {x: 0.83741426, y: 2.248599, z: 0}
+    - {x: 0.67002416, y: 2.3824825, z: 0}
+    - {x: 0.48504502, y: 2.4982495, z: 0}
+    - {x: 0.28156877, y: 2.5950062, z: 0}
+    - {x: 0.062300205, y: 2.669498, z: 0}
+    - {x: -0.16385514, y: 2.7181716, z: 0}
+    - {x: -0.3868116, y: 2.7406945, z: 0}
+    - {x: -0.60291445, y: 2.7396784, z: 0}
+    - {x: -0.812477, y: 2.7176504, z: 0}
+    - {x: -1.0113772, y: 2.6773868, z: 0}
+    - {x: -1.1960765, y: 2.6225145, z: 0}
+    - {x: -1.365023, y: 2.5567572, z: 0}
+    - {x: -1.5187818, y: 2.48295, z: 0}
+    - {x: -1.6577514, y: 2.403606, z: 0}
+    - {x: -1.7825699, y: 2.3208504, z: 0}
+    - {x: -1.8933394, y: 2.2370455, z: 0}
+    - {x: -1.990534, y: 2.1544607, z: 0}
+    - {x: -2.0755103, y: 2.0744998, z: 0}
+    - {x: -2.1496139, y: 1.9982147, z: 0}
+    - {x: -2.2139864, y: 1.9264652, z: 0}
+    - {x: -2.2689111, y: 1.8606789, z: 0}
+    - {x: -2.3144565, y: 1.8024722, z: 0}
+    - {x: -2.350708, y: 1.7533721, z: 0}
+    - {x: -2.3760943, y: 1.7172042, z: 0}
+    - {x: -2.3922505, y: 1.6932316, z: 0}
+    - {x: -2.4037275, y: 1.6757237, z: 0}
+    - {x: -2.414792, y: 1.6586784, z: 0}
+    - {x: -2.4259028, y: 1.6414919, z: 0}
+    - {x: -2.4351277, y: 1.627135, z: 0}
+    - {x: -2.4429772, y: 1.6148229, z: 0}
+    - {x: -2.4499335, y: 1.6037452, z: 0}
+    - {x: -2.4559884, y: 1.5939579, z: 0}
+    - {x: -2.4609685, y: 1.5858378, z: 0}
+    - {x: -2.465089, y: 1.5790408, z: 0}
+    - {x: -2.46856, y: 1.5732208, z: 0}
+    - {x: -2.4712527, y: 1.5685328, z: 0}
+    - {x: -2.473131, y: 1.5650886, z: 0}
+    - {x: -2.4745336, y: 1.5624807, z: 0}
+    - {x: -2.4758022, y: 1.5602955, z: 0}
+    - {x: -2.476964, y: 1.5586123, z: 0}
+    - {x: -2.4778638, y: 1.557592, z: 0}
+    - {x: -2.478555, y: 1.5569346, z: 0}
+    - {x: -2.4790916, y: 1.5563408, z: 0}
+    - {x: -2.5443645, y: 1.3425215, z: 0}
+    - {x: -2.6116257, y: 0.9807621, z: 0}
+    - {x: -2.6188123, y: 0.90788656, z: 0}
+    - {x: -2.479619, y: 1.5549957, z: 0}
+    - {x: -1.231997, y: 3.0588553, z: 0}
+    - {x: 1.6654994, y: 3.185348, z: 0}
+    - {x: 3.3771834, y: 0.96062094, z: 0}
+    - {x: 3.083531, y: -0.7955074, z: 0}
+    - {x: 2.7404861, y: -1.2628989, z: 0}
+    - {x: 2.7832446, y: -1.2162523, z: 0}
+    - {x: 2.9802294, y: -0.9627463, z: 0}
+    - {x: 3.083531, y: -0.7955074, z: 0}
+    - {x: 3.0885682, y: -0.7934779, z: 0}
+    - {x: 3.0969377, y: -0.7900683, z: 0}
+    - {x: 3.0986078, y: -0.7893821, z: 0}
+    - {x: 3.083531, y: -0.7955074, z: 0}
+    - {x: 3.0428667, y: -0.8163059, z: 0}
+    - {x: 2.9829502, y: -0.845781, z: 0}
+    - {x: 2.9168453, y: -0.8680277, z: 0}
+    - {x: 2.8585756, y: -0.8692723, z: 0}
+    - {x: 2.8032696, y: -0.846092, z: 0}
+    - {x: 2.7444386, y: -0.8058953, z: 0}
+    - {x: 2.696534, y: -0.75443804, z: 0}
+    - {x: 2.6769066, y: -0.69917643, z: 0}
+    - {x: 2.7033927, y: -0.6318827, z: 0}
+    - {x: 2.7603657, y: -0.5471763, z: 0}
+    - {x: 2.8181236, y: -0.46082035, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8634238, y: -0.37414664, z: 0}
+    - {x: 2.8623338, y: -0.37677562, z: 0}
+    - {x: 2.8568187, y: -0.38987106, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8548257, y: -0.42015356, z: 0}
+    - {x: 2.8562493, y: -0.4573617, z: 0}
+    - {x: 2.8564057, y: -0.46476534, z: 0}
+    - {x: 2.8534572, y: -0.39768606, z: 0}
+    - {x: 2.8299692, y: -0.2226496, z: 0}
+    - {x: 2.7554235, y: 0.032518595, z: 0}
+    - {x: 2.614583, y: 0.3140707, z: 0}
+    - {x: 2.427772, y: 0.56501716, z: 0}
+    - {x: 2.215035, y: 0.77269983, z: 0}
+    - {x: 1.9670757, y: 0.9525833, z: 0}
+    - {x: 1.6898096, y: 1.0989262, z: 0}
+    - {x: 1.3901267, y: 1.2072351, z: 0}
+    - {x: 1.3901267, y: 1.2072351, z: 0}
+    - {x: 1.3901267, y: 1.2072351, z: 0}
+    - {x: 1.3901267, y: 1.2072351, z: 0}
+    - {x: 1.3901267, y: 1.2072351, z: 0}
+    windows:
+    - {x: 1.1666666, y: 1.4333333}
+    reviewedWindows: 1
+--- !u!114 &2445115477676253906
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8037446708791262315}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46a214fb73893dd4bba9ff8dd7dd1571, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRearWeaponSorting
+  active: 0
+  front: 0
+  armFront: 0
+  attack: 0
+  hand: {fileID: 6595441964005444219}
+  weapon: {fileID: 4695123324549770693}
+  followExistingWeapon: 0
+  frontHand: {fileID: 3424833447325549018}
+  alwaysBack: 0
+  attackFrontOnly: 0
+  actionFront: 1
+  behindBothHands: 0
+  handLayer: 1905774021
+  weaponLayer: 1905774021
+  handOrder: 4
+  weaponOrder: 0
 --- !u!1 &8339701258558433000
 GameObject:
   m_ObjectHideFlags: 0

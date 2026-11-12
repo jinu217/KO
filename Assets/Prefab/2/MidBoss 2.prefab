@@ -379,6 +379,7 @@ GameObject:
   - component: {fileID: 598755552009045433}
   - component: {fileID: 2170281480106986875}
   - component: {fileID: 6603701129152575635}
+  - component: {fileID: 6011240439194794044}
   m_Layer: 0
   m_Name: MidBoss 2
   m_TagString: Untagged
@@ -446,7 +447,7 @@ MonoBehaviour:
     runtime: 0
     cues: []
   - clip: {fileID: 7400000, guid: 3ca92c295baa5ce409d96b23d94c102f, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 0.5
       duration: 0.28
@@ -459,9 +460,42 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
-    - time: 1.0833334
-      duration: 0.28
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 0.8333333
+      duration: 0.20833333
       angle: 0
       scale: 1
       style: 1
@@ -471,7 +505,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 30
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 1
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 1
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: -55
+      sweepEnd: 130
+      sweepAspect: 1
+      sweepScale: 1.02
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: c701eb80aae8ff1418f7a32e58dd5f92, type: 2}
     runtime: 0
     cues:
@@ -486,7 +553,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: 63e7b79d30671e448ba2c0655fefe021, type: 2}
     runtime: 0
     cues:
@@ -501,12 +601,45 @@ MonoBehaviour:
       loop: 1
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: 3941d5a4dea15774f93e67ac33536b3d, type: 2}
     runtime: 1
     cues:
-    - time: 0.58000004
-      duration: 0.7
+    - time: 1.3333334
+      duration: 0.72
       angle: 0
       scale: 1
       style: 9
@@ -516,12 +649,45 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 4
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: 53fc547742039eb46b3a20beab9fe5ea, type: 2}
     runtime: 1
     cues:
-    - time: 0.58000004
-      duration: 0.7
+    - time: 1.3333334
+      duration: 0.72
       angle: 0
       scale: 1
       style: 9
@@ -531,9 +697,42 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 4
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: a33eeb2fa29344240963c712da8d9e09, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 0.41666666
       duration: 0.28
@@ -546,7 +745,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 0.9166667
       duration: 0.28
       angle: 0
@@ -558,7 +790,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 1.4166666
       duration: 0.28
       angle: 0
@@ -570,7 +835,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 1.9166666
       duration: 0.28
       angle: 0
@@ -582,7 +880,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 2.4166667
       duration: 0.28
       angle: 0
@@ -594,9 +925,42 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: 64f3299e78f2bf845ab1cf8f8b7e1b26, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 0.41666666
       duration: 0.28
@@ -609,7 +973,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 0.9166667
       duration: 0.28
       angle: 0
@@ -621,7 +1018,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 1.4166666
       duration: 0.28
       angle: 0
@@ -633,7 +1063,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 1.9166666
       duration: 0.28
       angle: 0
@@ -645,7 +1108,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 2.4166667
       duration: 0.28
       angle: 0
@@ -657,9 +1153,42 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: d39d780c5703edc47a7133370fe977ae, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 0.41666666
       duration: 0.28
@@ -672,7 +1201,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 0.8333333
       duration: 0.28
       angle: 0
@@ -684,7 +1246,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 1.25
       duration: 0.28
       angle: 0
@@ -696,7 +1291,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 1.6666666
       duration: 0.28
       angle: 0
@@ -708,7 +1336,40 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
     - time: 2.0833333
       duration: 0.28
       angle: 0
@@ -720,12 +1381,45 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: 6eb2b93d3e465c74eb1e612e48c1df26, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 1.1666666
-      duration: 0.28
+      duration: 0.26666668
       angle: 0
       scale: 1
       style: 0
@@ -735,9 +1429,42 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
-    - time: 1.55
-      duration: 0.55
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1.16
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 1.5
+      duration: 1.1666666
       angle: 0
       scale: 1
       style: 5
@@ -747,12 +1474,90 @@ MonoBehaviour:
       loop: 1
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 1.5
+      duration: 1.12
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 1
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 30
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: cde40757185703142a969cb272493a34, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 1.1666666
-      duration: 0.28
+      duration: 0.26666668
       angle: 0
       scale: 1
       style: 0
@@ -762,9 +1567,42 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
-    - time: 1.55
-      duration: 0.55
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1.16
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 1.5
+      duration: 1.1666666
       angle: 0
       scale: 1
       style: 5
@@ -774,12 +1612,90 @@ MonoBehaviour:
       loop: 1
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 1.5
+      duration: 1.12
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 1
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 30
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: 9375c9cbc01949e4eb9eaebc11939888, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
-    - time: 1.1666666
-      duration: 0.28
+    - time: 1
+      duration: 0.26666668
       angle: 0
       scale: 1
       style: 0
@@ -789,9 +1705,42 @@ MonoBehaviour:
       loop: 0
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
-    - time: 1.55
-      duration: 0.55
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1.16
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 1.5
+      duration: 1.1666666
       angle: 0
       scale: 1
       style: 5
@@ -801,7 +1750,85 @@ MonoBehaviour:
       loop: 1
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
+    - time: 1.5
+      duration: 1.12
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 1
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 30
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: d2372f1adbf458642a46d0c455483c99, type: 2}
     runtime: 0
     cues:
@@ -816,7 +1843,40 @@ MonoBehaviour:
       loop: 1
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   - clip: {fileID: 7400000, guid: d8e316136c7b62c428e13a6fe1f65a4c, type: 2}
     runtime: 0
     cues:
@@ -831,7 +1891,40 @@ MonoBehaviour:
       loop: 1
       weaponSide: 0
       backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+      customSweep: 0
+      pairedSheet: 0
+      fitBody: 0
+      nativeSheet: 0
+      sweepBodyCenter: 0
+      footLanding: 0
+      frontArc: 0
+      fourSheets: 0
+      bodySting: 0
+      verticalScale: 1
+      sweepStart: 0
+      sweepEnd: 0
+      sweepAspect: 0
+      sweepScale: 1
+      sweepThickness: 1
+      sweepOffset: {x: 0, y: 0}
   runtimeEnabled: 1
   down:
     sheet: {fileID: 2800000, guid: 4c696c1001b33c943be90cb1f55f5d94, type: 3}
@@ -879,18 +1972,12 @@ MonoBehaviour:
     artFacesRight: 1
     flipY: 0
   dash:
-    sheet: {fileID: 0}
-    frames:
-    - {fileID: 21300000, guid: d228300f31dd7b74ba6d3c5924d5990c, type: 3}
-    - {fileID: 21300000, guid: 6db9e40131646054595319fc5f9887a9, type: 3}
-    - {fileID: 21300000, guid: efa7b3fd5b91d704887329c1026d1579, type: 3}
-    - {fileID: 21300000, guid: 4a4c4ce2d85f70644bb986e5ef8df8d8, type: 3}
-    - {fileID: 21300000, guid: 044ab47ea57746047adc58fcf999bfe5, type: 3}
-    - {fileID: 21300000, guid: b004bf4185d1238489a4fe2599112d04, type: 3}
-    columns: 10
+    sheet: {fileID: 2800000, guid: 07c6a616ea5bd7348b3b97b9de5dc387, type: 3}
+    frames: []
+    columns: 8
     fps: 20
-    scale: 3
-    offset: {x: -0.3, y: 0}
+    scale: 3.5
+    offset: {x: 0, y: 0}
     artFacesRight: 0
     flipY: 0
   dust:
@@ -898,8 +1985,8 @@ MonoBehaviour:
     frames: []
     columns: 8
     fps: 16
-    scale: 1.5
-    offset: {x: -0.3, y: 0.05}
+    scale: 2.5
+    offset: {x: 0, y: 0}
     artFacesRight: 0
     flipY: 0
   hit:
@@ -930,13 +2017,13 @@ MonoBehaviour:
     artFacesRight: 1
     flipY: 0
   sand:
-    sheet: {fileID: 0}
+    sheet: {fileID: 2800000, guid: ba5e4f56df7f9f747a66d4ef0e0e40b4, type: 3}
     frames: []
-    columns: 10
-    fps: 24
-    scale: 1
+    columns: 24
+    fps: 60
+    scale: 2
     offset: {x: 0, y: 0}
-    artFacesRight: 1
+    artFacesRight: 0
     flipY: 0
   buffOffense:
     sheet: {fileID: 2800000, guid: f5b9def926bb8fd4b88f610ecc98d7e4, type: 3}
@@ -976,6 +2063,34 @@ MonoBehaviour:
     flipY: 0
   pixelsPerUnit: 64
   sortingOrder: 100
+--- !u!114 &6011240439194794044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2556055539857732921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46a214fb73893dd4bba9ff8dd7dd1571, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRearWeaponSorting
+  active: 0
+  front: 0
+  armFront: 0
+  attack: 0
+  hand: {fileID: 8479411812259245247}
+  weapon: {fileID: 7051705895437127191}
+  followExistingWeapon: 0
+  frontHand: {fileID: 422138505378592200}
+  alwaysBack: 0
+  attackFrontOnly: 0
+  actionFront: 1
+  behindBothHands: 0
+  handLayer: 1905774021
+  weaponLayer: 1905774021
+  handOrder: 4
+  weaponOrder: 0
 --- !u!1 &3958580787205639353
 GameObject:
   m_ObjectHideFlags: 0

@@ -558,12 +558,12 @@ public static class MidBoss4_AnimGenerators
         // Draw the elbow and scythe inward, then load the low forward push.
         var retract = P(-.07f, -.39f, -8, 12, 78, -122, -35, 18, -50);
         retract.angle[Bottom] = 8; retract.backStep = .25f;
-        var loaded = P(-.12f, -.48f, -12, 5, 90, -123, -43, 20, -50);
+        var loaded = P(-.24f, -.48f, -12, -8, 112, -132, -43, 20, -50);
         loaded.angle[Bottom] = 10; loaded.backStep = .28f;
         var extend = P(.20f, -.62f, -24, 78, 8, -102, -52, 18, -50);
         extend.angle[Bottom] = 12; extend.backStep = .48f;
         // -24 + 78 + 8 - 102 - 50 = -90: scythe faces forward via the wrist.
-        var p = Sequence(t, new[] { 0f, .36f, .48f, AttackHit1, .76f, .93f, 1.08f, 1.18f, AttackHit2, 1.49f, 1.78f, 1.98f, 2.07f, AttackHit3, 2.52f, 3.1f },
+        var p = Sequence(t, new[] { 0f, .36f, .48f, AttackHit1, .76f, .93f, 1.08f, 1.18f, AttackHit2, 1.49f, 1.78f, 1.98f, 2.17f, AttackHit3, 2.52f, 3.1f },
             new Pose(), ready, ready, impact, impact, reload, ready, ready, impact, impact, retract, loaded, loaded, extend, extend, new Pose());
         FollowLiftWithPelvis(p);
         PlantLeg(p, false, p.backStep, p.backLift);
