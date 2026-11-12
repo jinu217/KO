@@ -55,6 +55,10 @@ public static class Stage5MainBossFactory
             if (oldDesire != null) Object.DestroyImmediate(oldDesire);
             if (root.GetComponent<Stage5_MainBossDesireSkill>() == null)
                 root.AddComponent<Stage5_MainBossDesireSkill>();
+            boss.useOrbitSword = true;
+            var orbit = root.GetComponent<Stage5OrbitSword>() ?? root.AddComponent<Stage5OrbitSword>();
+            var effects = root.GetComponent<BossEffects>();
+            if (effects != null) orbit.thrustEffect = effects.horizontal;
             boss.data = data;
             boss.playerLayer = player;
             boss.wallLayer = wall;
@@ -105,33 +109,14 @@ public static class Stage5MainBossFactory
         lunge.postDelay = .42f;
         data.basicAttack = Active("기본 공격 검 3연타", 3.1f, 3.2f, slam, risingSpin, lunge);
 
-        BossSkillData swordWalk = Active("1스킬 이기어검 8걸음", 13f, 5.2f);
-        swordWalk.postDelay = .55f;
-        for (int i = 0; i < 8; i++)
-        {
-            swordWalk.active.attackSteps.Add(new BossAttackStepData
-            {
-                stepName = $"{i + 1}걸음 플레이어에게 접근",
-                actionType = BossActionType.MoveForward,
-                moveSpeed = 1.25f,
-                duration = .32f,
-                maxMoveDistance = .5f,
-                stopAtWall = true
-            });
-            var cuts = Hit($"{i + 1}걸음 주변 4회 검격", 2.5f,
-                new Vector2(3.4f, 2.4f), Vector2.zero, Vector2.zero, .04f, .08f);
-            cuts.attackCount = 4;
-            cuts.interval = .11f;
-            swordWalk.active.attackSteps.Add(cuts);
-        }
-
-        BossSkillData buff2 = new BossSkillData
-        {
-            skillName = "2스킬 버프 (내용 미정)",
-            skillType = BossSkillType.Buff,
-            minimumPhase = 99,
-            cooldown = 20f
-        };
+        // OrbitSword owns strike timing and damage; this step only keeps the owner moving.
+        BossSkillData swordWalk = Active("1스킬 이기어검 부유 후 자동공격", 13f, 5.2f,
+            new BossAttackStepData { stepName = "부유 자동공격 중 접근", actionType = BossActionType.MoveForward,
+                moveSpeed = 1.25f, duration = 6f, stopAtWall = true });
+        swordWalk.preDelay = 1f;
+        swordWalk.postDelay = .5f;
+        BossSkillData buff2 = Buff("2스킬 다가가는 시간", 1, 20f, 1f, 1.5f,
+            BossBuffStat.MoveSpeed, 1.3f, BossBuffStat.AttackSpeed, 1.15f);
 
         var floatUp = new BossAttackStepData
         {
@@ -152,13 +137,8 @@ public static class Stage5MainBossFactory
             floatUp, rush, vault);
         aerial.postDelay = .5f;
 
-        BossSkillData buff4 = new BossSkillData
-        {
-            skillName = "4스킬 버프 (내용 미정)",
-            skillType = BossSkillType.Buff,
-            minimumPhase = 99,
-            cooldown = 20f
-        };
+        BossSkillData buff4 = Buff("4스킬 함께하는 시간", 2, 24f, 1.5f, 2f,
+            BossBuffStat.Cooldown, .8f, BossBuffStat.AttackSpeed, 1.2f);
 
         BossSkillData cross = Active("5스킬 플레이어 주변 교차 베기", 15f, 9f);
         cross.minimumPhase = 2;
@@ -179,6 +159,17 @@ public static class Stage5MainBossFactory
         data.skills.Add(aerial);
         data.skills.Add(buff4);
         data.skills.Add(cross);
+    }
+
+    private static BossSkillData Buff(string name, int phase, float cooldown, float pre, float post,
+        BossBuffStat first, float firstValue, BossBuffStat second, float secondValue)
+    {
+        var skill = new BossSkillData { skillName = name, skillType = BossSkillType.Buff,
+            minimumPhase = phase, cooldown = cooldown, preDelay = pre, postDelay = post };
+        skill.buff.duration = 10f;
+        skill.buff.effects.Add(new BossBuffEffectData { stat = first, value = firstValue });
+        skill.buff.effects.Add(new BossBuffEffectData { stat = second, value = secondValue });
+        return skill;
     }
 
     private static BossSkillData Active(string name, float cooldown, float range,
@@ -246,12 +237,21 @@ public static class Stage5MainBossFactory
             var second = data.basicAttack.active.attackSteps[1];
             Require(first.hitboxSize == second.hitboxSize && first.hitboxOffset == second.hitboxOffset
                 && second.knockbackForce == Vector2.zero, "1·2타 동일 범위와 2타 넉백 없음");
-            Require(data.skills.Count == 5 && data.skills[0].active.attackSteps.Count == 16,
-                "1스킬 8걸음과 각 4회 공격");
-            for (int i = 1; i < 16; i += 2)
-                Require(data.skills[0].active.attackSteps[i].attackCount == 4, "걸음별 4회 판정");
-            Require(data.skills[1].minimumPhase == 99 && data.skills[3].minimumPhase == 99,
-                "내용 미정 버프 비활성화");
+            Require(data.skills.Count == 5, "일반 스킬 5개");
+            var orbit = root.GetComponent<Stage5OrbitSword>();
+            Require(boss.useOrbitSword && orbit != null && orbit.thrustEffect != null
+                && orbit.thrustEffect.sheet != null, "부유 자동공격과 Sting 연결");
+            var sword = data.skills[0];
+            Require(sword.active.attackSteps.Count == 1, "이기어검 이동 단계 1개");
+            var walk = sword.active.attackSteps[0];
+            Require(walk.actionType == BossActionType.MoveForward && walk.attackCount == 0
+                && Mathf.Approximately(walk.duration, 6f)
+                && Mathf.Approximately(sword.preDelay, 1f) && Mathf.Approximately(sword.postDelay, .5f),
+                "이기어검 부유 구간과 중복 판정 제거");
+            foreach (int i in new[] { 1, 3 })
+                Require(data.skills[i].skillType == BossSkillType.Buff && data.skills[i].minimumPhase <= 3
+                    && data.skills[i].buff.duration > 0 && data.skills[i].buff.effects.Count > 0,
+                    "2·4스킬 버프 활성화");
             var aerial = data.skills[2];
             Require(aerial.active.attackSteps.Count == 3 && aerial.active.attackSteps[1].stopOnPlayerHit,
                 "공중 돌진 적중 조건");
@@ -265,7 +265,7 @@ public static class Stage5MainBossFactory
             boss.OnSkillAttackHit(aerial.active.attackSteps[1]);
             Require(boss.ShouldExecuteStep(aerial.active.attackSteps[2]), "돌진 적중 시 3타 허용");
             Require(data.skills[4].active.attackSteps.Count == 4, "5스킬 네 방향 베기");
-            Debug.Log("Stage5 MainBoss 검증 통과: 전용 연결, 기본 3연타, 8×4 검격, 조건부 3타, 네 방향 베기, 욕망 컴포넌트");
+            Debug.Log("Stage5 MainBoss 검증 통과: 전용 연결, 기본 3연타, 부유 자동공격, 2·4스킬 버프, 조건부 3타, 네 방향 베기, 욕망 컴포넌트");
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }
     }

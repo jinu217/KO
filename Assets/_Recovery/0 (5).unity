@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -811,6 +811,7 @@ MonoBehaviour:
   lockX: 0
   lockY: 0
   showTargetLineGizmo: 0
+  cameraBounds: {fileID: 0}
 --- !u!1 &142957970
 GameObject:
   m_ObjectHideFlags: 0
@@ -1089,6 +1090,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e5f58771bd3f8c44a72a9e36e460dc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  baseStats:
+    maxHp: 50
+    attackDamage: 10
+    attackSpeed: 1
+    critChance: 0.5
+    critDamage: 1.5
+    moveSpeed: 5
+    defense: 10
+    jumpForce: 15
+    maxJumpCount: 1
+  stats:
+    maxHp: 50
+    attackDamage: 10
+    attackSpeed: 1
+    critChance: 0.5
+    critDamage: 1.5
+    moveSpeed: 5
+    defense: 10
+    jumpForce: 15
+    maxJumpCount: 1
+  animator: {fileID: 0}
   tileHeight: 1
   jumpHeightInTiles: 3.5
   useCalculatedJumpForce: 1
@@ -1137,17 +1159,18 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 11008
   currentWeapon: 2
-  currentHp: 0
   knockbackForceX: 3
   knockbackForceY: 5
   knockbackDuration: 0.2
   hitStopDuration: 0.03
   hitStopTimeScale: 0.05
   damageInvincibleTime: 0.1
-  invincibleBlinkInterval: 0.04
   showWeaponAttackGizmo: 1
   showEmpoweredImpactGizmo: 1
   showGroundCheckGizmo: 1
+  fadeGroup: {fileID: 0}
+  fadeDuration: 0.8
+  playerStatus: {fileID: 0}
 --- !u!4 &147217573 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4662094924868184978, guid: 2e16188cf60c0824faa73ff88e3025c4, type: 3}
@@ -1260,8 +1283,13 @@ MonoBehaviour:
   iconUIScale: 1
   iconMaxWidth: 120
   iconMaxHeight: 80
-  normalColor: {r: 1, g: 1, b: 1, a: 1}
-  selectedColor: {r: 1, g: 0.9, b: 0.3, a: 1}
+  selectionFrames:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  moveSelectionFrameToButton: 0
+  selectionFrameOffset: {x: 0, y: 0}
+  matchSelectionFrameSize: 1
   moveRepeatDelay: 0.16
   hideAfterClaim: 1
   showRewardPanelCenterGizmo: 0
@@ -9041,22 +9069,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 053fa14ea54fb4148a55206227c40c52, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  hitFlashDuration: 0.2
+  enemyHitFlashDuration: 0.1
+  hitFlashInterval: 0.04
   showInitLog: 0
-  playerMaxHp: 50
-  playerAttackDamage: 10
-  playerAttackSpeed: 1
-  playerCriticalChance: 0.5
-  playerCriticalMultiplier: 1.5
-  playerDefense: 10
-  playerMoveSpeed: 5
-  playerJumpForce: 15
-  playerMaxJumpCount: 1
-  playerDashVelocity: 20
-  playerDashTime: 0.2
-  playerDashCooldown: 1
-  potionCount: 5
-  potionHealAmount: 20
-  potionHealPercent: 0.2
 --- !u!1001 &1506713679
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -521,17 +521,68 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e5f58771bd3f8c44a72a9e36e460dc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  moveSpeed: 5
-  jumpForce: 15
-  maxJumpCount: 1
-  dashVelocity: 20
-  dashTime: 0.2
+  baseStats:
+    maxHp: 50
+    attackDamage: 10
+    attackSpeed: 1
+    critChance: 0.5
+    critDamage: 1.5
+    moveSpeed: 5
+    defense: 10
+    jumpForce: 15
+    maxJumpCount: 1
+  stats:
+    maxHp: 50
+    attackDamage: 10
+    attackSpeed: 1
+    critChance: 0.5
+    critDamage: 1.5
+    moveSpeed: 5
+    defense: 10
+    jumpForce: 15
+    maxJumpCount: 1
+  animator: {fileID: 0}
+  tileHeight: 1
+  jumpHeightInTiles: 3
+  useCalculatedJumpForce: 1
+  jumpCutMultiplier: 0.5
+  maxJumpHoldTime: 0.12
+  jumpHoldGravityMultiplier: 0.6
+  groundAccelAtLowSpeed: 60
+  groundAccelAtHighSpeed: 25
+  groundDecelAtLowSpeed: 70
+  groundDecelAtHighSpeed: 15
+  airAccelAtLowSpeed: 30
+  airAccelAtHighSpeed: 12
+  airDecelAtLowSpeed: 20
+  airDecelAtHighSpeed: 8
+  coyoteTime: 0.1
+  jumpBufferTime: 0.12
+  bodyCollider: {fileID: 0}
+  cornerCorrectionCheckDistance: 0.08
+  cornerCorrectionPushX: 0.12
+  cornerCorrectionCooldown: 0.05
+  dashDistance: 3
+  dashSpeed: 20
   dashCooldown: 1
   thinFloorLayer:
     serializedVersion: 2
     m_Bits: 128
+  empoweredDownJumpWindow: 0.5
+  empoweredDownJumpImpactSize: {x: 2.5, y: 1.5}
+  empoweredDownJumpImpactOffset: {x: 0, y: 0}
+  empoweredDownJumpDamage: 5
+  empoweredDownJumpDamagePerUnit: 1.5
+  empoweredDownJumpKnockbackPower: 6
+  empoweredDownJumpFallSpeedMultiplier: 1.2
+  empoweredDownJumpMoveDelay: 0.5
+  debugEmpoweredDownJump: 1
+  fallDamageMinHeight: 3
+  fallDamageAmount: 5
+  fallDamagePerUnit: 1
+  fallDamageStunDelay: 0.5
   groundCheck: {fileID: 1720215050}
-  groundCheckRadius: 0.2
+  groundCheckSize: {x: 0.4, y: 0.1}
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
@@ -539,7 +590,18 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 256
   currentWeapon: 2
-  currentHp: 0
+  knockbackForceX: 3
+  knockbackForceY: 5
+  knockbackDuration: 0.2
+  hitStopDuration: 0.03
+  hitStopTimeScale: 0.05
+  damageInvincibleTime: 0.1
+  showWeaponAttackGizmo: 1
+  showEmpoweredImpactGizmo: 1
+  showGroundCheckGizmo: 1
+  fadeGroup: {fileID: 0}
+  fadeDuration: 0.8
+  playerStatus: {fileID: 0}
 --- !u!1 &375448799
 GameObject:
   m_ObjectHideFlags: 0
@@ -767,8 +829,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.73}
-    oldSize: {x: 0.85, y: 0.85}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1.328125, y: 1.328125}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -1637,8 +1699,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.73}
-    oldSize: {x: 0.85, y: 0.85}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1.328125, y: 1.328125}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
