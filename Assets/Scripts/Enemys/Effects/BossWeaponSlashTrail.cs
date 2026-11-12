@@ -299,6 +299,13 @@ public sealed class BossWeaponSlashTrail : MonoBehaviour
         frames=new Sprite[effect.columns];int width=effect.sheet.width/effect.columns;
         for(int i=0;i<frames.Length;i++)frames[i]=Sprite.Create(effect.sheet,new Rect(i*width,0,width,effect.sheet.height),new Vector2(.5f,.5f),source.pixelsPerUnit);
     }
+#if UNITY_EDITOR
+    // Explicit ownership: hidden preview objects need not appear among scene roots.
+    public System.Collections.Generic.IEnumerable<Transform> PreviewVisuals
+    {
+        get { foreach(var sr in echoes)if(sr!=null)yield return sr.transform; }
+    }
+#endif
     public void Clear(bool releaseAnchor=true){foreach(var sr in echoes)if(sr!=null){sr.enabled=false;BossSlashSweepVisual.Hide(sr,releaseAnchor);}}
     void OnDisable(){Clear();}
     void OnDestroy()

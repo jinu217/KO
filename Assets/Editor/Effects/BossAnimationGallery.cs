@@ -24,7 +24,7 @@ public sealed class BossAnimationGallery : EditorWindow
     readonly List<RestPose> restPoses=new List<RestPose>();
     readonly List<Entry> entries=new List<Entry>();
     bool AnyPlaying=>entries.Any(e=>e.playing);
-    Vector2 scroll;bool cycle,ownsPreview,showEffects=true;float speed=1;double lastUpdate;
+    Vector2 scroll;bool cycle,ownsPreview,refreshPending,showEffects=true;float speed=1;double lastUpdate;
 
     [MenuItem("Tools/Bosses/Animation Gallery")]
     public static void Open()
@@ -113,34 +113,74 @@ public sealed class BossAnimationGallery : EditorWindow
         var label=go.AddComponent<TextMesh>();label.text=text;label.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");label.fontSize=64;label.characterSize=size;label.anchor=TextAnchor.MiddleCenter;label.alignment=TextAlignment.Center;label.color=new Color(.78f,.82f,.89f);
         go.GetComponent<MeshRenderer>().sharedMaterial=label.font.material;
     }
-    void OnEnable(){EditorApplication.update+=Tick;EditorApplication.playModeStateChanged+=PlayModeChanged;EditorSceneManager.sceneSaving+=SceneSaving;Refresh();}
-    void OnDisable(){StopPreview();EditorApplication.update-=Tick;EditorApplication.playModeStateChanged-=PlayModeChanged;EditorSceneManager.sceneSaving-=SceneSaving;}
+    void OnEnable(){EditorApplication.update+=Tick;EditorApplication.playModeStateChanged+=PlayModeChanged;EditorSceneManager.sceneSaving+=SceneSaving;EditorSceneManager.sceneOpened+=SceneOpened;EditorSceneManager.sceneClosing+=SceneClosing;EditorApplication.hierarchyChanged+=HierarchyChanged;Refresh();}
+    void OnDisable(){StopPreview();EditorApplication.update-=Tick;EditorApplication.playModeStateChanged-=PlayModeChanged;EditorSceneManager.sceneSaving-=SceneSaving;EditorSceneManager.sceneOpened-=SceneOpened;EditorSceneManager.sceneClosing-=SceneClosing;EditorApplication.hierarchyChanged-=HierarchyChanged;}
     void PlayModeChanged(PlayModeStateChange state){StopPreview();}
     void SceneSaving(Scene scene,string path){if(path==ScenePath)StopPreview();}
+    void SceneOpened(Scene scene,OpenSceneMode mode){if(scene.path==ScenePath)Refresh();}
+    void SceneClosing(Scene scene,bool removingScene)
+    {
+        if(scene.path!=ScenePath)return;
+        StopPreview();entries.Clear();refreshPending=true;Repaint();
+    }
+    void HierarchyChanged(){refreshPending=true;Repaint();}
+    static bool Valid(Entry e)=>e!=null && e.actorRoot!=null && e.animator!=null
+        && e.animator.runtimeAnimatorController!=null && e.clips!=null
+        && e.index>=0 && e.index<e.clips.Length && e.clips.All(c=>c!=null);
+    static Animator VisibleAnimator(Transform cell)=>cell.GetComponentsInChildren<Animator>(true)
+        .FirstOrDefault(a=>(a.gameObject.hideFlags & HideFlags.DontSave)==0);
+    bool MatchesSceneActors()
+    {
+        var scene=SceneManager.GetSceneByPath(ScenePath);
+        var root=scene.IsValid()&&scene.isLoaded?scene.GetRootGameObjects().FirstOrDefault(g=>g.name==RootName):null;
+        if(root==null)return entries.Count==0;
+        int count=0;
+        for(int stage=1;stage<=5;stage++)foreach(bool main in new[]{false,true})
+        {
+            var cell=root.transform.Find($"Stage {stage}/{(main?"Main Boss":"Mid Boss")}");if(cell==null)continue;
+            var animator=VisibleAnimator(cell);
+            if(animator==null || animator.runtimeAnimatorController==null || !animator.runtimeAnimatorController.animationClips.Any(c=>c!=null))continue;
+            var actor=animator.transform;while(actor!=null && actor.parent!=cell)actor=actor.parent;
+            if(actor==null)continue;
+            count++;
+            if(!entries.Any(e=>Valid(e)&&e.stage==stage&&e.main==main&&e.animator==animator&&e.actorRoot==actor))return false;
+        }
+        return count==entries.Count;
+    }
+    bool EnsureEntries()
+    {
+        if(refreshPending || entries.Any(e=>!Valid(e)))
+        {
+            refreshPending=false;
+            // Rebind only when real actors changed, not when a temporary FX object changed.
+            if(entries.Any(e=>!Valid(e)) || !MatchesSceneActors()){Refresh();return false;}
+        }
+        return entries.Count>0;
+    }
     public void Refresh()
     {
-        StopPreview();entries.Clear();var scene=SceneManager.GetSceneByPath(ScenePath);if(!scene.IsValid()||!scene.isLoaded)return;
+        StopPreview();entries.Clear();refreshPending=false;var scene=SceneManager.GetSceneByPath(ScenePath);if(!scene.IsValid()||!scene.isLoaded)return;
         var root=scene.GetRootGameObjects().FirstOrDefault(g=>g.name==RootName);if(root==null)return;
         for(int stage=1;stage<=5;stage++)foreach(bool main in new[]{false,true})
         {
             var cell=root.transform.Find($"Stage {stage}/{(main?"Main Boss":"Mid Boss")}");if(cell==null)continue;
-            var animator=cell.GetComponentInChildren<Animator>(true);if(animator==null||animator.runtimeAnimatorController==null)continue;
-            var actorRoot=animator.transform;while(actorRoot.parent!=cell)actorRoot=actorRoot.parent;
+            var animator=VisibleAnimator(cell);if(animator==null||animator.runtimeAnimatorController==null)continue;
+            var actorRoot=animator.transform;while(actorRoot!=null && actorRoot.parent!=cell)actorRoot=actorRoot.parent;if(actorRoot==null)continue;
             var clips=animator.runtimeAnimatorController.animationClips.Where(c=>c!=null).Distinct().OrderBy(c=>c.name).ToArray();if(clips.Length==0)continue;
             int idle=Array.FindIndex(clips,c=>c.name.EndsWith("_Idle",StringComparison.OrdinalIgnoreCase));
             entries.Add(new Entry{stage=stage,main=main,actorRoot=actorRoot,animator=animator,clips=clips,names=clips.Select(c=>c.name).ToArray(),index=Mathf.Max(0,idle)});
         }
         Repaint();
     }
-    void BeginPreview(){if(ownsPreview)return;if(AnimationMode.InAnimationMode())AnimationMode.StopAnimationMode();restPoses.Clear();foreach(var e in entries)if(e.animator!=null)foreach(var t in e.animator.GetComponentsInChildren<Transform>(true))restPoses.Add(new RestPose{target=t,position=t.localPosition,rotation=t.localRotation,scale=t.localScale});
+    bool BeginPreview(){if(!EnsureEntries())return false;if(ownsPreview)return true;if(AnimationMode.InAnimationMode())AnimationMode.StopAnimationMode();restPoses.Clear();foreach(var e in entries)if(e.animator!=null)foreach(var t in e.animator.GetComponentsInChildren<Transform>(true))restPoses.Add(new RestPose{target=t,position=t.localPosition,rotation=t.localRotation,scale=t.localScale});
         foreach(var e in entries)e.displayScale=e.actorRoot.localScale;
-        BossClipEffectsSetup.EndPreview();CombatFXScenePreview.EndReview();CombatFXScenePreview.ExternalClockActive=true;Stage5MainBossPathPreview.ExternalClockActive=true;AnimationMode.StartAnimationMode();ownsPreview=true;lastUpdate=EditorApplication.timeSinceStartup;}
+        BossClipEffectsSetup.EndPreview();CombatFXScenePreview.EndReview();CombatFXScenePreview.ExternalClockActive=true;Stage5MainBossPathPreview.ExternalClockActive=true;AnimationMode.StartAnimationMode();ownsPreview=true;lastUpdate=EditorApplication.timeSinceStartup;return true;}
     public void StopPreview(){foreach(var e in entries){e.playing=false;ClearOrbit(e);ClearEffects(e);}if(ownsPreview&&AnimationMode.InAnimationMode())AnimationMode.StopAnimationMode();
         foreach(var e in entries)if(e.animator!=null)e.animator.GetComponent<Stage5MainBossPathPreview>()?.EndGalleryPreview();
         Stage5MainBossPathPreview.ExternalClockActive=false;
         foreach(var p in restPoses)if(p.target!=null){p.target.localPosition=p.position;p.target.localRotation=p.rotation;p.target.localScale=p.scale;}restPoses.Clear();
         ownsPreview=false;CombatFXScenePreview.ExternalClockActive=false;SceneView.RepaintAll();}
-    void RestartSampling(){var running=entries.Select(e=>e.playing).ToArray();StopPreview();BeginPreview();for(int i=0;i<entries.Count;i++)entries[i].playing=running[i];}
+    void RestartSampling(){var running=new HashSet<Entry>(entries.Where(e=>e.playing));StopPreview();if(!BeginPreview())return;foreach(var e in entries)e.playing=running.Contains(e);}
     static void ClearEffects(Entry e)
     {
         e.fxFrame?.Dispose();e.fxFrame=null;e.fxTime=float.NaN;e.fxClip=null;
@@ -205,21 +245,21 @@ public sealed class BossAnimationGallery : EditorWindow
         if(e.effects==null)e.effects=new BossAnimationPreviewAssets.EffectsPreview(e.stage,e.main,e.actorRoot);
         e.effects.Sync();e.Clip.SampleAnimation(e.effects.animator.gameObject,Mathf.Min(e.time,e.Clip.length));
         e.effects.SyncPose(e.animator);
-        e.effects.BeginEffects();
         var driver=e.effects.driver;
         bool basicMain1=MainBoss1AttackSlash.Applies(e.effects.boss,e.Clip);
         var track=driver!=null?driver.Find(e.Clip):null;
         bool boxing=e.stage==4 && e.main;
         bool clipAttack=!boxing && track!=null && track.cues.Any(c=>c.style<=BossClipEffects.Style.Punch);
-        if(driver!=null)driver.Sample(e.Clip,e.time,false,basicMain1 || boxing);
+        if(driver!=null)driver.Sample(e.Clip,e.time,false,basicMain1 || boxing,
+            suppressMovement:CombatFXScenePreview.IsMovementClip(e.effects.boss,e.Clip.name,out _));
         else e.effects.animator.GetComponent<BossWeaponSlashTrail>()?.Sample(e.Clip,e.time);
         e.fxFrame=CombatFXScenePreview.SampleForGallery(e.effects.animator,e.Clip,e.time,clipAttack,e.effects.template);
-        e.effects.DisplayEffects();
+        e.effects.DisplayEffects(e.fxFrame);
         e.fxClip=e.Clip;e.fxTime=e.time;e.fxMatrix=e.actorRoot.localToWorldMatrix;
     }
     void Sample()
     {
-        BeginPreview();AnimationMode.BeginSampling();
+        if(!BeginPreview())return;AnimationMode.BeginSampling();
         try{foreach(var e in entries)if(e.animator!=null)
         {
             AnimationMode.SampleAnimationClip(e.animator.gameObject,e.Clip,Mathf.Min(e.time,e.Clip.length));
@@ -243,11 +283,12 @@ public sealed class BossAnimationGallery : EditorWindow
     }
     void Tick()
     {
-        if(!AnyPlaying||EditorApplication.isCompiling||EditorApplication.isPlayingOrWillChangePlaymode)return;
+        if(EditorApplication.isCompiling||EditorApplication.isPlayingOrWillChangePlaymode)return;
+        if(!EnsureEntries()||!AnyPlaying)return;
         double now=EditorApplication.timeSinceStartup;if(now-lastUpdate<1/30.0)return;float delta=(float)Math.Min(.1,now-lastUpdate)*speed;lastUpdate=now;bool changed=false;
         foreach(var e in entries)
         {
-            if(e.animator==null){StopPreview();return;}if(!e.playing)continue;e.time+=delta;
+            if(!Valid(e)){Refresh();return;}if(!e.playing)continue;e.time+=delta;
             if(e.time>e.Clip.length+.25f){e.time=0;if(cycle){e.index=(e.index+1)%e.clips.Length;changed=true;}}
         }
         try{if(changed)RestartSampling();Sample();Repaint();}catch(Exception error){StopPreview();Debug.LogException(error);}
@@ -263,12 +304,13 @@ public sealed class BossAnimationGallery : EditorWindow
     {
         EditorGUILayout.LabelField("보스 10종 애니메이션 검토",EditorStyles.boldLabel);
         EditorGUILayout.HelpBox("편집 모드에서 재생합니다. 클립별 길이대로 반복하며, 확대는 Scene 뷰에 적용됩니다.",MessageType.Info);
+        EnsureEntries();
         if(entries.Count==0){if(GUILayout.Button("검토 씬 열기"))Open();return;}
         using(new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
         {
             using(new EditorGUILayout.HorizontalScope())
             {
-                if(GUILayout.Button(AnyPlaying?"전체 일시정지":"전체 재생")){bool play=!AnyPlaying;BeginPreview();foreach(var e in entries)e.playing=play;lastUpdate=EditorApplication.timeSinceStartup;}
+                if(GUILayout.Button(AnyPlaying?"전체 일시정지":"전체 재생")){bool play=!AnyPlaying;if(!BeginPreview())return;foreach(var e in entries)e.playing=play;lastUpdate=EditorApplication.timeSinceStartup;}
                 if(GUILayout.Button("정지 · 원위치")){StopPreview();foreach(var e in entries)e.time=0;}
                 if(GUILayout.Button("전체 보기"))FrameAll();
             }
@@ -289,7 +331,7 @@ public sealed class BossAnimationGallery : EditorWindow
                     }
                     using(new EditorGUILayout.HorizontalScope())
                     {
-                        if(GUILayout.Button(e.playing?"일시정지":"재생")){BeginPreview();e.playing=!e.playing;lastUpdate=EditorApplication.timeSinceStartup;Sample();}
+                        if(GUILayout.Button(e.playing?"일시정지":"재생")){if(!BeginPreview())return;e.playing=!e.playing;lastUpdate=EditorApplication.timeSinceStartup;Sample();}
                         if(GUILayout.Button("정지 · 처음")){e.playing=false;e.time=0;RestartSampling();Sample();}
                     }
                     EditorGUI.BeginChangeCheck();int selected=EditorGUILayout.Popup(e.index,e.names);

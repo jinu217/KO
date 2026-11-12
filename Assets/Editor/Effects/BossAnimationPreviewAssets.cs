@@ -65,7 +65,6 @@ static class BossAnimationPreviewAssets
         readonly float referenceScale;
         float displayScale=1;
         readonly Dictionary<Transform,(Vector3 position,Vector3 scale)> displayed=new Dictionary<Transform,(Vector3,Vector3)>();
-        HashSet<GameObject> existingRoots;
         Vector3 NormalizePoint(Vector3 point)=>visualRoot.position+(point-visualRoot.position)/displayScale;
         public EffectsPreview(int stage,bool main,Transform actorRoot)
         {
@@ -119,16 +118,16 @@ static class BossAnimationPreviewAssets
             foreach(var pair in displayed)if(pair.Key!=null)
             {pair.Key.position=pair.Value.position;pair.Key.localScale=pair.Value.scale;}
         }
-        public void BeginEffects()
+        public void DisplayEffects(CombatFXScenePreview.GalleryFrame frame)
         {
-            existingRoots=new HashSet<GameObject>(visualRoot.gameObject.scene.GetRootGameObjects());
-        }
-        public void DisplayEffects()
-        {
-            // Apply one scale operation to both weapon-fitted meshes and fixed-size sprites.
-            foreach(var go in visualRoot.gameObject.scene.GetRootGameObjects())
-                if(!existingRoots.Contains(go) && go.GetComponentInChildren<Renderer>(true)!=null)
-                    displayed[go.transform]=(go.transform.position,go.transform.localScale);
+            // Unity hides DontSave preview objects from normal scene-root discovery.
+            // Scale only the objects owned by this entry, including cached clip visuals.
+            void Track(Transform t){if(t!=null)displayed[t]=(t.position,t.localScale);}
+            if(driver!=null)foreach(var t in driver.PreviewVisuals)Track(t);
+            var trail=animator.GetComponent<BossWeaponSlashTrail>();
+            if(trail!=null)foreach(var t in trail.PreviewVisuals)Track(t);
+            if(frame?.transient!=null)Track(frame.transient.transform);
+            if(frame?.attacks!=null)foreach(var fx in frame.attacks)if(fx!=null)Track(fx.transform);
             foreach(var t in displayed.Keys.ToArray())
             {
                 if(t==null){displayed.Remove(t);continue;}
@@ -140,7 +139,7 @@ static class BossAnimationPreviewAssets
         public void Dispose()
         {
             RestoreDisplay();displayed.Clear();
-            if(root==null)return;driver?.Release();animator.GetComponent<BossWeaponSlashTrail>()?.Clear();
+            if(root==null)return;if(driver!=null)driver.Release();if(animator!=null)animator.GetComponent<BossWeaponSlashTrail>()?.Clear();
             UnityEngine.Object.DestroyImmediate(root);root=null;
         }
     }

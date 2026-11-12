@@ -87,7 +87,7 @@ public sealed class BossClipEffects : MonoBehaviour
         if(cue.style!=Style.Spin)return false;
         return source!=null && source.stage==1 || clip!=null && clip.name.IndexOf("Horizontal",StringComparison.OrdinalIgnoreCase)>=0;
     }
-    public void Sample(AnimationClip clip, float time, bool runtime = false, bool supplementalOnly = false)
+    public void Sample(AnimationClip clip, float time, bool runtime = false, bool supplementalOnly = false, bool suppressMovement = false)
     {
         var slashTrail=GetComponent<BossWeaponSlashTrail>();
         if(!runtime && slashTrail!=null)slashTrail.Sample(clip,time);
@@ -112,6 +112,8 @@ public sealed class BossClipEffects : MonoBehaviour
         }
         foreach (var cue in track.cues)
         {
+            // Gallery movement is emitted once by the same foot-contact path as gameplay.
+            if(suppressMovement && (cue.style==Style.Dash || cue.style==Style.Dust))continue;
             // Heavy slams emit ground contact only; keep their cues as timing markers.
             if(cue.style==Style.Down && source!=null && source.UsesHeavyWeapon())continue;
             if(MainBoss1Skill1Slash.Applies(source,clip) && cue.style==Style.Spin && Mathf.Abs(cue.time-2f)<.01f)continue;
@@ -379,6 +381,13 @@ public sealed class BossClipEffects : MonoBehaviour
         BossSlashSweepVisual.Hide(renderers[index]);
         return renderers[index];
     }
+#if UNITY_EDITOR
+    // Explicit ownership: hidden preview objects need not appear among scene roots.
+    public System.Collections.Generic.IEnumerable<Transform> PreviewVisuals
+    {
+        get { foreach(var sr in renderers)if(sr!=null)yield return sr.transform; }
+    }
+#endif
     public void ClearVisuals()
     { foreach (var sr in renderers) if (sr != null) {sr.enabled = false;BossSlashSweepVisual.Hide(sr,true);} }
     public void Release()

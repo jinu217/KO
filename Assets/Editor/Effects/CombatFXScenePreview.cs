@@ -132,14 +132,20 @@ static class CombatFXScenePreview
         catch (Exception ex) { Clear(); Debug.LogException(ex); }
         SceneView.RepaintAll();
     }
+    public static bool IsMovementClip(BossEffects boss, string name, out bool dash)
+    {
+        name=name.ToLowerInvariant();
+        dash=name.Contains("dash") && !name.Contains("prepare") && !name.Contains("end");
+        return dash || name.Contains("run") || name.Contains("chase")
+            || name.Contains("walk") && !(boss.stage==1 && !boss.mainBoss);
+    }
     public static void SampleForReview(Animator animator,AnimationClip clip,float time)
     {
         Clear();owner=animator;activeClip=clip;
         var boss=RuntimeFXPreviewSource.Boss(animator);if(boss==null)return;
         string name=clip.name.ToLowerInvariant();float direction=Mathf.Sign(animator.transform.lossyScale.x);
-        bool run=name.Contains("run") || name.Contains("chase") || name.Contains("walk") && !(boss.stage==1 && !boss.mainBoss);
-        bool dash=name.Contains("dash") && !name.Contains("prepare") && !name.Contains("end");
-        if(run || dash)transient=boss.PreviewMovement(dash,direction,time-(run?boss.chaseStartDelay:0));
+        if(IsMovementClip(boss,name,out bool dash))
+            transient=boss.PreviewMovement(dash,direction,time-(dash?0:boss.chaseStartDelay));
         else PreviewBossAttacks(boss,name,time,direction);
     }
     // A gallery entry owns its generated objects, independent of the selected
