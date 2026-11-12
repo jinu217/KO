@@ -68,8 +68,8 @@ public sealed class Stage5MainBossPathPreview : MonoBehaviour
         else if (pass == 1) position = Vector3.Lerp(up, down, progress);
         else if (pass == 2) position = Vector3.Lerp(thirdStart, thirdEnd, progress);
         else position = Vector3.Lerp(lastStart, lastEnd, progress);
-        // Travel between passes during their six-frame recovery, instead of teleporting.
-        if(frame>=30 && frame<36)position=Vector3.Lerp(down,thirdStart,Mathf.SmoothStep(0,1,(frame-30)/6));
+        // Blink to the third preparation pose after pass two; keep the final reposition continuous.
+        if(frame>=30 && frame<36)position=thirdStart;
         if(frame>=44 && frame<50)position=Vector3.Lerp(thirdEnd,lastStart,Mathf.SmoothStep(0,1,(frame-44)/6));
         float direction = center.x >= origin.x ? 1 : -1;
         int mode = Mathf.RoundToInt(active);

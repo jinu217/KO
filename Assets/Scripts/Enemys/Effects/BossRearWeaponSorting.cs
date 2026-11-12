@@ -4,7 +4,7 @@ using UnityEngine;
 [ExecuteAlways, DisallowMultipleComponent, DefaultExecutionOrder(1100)]
 public sealed class BossRearWeaponSorting : MonoBehaviour
 {
-    [HideInInspector] public float active, front, armFront;
+    [HideInInspector] public float active, front, armFront, attack;
     SpriteRenderer[] rearArm;
     bool wasArmFront;
     int[] rearLayers, rearOrders;
@@ -24,6 +24,19 @@ public sealed class BossRearWeaponSorting : MonoBehaviour
     }
     [SerializeField] SpriteRenderer hand, weapon;
     [SerializeField] bool followExistingWeapon;
+    [SerializeField] SpriteRenderer frontHand;
+    [SerializeField] bool alwaysBack, attackFrontOnly, actionFront, behindBothHands;
+    public void ConfigureRules(int stage, bool main)
+    {
+        alwaysBack=stage==3 && !main; attackFrontOnly=stage==3 && main;
+        actionFront=stage==2 && !main; behindBothHands=stage==1 && main;
+        foreach(var r in GetComponentsInChildren<SpriteRenderer>(true))if(r.name=="Hand_F")frontHand=r;
+    }
+    static int Depth(SpriteRenderer a,SpriteRenderer b)
+    {
+        int value=SortingLayer.GetLayerValueFromID(a.sortingLayerID).CompareTo(SortingLayer.GetLayerValueFromID(b.sortingLayerID));
+        return value!=0?value:a.sortingOrder.CompareTo(b.sortingOrder);
+    }
     [SerializeField, HideInInspector] int handLayer, weaponLayer, handOrder, weaponOrder;
 #if UNITY_EDITOR
     bool previewing;
@@ -48,16 +61,24 @@ public sealed class BossRearWeaponSorting : MonoBehaviour
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.update -= Preview;
 #endif
-        active=front=armFront=0; Apply();
+        active=front=armFront=attack=0; Apply();
     }
     public void Apply()
     {
         ApplyRearArm();
-        bool action=active>.5f;
+        bool action=attackFrontOnly?attack>.5f:active>.5f;
         int layer=followExistingWeapon && weapon!=null ? weapon.sortingLayerID : SortingLayer.NameToID(front>.5f?"Front":"Back");
         int bladeOrder=followExistingWeapon && weapon!=null ? weapon.sortingOrder : Mathf.Min(weaponOrder,handOrder-1);
-        Set(hand, action?layer:handLayer, action && weapon!=null ? Mathf.Max(handOrder,bladeOrder+1):handOrder);
-        if(!followExistingWeapon) Set(weapon,action?layer:weaponLayer,action?bladeOrder:weaponOrder);
+        if(alwaysBack)Set(weapon,weaponLayer,weaponOrder);
+        else if(attackFrontOnly || actionFront)Set(weapon,action?SortingLayer.NameToID("Front"):weaponLayer,weaponOrder);
+        else if(!followExistingWeapon)Set(weapon,action?layer:weaponLayer,action?bladeOrder:weaponOrder);
+        if(weapon!=null && behindBothHands && frontHand!=null && Depth(weapon,frontHand)>=0)
+            Set(weapon,frontHand.sortingLayerID,frontHand.sortingOrder-1);
+        if(weapon!=null){layer=weapon.sortingLayerID;bladeOrder=weapon.sortingOrder;}
+        Set(hand,action?layer:handLayer,action && weapon!=null?Mathf.Max(handOrder,bladeOrder+1):handOrder);
+        // A grip must stay over the blade even when a separate helper changes blade depth.
+        if(hand!=null && weapon!=null && Depth(hand,weapon)<=0)
+            Set(hand,weapon.sortingLayerID,Mathf.Max(handOrder,weapon.sortingOrder+1));
     }
     void Set(SpriteRenderer renderer,int layer,int order)
     {
@@ -82,7 +103,7 @@ public sealed class BossRearWeaponSorting : MonoBehaviour
     {
         if(this==null || !isActiveAndEnabled || Application.isPlaying) return;
         if(UnityEditor.AnimationMode.InAnimationMode()) { previewing=true; Apply(); }
-        else if(previewing) { previewing=false; active=front=armFront=0; Apply(); }
+        else if(previewing) { previewing=false; active=front=armFront=attack=0; Apply(); }
     }
 #endif
 }

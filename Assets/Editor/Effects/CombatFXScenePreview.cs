@@ -240,7 +240,7 @@ static class CombatFXScenePreview
             if (movementTrail && time >= onset && time < (motionWindow ? windowEnd : onset + step.duration))
             {
                 var trail = boss.PreviewMovement(true, direction * (retreat ? -1 : 1), time - onset, retreat);
-                if (trail != null) attacks.Add(trail);
+                if (trail != null){if(main4&&index==3){trail.transform.localScale*=2.5f/3.5f;BossEffects.AlignTrail(trail.GetComponent<SpriteRenderer>(),boss.MovementContact(direction,false),direction);}attacks.Add(trail);}
             }
             int count = step.damage > 0 && step.actionType != BossActionType.SpawnPrefab ? step.attackCount : 0;
             if(main4 && (step.actionType==BossActionType.MeleeAttack || step.actionType==BossActionType.DashAttack))count=Mathf.Min(1,count);

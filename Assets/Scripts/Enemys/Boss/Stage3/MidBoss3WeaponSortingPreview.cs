@@ -16,6 +16,7 @@ public sealed class MidBoss3WeaponSortingPreview : MonoBehaviour
     {
         if (sprite == null) sprite = GetComponent<SpriteRenderer>();
         sprite.sortingLayerName = backLayer >= .5f ? "Back" : "Front";
+        GetComponentInParent<BossRearWeaponSorting>()?.Apply();
         previewApplied = !Application.isPlaying;
     }
 #if UNITY_EDITOR
@@ -23,15 +24,16 @@ public sealed class MidBoss3WeaponSortingPreview : MonoBehaviour
     {
         if (!Application.isPlaying && previewApplied && !AnimationMode.InAnimationMode())
         {
-            RestoreFront();
+            RestoreDepth();
             previewApplied = false;
         }
     }
 #endif
-    private void OnDisable() { RestoreFront(); }
-    private void RestoreFront()
+    private void OnDisable() { RestoreDepth(); }
+    private void RestoreDepth()
     {
         if (sprite == null) sprite = GetComponent<SpriteRenderer>();
-        if (sprite != null) sprite.sortingLayerName = "Front";
+        if (sprite != null) sprite.sortingLayerName = "Back";
+        GetComponentInParent<BossRearWeaponSorting>()?.Apply();
     }
 }

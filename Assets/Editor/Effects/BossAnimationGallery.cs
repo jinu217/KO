@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -59,12 +59,12 @@ public sealed class BossAnimationGallery : EditorWindow
                 string asset=BossAnimationPreviewAssets.VisualPath(stage,main);
                 var prefab=BossAnimationPreviewAssets.Load(stage,main);
                 var cell=new GameObject(main?"Main Boss":"Mid Boss");cell.transform.SetParent(group.transform,false);cell.transform.localPosition=new Vector3((stage-3)*spacingX,main?-spacingY:0,0);
-                var boss=(GameObject)PrefabUtility.InstantiatePrefab(prefab,scene);boss.transform.SetParent(cell.transform,false);boss.transform.localPosition=Vector3.zero;boss.transform.localScale=Vector3.one*3;
+                var boss=(GameObject)PrefabUtility.InstantiatePrefab(prefab,scene);boss.transform.SetParent(cell.transform,false);boss.transform.localPosition=Vector3.zero;boss.transform.localScale=prefab.transform.localScale*3;
                 var animator=boss.GetComponentInChildren<Animator>(true);
                 if(animator!=null && animator.runtimeAnimatorController!=null)
                 {
                     var idle=animator.runtimeAnimatorController.animationClips.FirstOrDefault(c=>c.name.EndsWith("_Idle",StringComparison.OrdinalIgnoreCase));
-                    if(idle!=null)idle.SampleAnimation(animator.gameObject,0);boss.transform.localScale=Vector3.one*3;
+                    if(idle!=null)idle.SampleAnimation(animator.gameObject,0);boss.transform.localScale=prefab.transform.localScale*3;
                     foreach(var t in boss.GetComponentsInChildren<Transform>(true))PrefabUtility.RecordPrefabInstancePropertyModifications(t);
                     foreach(var sr in boss.GetComponentsInChildren<SpriteRenderer>(true))PrefabUtility.RecordPrefabInstancePropertyModifications(sr);
                 }

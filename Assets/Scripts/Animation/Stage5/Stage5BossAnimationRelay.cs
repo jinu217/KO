@@ -17,6 +17,7 @@ public sealed class Stage5BossAnimationRelay : MonoBehaviour
     [SerializeField, HideInInspector] private int backHandLayer, bladeLayer, frontLayer, backForearmLayer;
     [SerializeField, HideInInspector] private SpriteRenderer[] visualRenderers;
     [SerializeField, HideInInspector] private bool[] rendererEnabled;
+    [SerializeField, HideInInspector] private int backHandOrder;
     private bool runtimeHidden;
     // Runtime spare sword owns only blade depth; the hand keeps its authored layer.
     private int orbitBladeLayer = -1;
@@ -32,6 +33,7 @@ public sealed class Stage5BossAnimationRelay : MonoBehaviour
     public void ConfigureVisuals(SpriteRenderer hand, SpriteRenderer weapon, SpriteRenderer[] renderers)
     {
         backHand = hand; blade = weapon; visualRenderers = renderers;
+        backHandOrder=hand!=null?hand.sortingOrder:0;
         backHandLayer = hand != null ? hand.sortingLayerID : 0; bladeLayer = weapon != null ? weapon.sortingLayerID : 0;
         backForearm = hand != null && hand.transform.parent != null ? hand.transform.parent.GetComponent<SpriteRenderer>() : null;
         backForearmLayer = backForearm != null ? backForearm.sortingLayerID : 0;
@@ -92,6 +94,7 @@ public sealed class Stage5BossAnimationRelay : MonoBehaviour
         }
         SetLayer(backForearm, frontRearArm > .5f ? frontLayer : backForearmLayer);
         SetLayer(backHand, frontWeapon > .5f || frontRearArm > .5f ? frontLayer : backHandLayer);
+        SetOrder(backHand,backHandOrder);
         int desiredBlade = frontWeapon > .5f || frontBlade > .5f ? frontLayer : bladeLayer;
         if (npcBlade > .5f)
             foreach (var layer in SortingLayer.layers)
@@ -119,6 +122,12 @@ public sealed class Stage5BossAnimationRelay : MonoBehaviour
             SetOrder(blade, orbitOriginalOrder); orbitOrderCaptured = false;
         }
         SetLayer(blade, desiredBlade);
+        if(backHand!=null && blade!=null)
+        {
+            int h=SortingLayer.GetLayerValueFromID(backHand.sortingLayerID),w=SortingLayer.GetLayerValueFromID(blade.sortingLayerID);
+            if(h<w || h==w && backHand.sortingOrder<=blade.sortingOrder)
+            {SetLayer(backHand,blade.sortingLayerID);SetOrder(backHand,Mathf.Max(backHandOrder,blade.sortingOrder+1));}
+        }
         if (visualRenderers == null || rendererEnabled == null) return;
         for (int i = 0; i < visualRenderers.Length && i < rendererEnabled.Length; i++)
         {
@@ -133,7 +142,7 @@ public sealed class Stage5BossAnimationRelay : MonoBehaviour
     }
     private void SetOrder(SpriteRenderer renderer, int order)
     {
-        if (renderer.sortingOrder == order) return;
+        if (renderer==null || renderer.sortingOrder == order) return;
 #if UNITY_EDITOR
         RecordPreview(renderer, "m_SortingOrder", renderer.sortingOrder.ToString());
 #endif

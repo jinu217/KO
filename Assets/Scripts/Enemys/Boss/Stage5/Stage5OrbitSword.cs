@@ -198,7 +198,7 @@ public sealed class Stage5OrbitSword : MonoBehaviour
         // Four discrete pixel cells fit the actual 0.10-second thrust; no recovery tail.
         int first=Mathf.Min(2,count-1),last=Mathf.Min(5,count-1);
         thrustVisual.SetManualFrame(Mathf.Min(last,first+Mathf.FloorToInt(Mathf.Clamp01(progress)*(last-first+1))));
-        BossWeaponThrustAttachment.Apply(thrustRenderer,art);
+        BossWeaponThrustAttachment.Apply(thrustRenderer,art,asting:true);
     }
     void ClearEffect()
     {

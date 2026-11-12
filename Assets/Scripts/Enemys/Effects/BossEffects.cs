@@ -11,7 +11,7 @@ public sealed class BossEffects : MonoBehaviour
     public MobEffects.Effect hit = new MobEffects.Effect();
     public MobEffects.Effect death = new MobEffects.Effect { columns = 24, scale = 1.3f };
     public MobEffects.Effect notice = new MobEffects.Effect { columns = 1, fps = 20, scale = 1.5f, artFacesRight = false };
-    public MobEffects.Effect chase = new MobEffects.Effect { columns = 8, fps = 16, scale = 1.5f, offset = new Vector2(-.3f, .05f), artFacesRight = false };
+    public MobEffects.Effect chase = new MobEffects.Effect { columns = 8, fps = 16, scale = 2.5f, offset = new Vector2(-.3f, .05f), artFacesRight = false };
     [Min(1)] public float pixelsPerUnit = 64;
     [Min(.05f)] public float chaseInterval = .18f;
     public string sortingLayerOverride = "";
@@ -22,7 +22,7 @@ public sealed class BossEffects : MonoBehaviour
     public MobEffects.Effect horizontal = new MobEffects.Effect();
     public MobEffects.Effect spin = new MobEffects.Effect();
     public MobEffects.Effect punch = new MobEffects.Effect();
-    public MobEffects.Effect dash = new MobEffects.Effect { fps = 20, scale = 3f, artFacesRight = false };
+    public MobEffects.Effect dash = new MobEffects.Effect { fps = 20, scale = 3.5f, artFacesRight = false };
     [Header("둔기 / 도끼 보스 가로베기 이펙트")]
     [Min(.01f)] public float midBoss1HorizontalScale = 1.35f;
     public float midBoss1HorizontalHeight = .25f;
@@ -124,6 +124,7 @@ public sealed class BossEffects : MonoBehaviour
         if (dashInstance == null) dashInstance = Play(dash, contact, travelDirection, true);
         if (dashInstance != null)
         {
+            dashInstance.transform.localScale=Vector3.one*dash.scale*1.5f*(mainBoss&&stage==4&&skillIndex==3?2.5f/3.5f:1);
             dashInstance.SetFacing(travelDirection, dash.artFacesRight);
             dashInstance.transform.rotation = Quaternion.identity;
             AlignTrail(dashInstance.GetComponent<SpriteRenderer>(), contact, travelDirection);
@@ -151,6 +152,7 @@ public sealed class BossEffects : MonoBehaviour
     public Vector3 MovementContact(float direction, bool rear = false)
     {
         var root = motionAnimator != null ? motionAnimator.transform : transform;
+        if(mainBoss && stage==3)rear=false;
         foreach (var foot in root.GetComponentsInChildren<SpriteRenderer>(true))
             if (foot.name == (rear ? "Foot_B" : "Foot_F") && foot.sprite != null)
             {
@@ -562,7 +564,7 @@ public sealed class BossEffects : MonoBehaviour
         Vector3 contact=axis*edge+normal*(lateral/Mathf.Max(1,count));contact.z=hand.transform.position.z;
         return contact;
     }
-    SpriteRenderer punchFront, punchBack;
+    SpriteRenderer punchFront, punchBack, punchTorso;
     // The animation generator uses this same front/rear-hand sequence.
     public bool TryPunchGeometry(int index, int stepIndex, out SpriteRenderer hand, out Bounds bounds)
     {
@@ -572,14 +574,21 @@ public sealed class BossEffects : MonoBehaviour
             : index == 1 ? stepIndex != 1 : stepIndex == 2 || stepIndex == 4;
         if (punchFront == null || punchBack == null)
             foreach (var renderer in GetComponentsInChildren<SpriteRenderer>(true))
-            { if (renderer.name == "Hand_F") punchFront = renderer; else if (renderer.name == "Hand_B") punchBack = renderer; }
+            { if (renderer.name == "Hand_F") punchFront = renderer; else if (renderer.name == "Hand_B") punchBack = renderer; else if(renderer.name=="Body")punchTorso=renderer; }
         hand = front ? punchFront : punchBack;
         if (hand == null || hand.sprite == null) return false;
         bounds = VisibleBounds(hand);
-        bounds.center = PunchContactPoint(hand,out _);
+        bounds.center = PunchContactPoint(hand,out _)+PunchOffset(index,stepIndex,hand);
         // A compact striking face around the visible knuckles, not the whole palm.
         bounds.size=bounds.size*.65f+new Vector3(.20f*Mathf.Abs(hand.transform.lossyScale.x),.20f*Mathf.Abs(hand.transform.lossyScale.y),0);
         return true;
+    }
+    public Vector3 PunchOffset(int index,int stepIndex,SpriteRenderer hand)
+    {
+        float scale=Mathf.Abs(motionAnimator.transform.lossyScale.x),facing=Mathf.Sign(motionAnimator.transform.TransformVector(Vector3.right).x);
+        if(index==1 && stepIndex>=4)return new Vector3(.35f*facing,0,0)*scale;
+        if(index==3 && (stepIndex==1||stepIndex==3))return Vector3.down*.14f*scale;
+        return Vector3.zero;
     }
     public bool TryAttackBounds(BossAttackStepData step, out Bounds bounds)
     {
@@ -591,6 +600,7 @@ public sealed class BossEffects : MonoBehaviour
         if (blade == null || blade.sprite == null) return false;
         bounds = VisibleBounds(blade);
         bounds.Expand(new Vector3(.2f, .2f, 0));
+        if(stage==4 && !mainBoss && skillIndex==0 && StepIndex(step)==0)bounds.Expand(bounds.size*.30f);
         if (stage == 1 && !mainBoss && Resolve(step, 0, out _) == Kind.Horizontal)
             bounds.center += Vector3.right * .2f * (enemy != null ? enemy.FXDirection : Mathf.Sign(motionAnimator.transform.lossyScale.x));
         return true;
@@ -682,7 +692,15 @@ public sealed class BossEffects : MonoBehaviour
                 if (axis.sqrMagnitude > .0001f) worldAngle = Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg - (direction < 0 ? 180f : 0f);
             }
             instance.transform.rotation = Quaternion.Euler(0, 0, worldAngle);
-            if(fromFist)instance.FistImpact(fist);
+            if(fromFist){
+                var shift=PunchOffset(skillIndex,StepIndex(step),fist);
+                if(skillIndex==1 && StepIndex(step)==2 && punchTorso!=null){
+                    var torso=VisibleBounds(punchTorso);float facing=Mathf.Sign(motionAnimator.transform.TransformVector(Vector3.right).x);
+                    var target=torso.center+new Vector3(facing*(torso.extents.x+.25f*Mathf.Abs(motionAnimator.transform.lossyScale.x)),torso.size.y*.15f,0);
+                    shift=target-PunchContactPoint(fist,out _);
+                }
+                instance.FistImpact(fist,shift,skillIndex<0?.02f:0,skillIndex==1 && StepIndex(step)==2);
+            }
             if(!fromFist && weaponAnchor!=null)FitWeaponEffect(instance.GetComponent<SpriteRenderer>(),weaponAnchor);
             if(!fromFist && kind==Kind.Thrust && weaponAnchor!=null)instance.FollowWeaponThrust(weaponAnchor,stage==4 && !mainBoss);
             if(!fromFist && weaponAnchor!=null && (kind==Kind.Down || kind==Kind.Up || kind==Kind.Horizontal || kind==Kind.Spin))
@@ -807,7 +825,10 @@ public sealed class BossEffects : MonoBehaviour
         }
         if (!string.IsNullOrEmpty(sortingLayerOverride)) layer = SortingLayer.NameToID(sortingLayerOverride);
         position += new Vector3(effect.offset.x * Mathf.Sign(direction), effect.offset.y, 0);
-        return MobEffectInstance.Spawn(effect, position, direction, pixelsPerUnit, layer,
+        var instance=MobEffectInstance.Spawn(effect, position, direction, pixelsPerUnit, layer,
             order + sortingOrderOffset, gameObject.scene, loop || ReferenceEquals(effect, chase), ReferenceEquals(effect, death) ? 1f : 1.5f, speedMultiplier);
+        if(instance!=null && stage==2 && !mainBoss && weaponAnchor!=null)
+            instance.FollowBehindWeapon(weaponAnchor.GetComponent<SpriteRenderer>());
+        return instance;
     }
 }

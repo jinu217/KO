@@ -123,17 +123,25 @@ public sealed class BossWeaponSlashTrail : MonoBehaviour
             fixedPaths.Add(key,path);
         }
         pose=path.pose;float sx=Mathf.Max(.001f,Mathf.Abs(transform.lossyScale.x));
+        var authoredCue=CutCue(clip,new Vector2(from,to));
+        if(authoredCue!=null){
+            if(authoredCue.customSweep){pose.start=authoredCue.sweepStart;pose.end=authoredCue.sweepEnd;}
+            if(authoredCue.sweepAspect>0)pose.aspect=authoredCue.sweepAspect;
+            pose.radius*=authoredCue.sweepScale>0?authoredCue.sweepScale:1;
+            if(authoredCue.sweepBodyCenter){var torso=GetComponent<BossClipEffects>().body;pose.center=transform.InverseTransformPoint(BossEffects.VisibleBounds(torso.GetComponent<SpriteRenderer>()).center);}
+            pose.center+=(Vector3)authoredCue.sweepOffset;
+        }
         bool horizontalOrbit=source!=null && source.stage==4 && !source.mainBoss && clip.name=="MidBoss4_Skill1" && from<1.1f;
         if(horizontalOrbit)
         {
             var torso=GetComponent<BossClipEffects>().body;
             pose.center=transform.InverseTransformPoint(torso.position)+Vector3.up*.4f;
-            pose.aspect=.18f;pose.start=0;pose.end=360;
+            pose.aspect=authoredCue!=null&&authoredCue.sweepAspect>0?authoredCue.sweepAspect:.18f;pose.start=0;pose.end=360;
         }
         pose.center=transform.TransformPoint(pose.center);pose.radius*=sx;pose.aspect*=Mathf.Abs(transform.lossyScale.y)/sx;
         float sample=Mathf.InverseLerp(path.from,path.to,time)*(path.reveal.Length-1);int a=Mathf.FloorToInt(sample);
         reveal=Mathf.Lerp(path.reveal[a],path.reveal[Mathf.Min(a+1,path.reveal.Length-1)],sample-a);
-        if(horizontalOrbit)reveal=Mathf.InverseLerp(from,to,time);
+        if(horizontalOrbit || authoredCue!=null && authoredCue.customSweep)reveal=Mathf.InverseLerp(from,to,time);
         return true;
     }
 
@@ -163,7 +171,7 @@ public sealed class BossWeaponSlashTrail : MonoBehaviour
         if(source!=null && source.mainBoss && source.stage==3 && clip.name=="MainBoss3_Attack")
             return window.x<.8f?BossSlashSweepVisual.Plane.Spin:BossSlashSweepVisual.Plane.Down;
         if(source!=null && source.stage==5 && source.mainBoss && clip.name.Contains("skill3_Follow"))return BossSlashSweepVisual.Plane.Spin;
-        if(AttackWindows(clip)!=null)
+        if(source!=null && source.stage==2 && source.mainBoss && AttackWindows(clip)!=null)
             return clip.name=="MainBoss2_Attack" || clip.name=="MainBoss2_Skill2" && window.x<1.5f ? BossSlashSweepVisual.Plane.Up:BossSlashSweepVisual.Plane.Down;
         var cue=CutCue(clip,window);
         if(cue==null)return BossSlashSweepVisual.Plane.Down;
@@ -178,7 +186,7 @@ public sealed class BossWeaponSlashTrail : MonoBehaviour
         {
             if(cue.style!=BossClipEffects.Style.Spin && cue.style!=BossClipEffects.Style.Down && cue.style!=BossClipEffects.Style.Up)continue;
             if(cue.time<window.x-.08f || cue.time>window.y+.25f)continue;
-            float d=Mathf.Abs(cue.time-window.y);if(d<distance){distance=d;closest=cue;}
+            float d=cue.time>=window.x-.001f && cue.time<=window.y+.001f ? Mathf.Abs(cue.time-window.x)*.01f : 1+Mathf.Min(Mathf.Abs(cue.time-window.x),Mathf.Abs(cue.time-window.y));if(d<distance){distance=d;closest=cue;}
         }
         return closest;
     }
@@ -217,7 +225,8 @@ public sealed class BossWeaponSlashTrail : MonoBehaviour
     }
     // Geometry remains the approved fixed path. Choose the sheet from the authored
     // cutting cue, since legacy rotation tracks also use a horizontal projection for slams.
-    readonly SpriteRenderer[] echoes = new SpriteRenderer[1];
+    readonly SpriteRenderer[] echoes = new SpriteRenderer[4];
+    readonly System.Collections.Generic.Dictionary<Texture2D,Sprite[]> nativeFrames=new System.Collections.Generic.Dictionary<Texture2D,Sprite[]>();
     public bool Covers(AnimationClip clip, float time)
     {
         if (MainBoss1SlashComparison.UseOriginal(source)) return false;
@@ -286,11 +295,32 @@ public sealed class BossWeaponSlashTrail : MonoBehaviour
         sr.transform.position=transform.position;sr.transform.rotation=Quaternion.identity;sr.transform.localScale=Vector3.one;
         float fade=Mathf.Clamp01((visualDuration-visualAge)/Mathf.Min(.035f,visualDuration*.18f));sr.color=new Color(1,1,1,fade);
         var plane=AttackPlane(clip,window);
+        if(cue!=null && cue.pairedSheet && cue.sheetOverride?.sheet!=null){NativePair(sr,blade,cue,phase);return;}
         BossSlashSweepVisual.SweepPose? pose=null;float reveal=Mathf.Clamp01(phase*3);
         if(TryStationarySweep(clip,window.x,window.y,time,plane,out var fixedPose,out float growth)){pose=fixedPose;reveal=growth;}
-        BossSlashSweepAnchor.Apply(sr,blade,plane,track,windowIndex,time-window.x,reveal,pose,nativeSilhouette:!reviewed && clip.name!="MainBoss5_Attack" && clip.name!="MainBoss2_Attack",sheetOverride:cue?.sheetOverride);
+        if(cue!=null && cue.loop)reveal=1;
+        if(cue!=null && cue.nativeSheet && pose.HasValue){BossSlashSweepVisual.DrawOriginal(sr,blade,plane,Mathf.Sign(animator.transform.TransformVector(Vector3.right).x),pose.Value,phase,cue.sheetOverride);return;}
+        BossSlashSweepAnchor.Apply(sr,blade,plane,track,windowIndex,time-window.x,reveal,pose,nativeSilhouette:!reviewed && clip.name!="MainBoss5_Attack" && clip.name!="MainBoss2_Attack",sheetOverride:cue?.sheetOverride,sheetProgress:phase,bandThickness:cue!=null&&cue.sweepThickness>0?cue.sweepThickness:1);
+        if(cue!=null && cue.frontArc && pose.HasValue)sr.GetComponent<BossSlashSweepVisual>()?.SetFrontArc(blade,pose.Value.center.y);
     }
 
+    void NativePair(SpriteRenderer first,SpriteRenderer blade,BossClipEffects.Cue cue,float phase)
+    {
+        var e=cue.sheetOverride;if(!nativeFrames.TryGetValue(e.sheet,out var cells)){
+            cells=new Sprite[e.columns];float w=e.sheet.width/(float)e.columns;
+            for(int i=0;i<cells.Length;i++)cells[i]=Sprite.Create(e.sheet,new Rect(i*w,0,w,e.sheet.height),new Vector2(.5f,.5f),source.pixelsPerUnit);
+            nativeFrames.Add(e.sheet,cells);
+        }
+        float radius=Vector3.Distance(blade.transform.position,BossWeaponSlashAttachment.WorldTip(blade));
+        for(int i=0;i<(cue.fourSheets?4:2);i++){
+            if(echoes[i]==null){var g=new GameObject("Native hand slash"){hideFlags=HideFlags.HideAndDontSave};UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(g,gameObject.scene);echoes[i]=g.AddComponent<SpriteRenderer>();}
+            var sr=echoes[i];BossSlashSweepVisual.Hide(sr);sr.enabled=true;sr.forceRenderingOff=false;
+            sr.sprite=cells[Mathf.Clamp(Mathf.FloorToInt(Mathf.Lerp(1,11.99f,phase)),0,cells.Length-1)];
+            float scale=radius*.90f/Mathf.Max(.001f,sr.sprite.rect.height/sr.sprite.pixelsPerUnit);
+            sr.transform.SetPositionAndRotation(blade.transform.position+(i<2?Vector3.up*(i==0?1:-1):Vector3.right*(i==2?1:-1))*radius*.46f,Quaternion.Euler(0,0,i==0?0:i==1?180:i==2?-90:90));sr.transform.localScale=Vector3.one*scale;
+            sr.flipX=false;sr.flipY=false;sr.color=Color.white;sr.sortingLayerID=blade.sortingLayerID;sr.sortingOrder=blade.sortingOrder-1;
+        }
+    }
     void BuildFrames()
     {
         var effect=source.attack;
@@ -310,6 +340,7 @@ public sealed class BossWeaponSlashTrail : MonoBehaviour
     void OnDisable(){Clear();}
     void OnDestroy()
     {
+        foreach(var cells in nativeFrames.Values)foreach(var cell in cells)if(cell!=null){if(Application.isPlaying)Destroy(cell);else DestroyImmediate(cell);}
         foreach(var sr in echoes)if(sr!=null){if(Application.isPlaying)Destroy(sr.gameObject);else DestroyImmediate(sr.gameObject);}
         if(frames!=null && source!=null && (source.attack.frames==null || source.attack.frames.Length==0))
             foreach(var sprite in frames)if(sprite!=null){if(Application.isPlaying)Destroy(sprite);else DestroyImmediate(sprite);}

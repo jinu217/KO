@@ -38,14 +38,14 @@ public sealed class BossSlashSweepAnchor : MonoBehaviour
     }
     public static void Apply(SpriteRenderer renderer,SpriteRenderer blade,BossSlashSweepVisual.Plane plane,
         object key,int part,float age,float reveal,BossSlashSweepVisual.SweepPose? proposed=null,
-        float opacity=.85f,float overlap=.04f,bool? horizontalSheet=null,bool nativeSilhouette=true,MobEffects.Effect sheetOverride=null)
+        float opacity=.85f,float overlap=.04f,bool? horizontalSheet=null,bool nativeSilhouette=true,MobEffects.Effect sheetOverride=null,float? sheetProgress=null,float bandThickness=1)
     {
         if(renderer==null || blade==null || renderer.sprite==null || blade.sprite==null)return;
         var anchor=renderer.GetComponent<BossSlashSweepAnchor>()??renderer.gameObject.AddComponent<BossSlashSweepAnchor>();
         if(!anchor.captured || !ReferenceEquals(anchor.eventKey,key) || anchor.eventPart!=part || age<anchor.lastAge-.0001f)
         {
             var animator=blade.GetComponentInParent<Animator>();
-            anchor.facing=animator!=null?Mathf.Sign(animator.transform.lossyScale.x):1;
+            anchor.facing=animator!=null?Mathf.Sign(animator.transform.TransformVector(Vector3.right).x):1;
             anchor.pose=proposed??FromWeapon(blade,plane,anchor.facing);
             var boss=blade.GetComponentInParent<BossEffects>();
             if(boss!=null && boss.stage==1 && !boss.mainBoss && plane==BossSlashSweepVisual.Plane.Horizontal)
@@ -55,15 +55,17 @@ public sealed class BossSlashSweepAnchor : MonoBehaviour
             float end=anchor.pose.end*Mathf.Deg2Rad;
             float ellipseReach=new Vector2(Mathf.Cos(end),Mathf.Sin(end)*anchor.pose.aspect).magnitude;
             // Match the blade's current length, including nonuniform animation scale.
-            if(!proposed.HasValue || plane==BossSlashSweepVisual.Plane.Spin)anchor.pose.radius=anchor.scaleAtCapture
+            if(!proposed.HasValue)anchor.pose.radius=anchor.scaleAtCapture
                 /Mathf.Max(.001f,ellipseReach)*(1-Mathf.Clamp01(overlap));
             anchor.eventKey=key;anchor.eventPart=part;anchor.captured=true;
         }
         anchor.lastAge=age;
         renderer.sortingLayerID=blade.sortingLayerID;renderer.sortingOrder=blade.sortingOrder-1;
         var scaledPose=anchor.pose;
-        scaledPose.radius*=ScaleReach(blade.transform,anchor.sourceTip)/anchor.scaleAtCapture;
-        BossSlashSweepVisual.Draw(renderer,blade,plane,anchor.facing,opacity,pose:scaledPose,reveal:Mathf.Clamp01(reveal),horizontalSheet:horizontalSheet,nativeSilhouette:nativeSilhouette,sheetOverride:sheetOverride);
+        if(key is BossWeaponSlashTrail.Track && proposed.HasValue)scaledPose.center=proposed.Value.center;
+        // A sampled attack already contains animated reach. Recovery must not pull its completed arc backwards.
+        if(!(key is BossWeaponSlashTrail.Track))scaledPose.radius*=ScaleReach(blade.transform,anchor.sourceTip)/anchor.scaleAtCapture;
+        BossSlashSweepVisual.Draw(renderer,blade,plane,anchor.facing,opacity,pose:scaledPose,reveal:Mathf.Clamp01(reveal),horizontalSheet:horizontalSheet,nativeSilhouette:nativeSilhouette,sheetOverride:sheetOverride,constrainToBlade:!(key is BossWeaponSlashTrail.Track),progress:sheetProgress,bandThickness:bandThickness);
     }
     void OnDisable(){captured=false;eventKey=null;}
 }

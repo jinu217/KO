@@ -13,7 +13,8 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
     MeshRenderer view;
     Material material;
     SpriteRenderer owner;
-    bool rendering;
+    bool rendering;Mesh frontMesh;MeshRenderer frontView;bool frontRendering;
+    readonly System.Collections.Generic.List<int> frontTriangles=new System.Collections.Generic.List<int>();
     Animator character;
     SpriteRenderer[] characterParts;
     Vector2[] cells=new Vector2[(Columns+1)*(Rows+1)],uv=new Vector2[(Columns+1)*(Rows+1)];
@@ -24,13 +25,13 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
     public Renderer View=>view;
     public int SheetFrame {get;private set;}
     public static BossSlashSweepVisual Draw(SpriteRenderer owner,SpriteRenderer blade,
-        Plane plane,float facing,float opacity=1,float? progress=null,float overlap=0,SweepPose? pose=null,float? sweepDegrees=null,float? reveal=null,bool alignSourceHead=false,bool? horizontalSheet=null,bool nativeSilhouette=true,Vector3? limitingTip=null,bool fitStingHead=false,float horizontalDepth=1,float horizontalForward=0,MobEffects.Effect sheetOverride=null)
+        Plane plane,float facing,float opacity=1,float? progress=null,float overlap=0,SweepPose? pose=null,float? sweepDegrees=null,float? reveal=null,bool alignSourceHead=false,bool? horizontalSheet=null,bool nativeSilhouette=true,Vector3? limitingTip=null,bool fitStingHead=false,float horizontalDepth=1,float horizontalForward=0,MobEffects.Effect sheetOverride=null,bool constrainToBlade=true,float bandThickness=1)
     {
         if(owner==null || owner.sprite==null || blade==null || blade.sprite==null)return null;
         var visual=owner.GetComponent<BossSlashSweepVisual>()??owner.gameObject.AddComponent<BossSlashSweepVisual>();
-        visual.Render(owner,blade,plane,facing,opacity,progress,overlap,pose,sweepDegrees,reveal,alignSourceHead,horizontalSheet,nativeSilhouette,limitingTip,fitStingHead,horizontalDepth,horizontalForward,sheetOverride);return visual;
+        visual.Render(owner,blade,plane,facing,opacity,progress,overlap,pose,sweepDegrees,reveal,alignSourceHead,horizontalSheet,nativeSilhouette,limitingTip,fitStingHead,horizontalDepth,horizontalForward,sheetOverride,constrainToBlade,bandThickness);return visual;
     }
-    void Render(SpriteRenderer target,SpriteRenderer blade,Plane plane,float facing,float opacity,float? progress,float overlap,SweepPose? pose,float? sweepDegrees,float? reveal,bool alignSourceHead,bool? horizontalSheet,bool nativeSilhouette,Vector3? limitingTip,bool fitStingHead,float horizontalDepth,float horizontalForward,MobEffects.Effect sheetOverride)
+    void Render(SpriteRenderer target,SpriteRenderer blade,Plane plane,float facing,float opacity,float? progress,float overlap,SweepPose? pose,float? sweepDegrees,float? reveal,bool alignSourceHead,bool? horizontalSheet,bool nativeSilhouette,Vector3? limitingTip,bool fitStingHead,float horizontalDepth,float horizontalForward,MobEffects.Effect sheetOverride,bool constrainToBlade,float bandThickness)
     {
         owner=target;rendering=true;
         var settings=MainBoss1SlashComparison.Settings;
@@ -57,7 +58,7 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
         // Keep the authored arc stationary; reveal only the part reached by the blade.
         // The sheet's own animation must never expose future angles or overshoot its reach.
         float visible=Mathf.Clamp01(reveal??1),radialLimit=float.PositiveInfinity;
-        if(pose.HasValue){
+        if(pose.HasValue && constrainToBlade){
             Vector3 tip=(limitingTip??BossWeaponSlashAttachment.WorldTip(blade))-grip;
             var bladeAxis=new Vector2(tip.x*sign,tip.y/Mathf.Max(.001f,aspect));
             float middle=(start+end)*.5f;
@@ -76,19 +77,21 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
         var source=target.sprite;float sourceCount=Mathf.Max(1,source.texture.width/source.rect.width);
         float phase=progress??(sourceCount>1?source.rect.x/source.rect.width/(sourceCount-1):0);
         int count=Mathf.Max(1,sheet.columns);SheetFrame=Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(phase)*(count-1)+.0001f),0,count-1);
+        var profile=SourceProfile.For(texture,count);
+        if(progress.HasValue && pose.HasValue && !constrainToBlade)
+            SheetFrame=Mathf.Clamp(Mathf.FloorToInt(Mathf.Lerp(profile.bodyStart,profile.tailStart-.001f,Mathf.Clamp01(phase))),0,count-1);
         float cellWidth=texture.width/(float)count,cellHeight=texture.height;
         // Sting is a linear sheet: map its width along the existing arc, not through
         // the polar sampling calibrated for slash_medium. Keep its alpha and flecks.
         bool linear=texture.name.Equals("sting",System.StringComparison.OrdinalIgnoreCase);
-        var profile=linear?null:SourceProfile.For(texture,count);
         // Retire the sheet once only small detached remnants remain after its full cut.
         // Keep the original attack frames/timing; do not stretch the tail back into a slash.
-        if(profile!=null && SheetFrame>=profile.tailStart){rendering=false;view.enabled=false;return;}
+        if(SheetFrame>=profile.tailStart || profile.ink[SheetFrame]<profile.peakInk*.12f){rendering=false;view.enabled=false;return;}
         float sourceEnd=linear?0:(alignSourceHead || reveal.HasValue)?profile.heads[SheetFrame]:profile.end;
         Color color=owner.color;color.a*=Mathf.Clamp01(opacity);
         for(int i=0;i<cells.Length;i++){
             var v=cells[i];float angle=Mathf.Lerp(start,end,v.x*visible)*Mathf.Deg2Rad;
-            float radial=linear?Mathf.Lerp(.68f,1.04f,v.y):v.y*1.04f;
+            float radial=linear?Mathf.Lerp(1.04f-.36f*Mathf.Max(.1f,bandThickness),1.04f,v.y):v.y*1.04f;
             // Resize the whole sheet uniformly instead of crushing its outer pixels against the blade tip.
             // At Sting's broad frame (3), its painted tip is (43,23) in the
             // 44x42 cell. Fit that ink tip, rather than the transparent cell edge.
@@ -132,7 +135,7 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
     sealed class SourceProfile
     {
         static readonly System.Collections.Generic.Dictionary<Texture2D,SourceProfile> cache=new System.Collections.Generic.Dictionary<Texture2D,SourceProfile>();
-        public Vector2 center;public float start,end,referenceRadius;public float[] heads,outer;public int tailStart;
+        public Vector2 center;public float start,end,referenceRadius,nativeAngle;public float[] heads,outer;public int tailStart,peakInk,bodyStart;public int[] ink;
         public float Radius(float angle){float f=Mathf.InverseLerp(start,end,angle)*(outer.Length-1);int a=Mathf.FloorToInt(f);return Mathf.Lerp(outer[a],outer[Mathf.Min(a+1,outer.Length-1)],f-a);}
         public static SourceProfile For(Texture2D texture,int count)
         {
@@ -155,8 +158,13 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
                 }
             }
             int peak=0;for(int frame=1;frame<count;frame++)if(ink[frame]>ink[peak])peak=frame;
-            p.tailStart=count;
-            for(int frame=peak+1;frame<count;frame++)if(ink[frame]<ink[peak]*.55f){p.tailStart=frame;break;}
+            p.ink=ink;p.peakInk=ink[peak];p.tailStart=count;
+            for(int frame=peak+1;frame<count;frame++)if(ink[frame]<ink[peak]*(texture.name=="sting"?.30f:.55f)){p.tailStart=frame;break;}
+            p.bodyStart=0;while(p.bodyStart<peak && ink[p.bodyStart]<ink[peak]*.25f)p.bodyStart++;
+            // Use the core frames' ink direction, not min/max angles polluted by tail flecks.
+            float InkAngle(int frame){Vector2 sum=Vector2.zero;for(int y=0;y<height;y++)for(int x=0;x<width;x++){if(pixels[y*texture.width+frame*width+x].a>=32)sum+=new Vector2(x+.5f,y+.5f)-p.center;}return Mathf.Atan2(sum.y,sum.x)*Mathf.Rad2Deg;}
+            float firstAngle=InkAngle(p.bodyStart),lastAngle=InkAngle(Mathf.Max(p.bodyStart,p.tailStart-1));
+            p.nativeAngle=firstAngle+Mathf.DeltaAngle(firstAngle,lastAngle)*.5f;
             for(int i=0;i<p.outer.Length;i++){
                 float angle=Mathf.Lerp(p.start,p.end,i/(float)(p.outer.Length-1)),nearest=100,radius=width*.5f;
                 foreach(var v in samples){float distance=Mathf.Abs(v.x-angle);if(distance<nearest){nearest=distance;radius=v.y;}}
@@ -166,6 +174,20 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
             var envelope=(float[])p.outer.Clone();System.Array.Sort(envelope);p.referenceRadius=envelope[Mathf.FloorToInt((envelope.Length-1)*.85f)];
             cache.Add(texture,p);return p;
         }
+    }
+    Sprite[] originals;Texture2D originalTexture;
+    public static void DrawOriginal(SpriteRenderer sr,SpriteRenderer blade,Plane plane,float facing,SweepPose pose,float phase,MobEffects.Effect sheetOverride)
+    {
+        var settings=MainBoss1SlashComparison.Settings;var sheet=sheetOverride?.sheet!=null?sheetOverride:settings.verticalSlash;
+        var texture=sheet.sheet;int count=sheet.columns;var p=SourceProfile.For(texture,count);
+        var v=sr.GetComponent<BossSlashSweepVisual>()??sr.gameObject.AddComponent<BossSlashSweepVisual>();
+        if(v.originalTexture!=texture){if(v.originals!=null)foreach(var old in v.originals)if(old!=null){if(Application.isPlaying)Destroy(old);else DestroyImmediate(old);}v.originalTexture=texture;v.originals=new Sprite[count];float cw=texture.width/(float)count;for(int i=0;i<count;i++)v.originals[i]=Sprite.Create(texture,new Rect(i*cw,0,cw,texture.height),new Vector2(.5f,.5f),64);}
+        Hide(sr);sr.enabled=true;v.owner=sr;v.SheetFrame=Mathf.Clamp(Mathf.FloorToInt(Mathf.Lerp(p.bodyStart,p.tailStart-.001f,Mathf.Clamp01(phase))),0,count-1);sr.sprite=v.originals[v.SheetFrame];
+        float scale=pose.radius/Mathf.Max(.001f,p.referenceRadius/64);bool flipY=plane==Plane.Down;float rotation=(pose.start+pose.end)*.5f-(flipY?-1:1)*p.nativeAngle;
+        var offset=(new Vector2(texture.width/(float)count*.5f,texture.height*.5f)-p.center)*(scale/64);
+        var q=Quaternion.Euler(0,0,rotation*facing);var center=q*new Vector3(offset.x*facing,offset.y*(flipY?-1:1),0);
+        sr.transform.SetPositionAndRotation(pose.center+center,q);sr.transform.localScale=Vector3.one*scale;sr.flipX=facing<0;sr.flipY=flipY;
+        sr.sortingLayerID=blade.sortingLayerID;sr.sortingOrder=blade.sortingOrder-1;
     }
     void Build(Texture2D texture)
     {
@@ -179,6 +201,17 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
         for(int y=0;y<Rows;y++)for(int x=0;x<Columns;x++){int a=y*(Columns+1)+x;triangles[k++]=a;triangles[k++]=a+Columns+1;triangles[k++]=a+1;triangles[k++]=a+1;triangles[k++]=a+Columns+1;triangles[k++]=a+Columns+2;}
         mesh.triangles=triangles;
     }
+    public void SetFrontArc(SpriteRenderer blade,float splitY)
+    {
+        if(view==null || mesh==null || !rendering)return;
+        if(frontView==null){var go=new GameObject("Front half of orbit"){hideFlags=HideFlags.DontSave};go.transform.SetParent(view.transform,false);frontMesh=new Mesh{name="Front orbit slice"};go.AddComponent<MeshFilter>().sharedMesh=frontMesh;frontView=go.AddComponent<MeshRenderer>();frontView.sharedMaterial=material;}
+        frontTriangles.Clear();var tris=mesh.triangles;
+        for(int i=0;i<tris.Length;i+=3){float y=(view.transform.TransformPoint(vertices[tris[i]]).y+view.transform.TransformPoint(vertices[tris[i+1]]).y+view.transform.TransformPoint(vertices[tris[i+2]]).y)/3;if(y>=splitY)continue;frontTriangles.Add(tris[i]);frontTriangles.Add(tris[i+1]);frontTriangles.Add(tris[i+2]);}
+        frontMesh.Clear();frontMesh.vertices=vertices;frontMesh.uv=uv;frontMesh.colors=colors;frontMesh.SetTriangles(frontTriangles,0);frontMesh.RecalculateBounds();
+        int layer=blade.sortingLayerID,order=blade.sortingOrder+1;
+        foreach(var part in characterParts){if(part==null || !part.enabled || part.sprite==null)continue;int a=SortingLayer.GetLayerValueFromID(part.sortingLayerID),v=SortingLayer.GetLayerValueFromID(layer);if(a>v){layer=part.sortingLayerID;order=part.sortingOrder+1;}else if(a==v)order=Mathf.Max(order,part.sortingOrder+1);}
+        frontView.sortingLayerID=layer;frontView.sortingOrder=order;frontRendering=true;frontView.enabled=true;
+    }
     void SortBehindCharacter(SpriteRenderer blade)
     {
         int layer=blade.sortingLayerID,order=blade.sortingOrder-1;var animator=blade.GetComponentInParent<Animator>();
@@ -189,9 +222,9 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
     public static void Hide(SpriteRenderer renderer,bool releaseAnchor=false)
     {
         if(renderer==null)return;if(releaseAnchor)BossSlashSweepAnchor.Reset(renderer);renderer.forceRenderingOff=false;
-        var visual=renderer.GetComponent<BossSlashSweepVisual>();if(visual==null)return;visual.rendering=false;if(visual.view!=null)visual.view.enabled=false;
+        var visual=renderer.GetComponent<BossSlashSweepVisual>();if(visual==null)return;visual.rendering=false;visual.frontRendering=false;if(visual.frontView!=null)visual.frontView.enabled=false;if(visual.view!=null)visual.view.enabled=false;
     }
-    void LateUpdate(){if(view!=null && owner!=null)view.enabled=rendering && owner.enabled && owner.sprite!=null;}
-    void OnDisable(){if(view!=null)view.enabled=false;}
-    void OnDestroy(){if(owner!=null)owner.forceRenderingOff=false;if(Application.isPlaying){if(mesh!=null)Destroy(mesh);if(material!=null)Destroy(material);}else{if(mesh!=null)DestroyImmediate(mesh);if(material!=null)DestroyImmediate(material);}}
+    void LateUpdate(){if(view!=null && owner!=null)view.enabled=rendering && owner.enabled && owner.sprite!=null;if(frontView!=null)frontView.enabled=frontRendering && rendering && owner!=null && owner.enabled;}
+    void OnDisable(){if(view!=null)view.enabled=false;if(frontView!=null)frontView.enabled=false;}
+    void OnDestroy(){if(frontMesh!=null){if(Application.isPlaying)Destroy(frontMesh);else DestroyImmediate(frontMesh);}if(originals!=null)foreach(var s in originals)if(s!=null){if(Application.isPlaying)Destroy(s);else DestroyImmediate(s);}if(owner!=null)owner.forceRenderingOff=false;if(Application.isPlaying){if(mesh!=null)Destroy(mesh);if(material!=null)Destroy(material);}else{if(mesh!=null)DestroyImmediate(mesh);if(material!=null)DestroyImmediate(material);}}
 }

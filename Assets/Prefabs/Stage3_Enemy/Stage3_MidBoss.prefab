@@ -309,7 +309,7 @@ MonoBehaviour:
     frames: []
     columns: 8
     fps: 16
-    scale: 0.65
+    scale: 2.5
     offset: {x: 0, y: 0}
     artFacesRight: 0
     flipY: 0
@@ -360,7 +360,7 @@ MonoBehaviour:
     frames: []
     columns: 8
     fps: 20
-    scale: 0.85
+    scale: 3.5
     offset: {x: 0, y: 0}
     artFacesRight: 0
     flipY: 0
@@ -467,7 +467,7 @@ PrefabInstance:
       objectReference: {fileID: 1267625239392050785}
     - target: {fileID: 2284812413708409316, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
       propertyPath: dash.scale
-      value: 0.85
+      value: 3.5
       objectReference: {fileID: 0}
     - target: {fileID: 2284812413708409316, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
       propertyPath: dash.sheet
@@ -475,7 +475,7 @@ PrefabInstance:
       objectReference: {fileID: 2800000, guid: 07c6a616ea5bd7348b3b97b9de5dc387, type: 3}
     - target: {fileID: 2284812413708409316, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
       propertyPath: dust.scale
-      value: 0.65
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: 2284812413708409316, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
       propertyPath: dash.columns
@@ -614,6 +614,10 @@ PrefabInstance:
       value: 1.6
       objectReference: {fileID: 0}
     - target: {fileID: 2284812413708409316, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
+      propertyPath: tracks.Array.data[3].cues.Array.data[1].plane
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2284812413708409316, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
       propertyPath: tracks.Array.data[4].cues.Array.data[0].style
       value: 9
       objectReference: {fileID: 0}
@@ -677,6 +681,30 @@ PrefabInstance:
       propertyPath: tracks.Array.data[6].cues.Array.data[0].offset.y
       value: -0.35
       objectReference: {fileID: 0}
+    - target: {fileID: 2284812413708409316, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
+      propertyPath: tracks.Array.data[6].cues.Array.data[0].sweepScale
+      value: 1.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 2284812413708409316, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
+      propertyPath: tracks.Array.data[3].cues.Array.data[1].overridePlane
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3511901253078608350, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
+      propertyPath: frontHand
+      value: 
+      objectReference: {fileID: 4868070174054251906}
+    - target: {fileID: 3511901253078608350, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
+      propertyPath: alwaysBack
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3511901253078608350, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
+      propertyPath: weaponLayer
+      value: -1276993553
+      objectReference: {fileID: 0}
+    - target: {fileID: 3511901253078608350, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
+      propertyPath: weaponOrder
+      value: -4
+      objectReference: {fileID: 0}
     - target: {fileID: 6297424649790759476, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
       propertyPath: m_Name
       value: MidBoss 3
@@ -721,6 +749,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6889342425303807256, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
+      propertyPath: m_SortingLayer
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6889342425303807256, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
+      propertyPath: m_SortingOrder
+      value: -4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6889342425303807256, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
+      propertyPath: m_SortingLayerID
+      value: -1276993553
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -729,6 +769,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1834372910288390429}
   m_SourcePrefab: {fileID: 100100000, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
+--- !u!212 &4868070174054251906 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 8772542548831384376, guid: 880dc834695693540bfd44af8253a8b4, type: 3}
+  m_PrefabInstance: {fileID: 4193001885540896442}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6132547073908610989 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8010681001486997783, guid: 880dc834695693540bfd44af8253a8b4, type: 3}

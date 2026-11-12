@@ -92,6 +92,65 @@ public static class MainBoss3_AnimGenerators
         return Generate("MainBoss3_" + Names[i], Durations[i], i < 3 || i == 10, t => Evaluate(i, t));
     }
     public static void RebuildThrustAim() { Make(5); Make(6); AssetDatabase.SaveAssets(); }
+    [MenuItem("Tools/3/MainBoss 3/Rebuild Rush Trailing Leg")]
+    public static void RebuildRushTrailingLeg()
+    {
+        foreach (int index in new[] { 5, 6 })
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(OutputFolder + "/MainBoss3_" + Names[index] + ".anim");
+            float start = index == 5 ? 1.29f : .30f, end = index == 5 ? Skill2DashEnd + .24f : 1.08f;
+            foreach (int bone in new[] { TF, CF, FF, TB, CB, FB })
+            {
+                var binding = EditorCurveBinding.FloatCurve(Paths[bone], typeof(Transform), "localEulerAnglesRaw.z");
+                var curve = AnimationUtility.GetEditorCurve(clip, binding); var keys = curve.keys;
+                for (int i = 0; i < keys.Length; i++)
+                    if (keys[i].time >= start - .0001f && keys[i].time <= end + .0001f)
+                        keys[i].value = Evaluate(index, keys[i].time).angle[bone];
+                curve.keys = keys;
+                for (int i = 0; i < curve.length; i++)
+                {
+                    AnimationUtility.SetKeyLeftTangentMode(curve, i, AnimationUtility.TangentMode.Linear);
+                    AnimationUtility.SetKeyRightTangentMode(curve, i, AnimationUtility.TangentMode.Linear);
+                }
+                AnimationUtility.SetEditorCurve(clip, binding, curve);
+            }
+            if (index == 5) SmoothSkill2LandingCurves(clip);
+            EditorUtility.SetDirty(clip);
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("[MainBoss3] Skill2/Skill3 rush legs updated: lower front leg, folded rear knee.");
+    }
+
+    [MenuItem("Tools/3/MainBoss 3/Smooth Skill2 Landing")]
+    public static void SmoothSkill2Landing()
+    {
+        var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(OutputFolder + "/MainBoss3_Skill2.anim");
+        SmoothSkill2LandingCurves(clip);
+        EditorUtility.SetDirty(clip); AssetDatabase.SaveAssets();
+    }
+    private static void SmoothSkill2LandingCurves(AnimationClip clip)
+    {
+        const float start = Skill2DashEnd, end = 123f / SampleRate;
+        // The last airborne sample stays fixed until the rush ends. Blend only the
+        // legs into the existing landing; keep the body's braking and weapon motion.
+        float lastAir = Mathf.Floor(start * SampleRate) / SampleRate, span = end - start;
+        foreach (int bone in new[] { TF, CF, FF, TB, CB, FB })
+        {
+            var binding = EditorCurveBinding.FloatCurve(Paths[bone], typeof(Transform), "localEulerAnglesRaw.z");
+            var curve = AnimationUtility.GetEditorCurve(clip, binding);
+            float a = curve.Evaluate(lastAir), b = curve.Evaluate(end);
+            float endSpeed = (curve.Evaluate(end + .001f) - b) / .001f;
+            curve.AddKey(new Keyframe(start, a));
+            var keys = curve.keys;
+            for (int i = 0; i < keys.Length; i++)
+            {
+                if (keys[i].time < start || keys[i].time > end) continue;
+                float u = (keys[i].time - start) / span, u2 = u * u, u3 = u2 * u;
+                keys[i].value = (2*u3-3*u2+1)*a + (-2*u3+3*u2)*b + (u3-u2)*span*endSpeed;
+            }
+            SetCurve(clip, Paths[bone], "localEulerAnglesRaw.z", keys);
+        }
+    }
     [MenuItem("Tools/3/MainBoss 3/Setup Animator")]
     public static void SetupAnimator()
     {
@@ -579,6 +638,7 @@ public static class MainBoss3_AnimGenerators
             * (1f - Smooth((t - Skill2DashEnd) / (2.60f - Skill2DashEnd)));
         // Lower the pelvis enough to reach a wide stance, then solve the ankles
         // at their own rest heights. Horizontal offsets remain fixed during stabs.
+        p.angle[Body] -= 12f*stance + 8f*dash;
         p.position[Body].y -= .18f * stance + .16f * dash;
         // Use the supplied front-leg LOCAL angles, rather than solving them away.
         p.angle[TF] = -20f * stance;
@@ -592,13 +652,14 @@ public static class MainBoss3_AnimGenerators
         float airborne = Smooth((t - 1.29f) / (Skill2DashStart - 1.29f))
             * (1f - Smooth((t - Skill2DashEnd) / .24f));
         float pelvisAngle = WorldAngle(p, Bottom);
-        float straightFront = Mathf.DeltaAngle(Angle(RestPositions[FF]), Angle(RestPositions[CF]));
-        p.angle[TF] = Mathf.LerpAngle(p.angle[TF], -48f - pelvisAngle, airborne);
-        p.angle[CF] = Mathf.LerpAngle(p.angle[CF], straightFront, airborne);
-        p.angle[TB] = Mathf.LerpAngle(p.angle[TB], 78f - pelvisAngle, airborne);
+        // Keep the front-layer leg extended down-back without raising the ankle.
+        // Fold the rear-layer knee more tightly under the pelvis during the rush.
+        p.angle[TF] = Mathf.LerpAngle(p.angle[TF], -32f - pelvisAngle, airborne);
+        p.angle[CF] = Mathf.LerpAngle(p.angle[CF], -30f, airborne);
+        p.angle[TB] = Mathf.LerpAngle(p.angle[TB], 65f - pelvisAngle, airborne);
         p.angle[CB] = Mathf.LerpAngle(p.angle[CB], -112f, airborne);
-        p.angle[FF] = Mathf.LerpAngle(p.angle[FF], -18f - WorldAngle(p, CF), airborne);
-        p.angle[FB] = Mathf.LerpAngle(p.angle[FB], 18f - WorldAngle(p, CB), airborne);
+        p.angle[FF] = Mathf.LerpAngle(p.angle[FF], -8f - WorldAngle(p, CF), airborne);
+        p.angle[FB] = Mathf.LerpAngle(p.angle[FB], -WorldAngle(p, CB), airborne);
         // Lift the visual pose enough that neither foot touches its rest floor.
         var rest = new Pose();
         float clearance = Mathf.Max(0f, Mathf.Max(
@@ -608,7 +669,8 @@ public static class MainBoss3_AnimGenerators
         p.angle[Cape] = Mathf.Lerp(p.angle[Cape], -40f, dash);
         // Aim the complete sword arm down toward the smaller player's torso.
         // Rotating at the shoulder retains the wrist, elbow and weapon attachment.
-        p.angle[SB] -= 30f * stance;
+        p.angle[SB] -= 8f * stance;
+        p.angle[Sword]=Mathf.LerpAngle(WorldAngle(p,Sword),88f,airborne)-WorldAngle(p,HB);
         float planted=stance*(1f-dash);
         if(planted>0)
         {
@@ -619,8 +681,8 @@ public static class MainBoss3_AnimGenerators
                 float recover=1f-Smooth((t-(impact+.025f))/.12f);
                 extension=Mathf.Max(extension,attack*recover);
             }
-            p.position[Body].y-=.24f*planted;
-            Foot(p,true,-.10f*planted,0);Foot(p,false,.35f*planted,0);
+            p.position[Body].y-=.38f*planted;
+            Foot(p,true,-1.30f*planted,0);Foot(p,false,.42f*planted,0);
             var arm=new Pose();
             arm.position[Body]=p.position[Body];arm.angle[Body]=p.angle[Body];
             Vector2 grip=World(p,Body)+new Vector2(Mathf.Lerp(.16f,1.05f,extension),.16f);
@@ -677,12 +739,12 @@ public static class MainBoss3_AnimGenerators
         float back = Smooth((t - land) / .12f)
             * (1f - Smooth((t - RetreatEnd) / (2.55f - RetreatEnd)));
         p.position[Bottom] = Vector3.Lerp(p.position[Bottom], RestPositions[Bottom], back);
-        p.angle[Bottom] = Mathf.LerpAngle(p.angle[Bottom], 45f, back);
+        p.angle[Bottom] = Mathf.LerpAngle(p.angle[Bottom], 18f, back);
         p.angle[TF] = Mathf.LerpAngle(p.angle[TF], 0f, back);
         p.angle[CF] = Mathf.LerpAngle(p.angle[CF], 0f, back);
         p.angle[FF] = Mathf.LerpAngle(p.angle[FF], 0f, back);
-        p.angle[TB] = Mathf.LerpAngle(p.angle[TB], 30f, back);
-        p.angle[CB] = Mathf.LerpAngle(p.angle[CB], -90f, back);
+        p.angle[TB] = Mathf.LerpAngle(p.angle[TB], 22f, back);
+        p.angle[CB] = Mathf.LerpAngle(p.angle[CB], -54f, back);
         p.angle[FB] = Mathf.LerpAngle(p.angle[FB], 0f, back);
         p.angle[Cape] = Mathf.LerpAngle(p.angle[Cape], 30f, back);
         float bladeBeforeArm = WorldAngle(p, Sword);
@@ -840,6 +902,7 @@ public static class MainBoss3_AnimGenerators
                 SetCurve(clip, Paths[part], "m_LocalScale." + "xyz"[axis], new[] { new Keyframe(0, 1), new Keyframe(duration, 1) });
             }
         }
+        if (name == "MainBoss3_Skill2") SmoothSkill2LandingCurves(clip);
         var settings = AnimationUtility.GetAnimationClipSettings(clip);
         settings.loopTime = loop;
         settings.loopBlend = false;

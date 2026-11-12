@@ -435,6 +435,10 @@ public sealed class Stage5_MainBoss : MainBossController, IBossTimedMovementCont
                     dealtDamage=Stage5PatternMotion.SweepAttack(step,this,previous,current);
                 previous=current;
             }
+            if(index==1 && !isDead && rb!=null){
+                Vector2 nextStart=crossOrigin+Vector2.right*finalRushDistance*2;
+                rb.position=nextStart;transform.position=new Vector3(nextStart.x,nextStart.y,transform.position.z);
+            }
         }
         finally
         {

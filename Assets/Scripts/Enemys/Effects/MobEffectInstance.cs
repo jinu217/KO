@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Independent lifetime: death effects finish even when the enemy is disabled or pooled.
+[DefaultExecutionOrder(1400)]
 public sealed class MobEffectInstance : MonoBehaviour
 {
 #if UNITY_EDITOR
@@ -12,7 +13,7 @@ public sealed class MobEffectInstance : MonoBehaviour
     bool ownsFrames;
     bool looping;
     bool manualFrame;
-    float elapsed, fps;
+    float elapsed, fps, visualLead;
     public float SlashProgress => frames!=null && frames.Length>0?Mathf.Clamp01(elapsed*fps/frames.Length):0;
     bool fading;
     float fadeAge, fadeHold, fadeDuration, fadeAlpha;
@@ -76,9 +77,10 @@ public sealed class MobEffectInstance : MonoBehaviour
         AlignToAnchor();
     }
     // One short burst at contact; recovery must not drag the flash back to the guard.
-    public void FistImpact(SpriteRenderer fist)
+    Vector3 fistOffset;bool betweenFrontHand;
+    public void FistImpact(SpriteRenderer fist,Vector3 offset=default,float lead=0,bool behindFrontHand=false)
     {
-        FollowFist(fist);
+        betweenFrontHand=behindFrontHand;visualLead=lead;fistOffset=offset;FollowFist(fist);
         if(spriteRenderer!=null)spriteRenderer.color=new Color(1f,.24f,.18f,1f);
         followedFist=null;
         looping=false;
@@ -100,6 +102,8 @@ public sealed class MobEffectInstance : MonoBehaviour
         followAnchor = anchor; anchorPoint = anchor.InverseTransformPoint(worldPoint);
         AlignToAnchor();
     }
+    SpriteRenderer sortingWeapon;
+    public void FollowBehindWeapon(SpriteRenderer weapon){sortingWeapon=weapon;AlignToAnchor();}
     void LateUpdate() { AlignToAnchor(); }
     void AlignToAnchor()
     {
@@ -113,7 +117,7 @@ public sealed class MobEffectInstance : MonoBehaviour
             transform.localScale=Vector3.one*(size*1.65f/Mathf.Max(.001f,cell));
             // MainBoss4's rear hand is the left jab. Lift only the visual, not contact.
             Vector3 lift=fist.name=="Hand_B"?Vector3.up*size*.10f:Vector3.zero;
-            transform.SetPositionAndRotation(contact+axis*size*.20f+lift,Quaternion.Euler(0,0,Mathf.Atan2(axis.y,axis.x)*Mathf.Rad2Deg));
+            transform.SetPositionAndRotation(contact+axis*size*.08f+lift+fistOffset,Quaternion.Euler(0,0,Mathf.Atan2(axis.y,axis.x)*Mathf.Rad2Deg));
             int layer=fist.sortingLayerID,order=fist.sortingOrder-1;
             foreach(var part in fistCharacterParts)
             {
@@ -122,12 +126,14 @@ public sealed class MobEffectInstance : MonoBehaviour
                 if(value<current){layer=part.sortingLayerID;order=part.sortingOrder-1;}
                 else if(value==current)order=Mathf.Min(order,part.sortingOrder-1);
             }
+            if(betweenFrontHand)foreach(var part in fistCharacterParts)if(part!=null && part.name=="Hand_F"){layer=part.sortingLayerID;order=part.sortingOrder-1;break;}
             spriteRenderer.sortingLayerID=layer;spriteRenderer.sortingOrder=order;
         }
         if(followAnchor!=null)transform.position += followAnchor.TransformPoint(anchorPoint) - BossEffects.VisibleBounds(spriteRenderer).center;
         if(groundHeight.HasValue)transform.position+=Vector3.up*(groundHeight.Value-BossEffects.VisibleBounds(spriteRenderer).min.y);
         if(weaponSlash!=null)weaponSlash.Align();
         if(weaponThrust!=null)weaponThrust.Align();
+        if(sortingWeapon!=null){spriteRenderer.sortingLayerID=sortingWeapon.sortingLayerID;spriteRenderer.sortingOrder=sortingWeapon.sortingOrder-1;}
     }
     public void SetFacing(float direction, bool artFacesRight)
     {
@@ -166,7 +172,7 @@ public sealed class MobEffectInstance : MonoBehaviour
             return;
         }
         elapsed += Time.deltaTime;
-        int index = Mathf.FloorToInt(elapsed * fps);
+        int index = Mathf.FloorToInt((elapsed+visualLead) * fps);
         if (looping) index %= frames.Length;
         if (index >= frames.Length)
         { spriteRenderer.sprite = null; gameObject.SetActive(false); Destroy(gameObject); return; }
@@ -178,7 +184,7 @@ public sealed class MobEffectInstance : MonoBehaviour
         if (Application.isPlaying || spriteRenderer == null) return;
         gameObject.hideFlags = HideFlags.HideAndDontSave;
         elapsed=Mathf.Max(0,age);
-        int index = Mathf.FloorToInt(Mathf.Max(0, age) * fps);
+        int index = Mathf.FloorToInt((Mathf.Max(0, age)+visualLead) * fps);
         if (looping) index %= frames.Length;
         spriteRenderer.enabled = age >= 0 && index < frames.Length;
         if (spriteRenderer.enabled) spriteRenderer.sprite = frames[index];

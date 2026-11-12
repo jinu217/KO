@@ -10,6 +10,7 @@ public sealed class MidBoss3WeaponSortingState : StateMachineBehaviour
         if (weapon == null) return;
         var sprite = weapon.GetComponent<SpriteRenderer>();
         if (sprite != null) sprite.sortingLayerName = layer;
+        animator.GetComponent<BossRearWeaponSorting>()?.Apply();
     }
     public override void OnStateEnter(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {

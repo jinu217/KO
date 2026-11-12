@@ -178,6 +178,13 @@ public static class BossMotionSortingSetup
                     ? new[]{new Keyframe(0,0),new Keyframe(.08f,1),new Keyframe(Mathf.Max(.081f,clip.length-.08f),0),new Keyframe(clip.length,0)}
                     : new[]{new Keyframe(0,0),new Keyframe(clip.length,0)});
                 SetFlag(clip,"",typeof(BossRearWeaponSorting),"front",keys);
+                if(stage==3 && main)
+                {
+                    string n=clip.name.ToLowerInvariant();bool attacking=n.Contains("attack")||n.Contains("skill");
+                    SetFlag(clip,"",typeof(BossRearWeaponSorting),"attack",attacking
+                        ? new[]{new Keyframe(0,0),new Keyframe(.08f,1),new Keyframe(Mathf.Max(.081f,clip.length-.08f),0),new Keyframe(clip.length,0)}
+                        : new[]{new Keyframe(0,0),new Keyframe(clip.length,0)});
+                }
                 if(!main && stage==3 && weapon!=null && !clip.name.EndsWith("_Skill3",StringComparison.OrdinalIgnoreCase))
                     SetFlag(clip,AnimationUtility.CalculateTransformPath(weapon.transform,rig.transform),typeof(MidBoss3WeaponSortingPreview),"backLayer",new[]{new Keyframe(0,0),new Keyframe(clip.length,0)});
                 if(oldLayer!=null && weapon!=null)
