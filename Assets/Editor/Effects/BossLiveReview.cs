@@ -37,16 +37,82 @@ public static class BossLiveReview
     static Vector3 home;
     static float playerGravity;
     static RigidbodyConstraints2D playerConstraints;
+    const string EnabledKey = "BossLiveReview.enabled";
+    public static bool IsEnabled => SessionState.GetBool(EnabledKey, false);
+
     static BossLiveReview()
     {
-        EditorApplication.update += Update; BossSkillExecutor.HitboxObserved += HitObserved;
-        EditorApplication.playModeStateChanged += state =>
+        // Resume only a review explicitly started in this Editor session.
+        if (IsEnabled) AttachCallbacks();
+    }
+
+    static void AttachCallbacks()
+    {
+        EditorApplication.update -= Update;
+        EditorApplication.update += Update;
+        BossSkillExecutor.HitboxObserved -= HitObserved;
+        BossSkillExecutor.HitboxObserved += HitObserved;
+        EditorApplication.playModeStateChanged -= OnReviewPlayModeChanged;
+        EditorApplication.playModeStateChanged += OnReviewPlayModeChanged;
+    }
+
+    [MenuItem("Tools/Effects/Bosses/Start Live Review")]
+    public static void StartReview()
+    {
+        if (IsEnabled) return;
+        // Ignore an old command file left over from a previous review.
+        string file = Path.Combine(Folder, "command.json");
+        if (File.Exists(file))
         {
-            if(state==PlayModeStateChange.EnteredPlayMode && SessionState.GetBool("BossLiveReview.play",false))
-            { SessionState.SetBool("BossLiveReview.background",Application.runInBackground); Application.runInBackground=true; }
-            if(state==PlayModeStateChange.ExitingPlayMode && SessionState.GetBool("BossLiveReview.play",false))
-            { Application.runInBackground=SessionState.GetBool("BossLiveReview.background",false);SessionState.SetBool("BossLiveReview.play",false); }
-        };
+            try
+            {
+                var command = JsonUtility.FromJson<Command>(File.ReadAllText(file));
+                if (command != null)
+                    SessionState.SetString("BossLiveReview.command", command.id ?? "");
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[BossLiveReview] Cannot read existing command: " + exception.Message);
+                return;
+            }
+        }
+        SessionState.SetBool(EnabledKey, true);
+        nextPoll = EditorApplication.timeSinceStartup;
+        AttachCallbacks();
+    }
+
+    [MenuItem("Tools/Effects/Bosses/Stop Live Review")]
+    public static void StopReview()
+    {
+        SessionState.SetBool(EnabledKey, false);
+        EditorApplication.update -= Update;
+        BossSkillExecutor.HitboxObserved -= HitObserved;
+        EditorApplication.playModeStateChanged -= OnReviewPlayModeChanged;
+        run = null;
+        pending.Clear();
+        boss = null;
+        player = null;
+        animator = null;
+        specialRunning = false;
+        if (SessionState.GetBool("BossLiveReview.play", false))
+        {
+            Application.runInBackground = SessionState.GetBool("BossLiveReview.background", false);
+            SessionState.SetBool("BossLiveReview.play", false);
+        }
+    }
+
+    static void OnReviewPlayModeChanged(PlayModeStateChange state)
+    {
+        if (state == PlayModeStateChange.EnteredPlayMode && SessionState.GetBool("BossLiveReview.play", false))
+        {
+            SessionState.SetBool("BossLiveReview.background", Application.runInBackground);
+            Application.runInBackground = true;
+        }
+        if (state == PlayModeStateChange.ExitingPlayMode && SessionState.GetBool("BossLiveReview.play", false))
+        {
+            Application.runInBackground = SessionState.GetBool("BossLiveReview.background", false);
+            SessionState.SetBool("BossLiveReview.play", false);
+        }
     }
     static FieldInfo Field(object o,string name) { for(var t=o.GetType();t!=null;t=t.BaseType){var f=t.GetField(name,Flags|BindingFlags.DeclaredOnly);if(f!=null)return f;}return null; }
     static object Get(object o,string name) => o==null?null:Field(o,name)?.GetValue(o);
@@ -56,7 +122,7 @@ public static class BossLiveReview
     static bool Attacking => specialRunning || (boss!=null && (bool)Get(boss,"isAttacking"));
     static void Update()
     {
-        if(EditorApplication.isCompiling) return;
+        if(!IsEnabled || EditorApplication.isCompiling) return;
         if(EditorApplication.timeSinceStartup>=nextPoll)
         {
             nextPoll=EditorApplication.timeSinceStartup+.2;
@@ -348,7 +414,7 @@ public static class BossLiveReview
     static string Clip() => animator!=null?string.Join("+",animator.GetCurrentAnimatorClipInfo(0).Select(c=>c.clip.name)):"";
     static void HitObserved(IBossSkillContext context,BossAttackStepData step,Vector2 center,Collider2D collider)
     {
-        if(run==null || boss==null || context.BossTransform!=boss.transform)return;
+        if(!IsEnabled || run==null || boss==null || context.BossTransform!=boss.transform)return;
         var camera=Camera.main;
         Vector2 actualSize=BossSkillExecutor.LastObservedBounds.size;
         var visual=boss.GetComponentInChildren<BossClipEffects>();
@@ -363,7 +429,7 @@ public static class BossLiveReview
     {
         captureBusy=true;string current=run;
         yield return new WaitForEndOfFrame();
-        if(current!=null && current==run)
+        if(IsEnabled && current!=null && current==run)
         {
             Texture2D screen=null,small=null;RenderTexture rt=null;var old=RenderTexture.active;
             try
@@ -385,6 +451,7 @@ public static class BossLiveReview
     }
     static void Status()
     {
+        if (!IsEnabled) return;
         var s=new State{commandId=SessionState.GetString("BossLiveReview.command",""),scene=SceneManager.GetActiveScene().path,playing=Application.isPlaying,error=error,run=run,time=Time.time,captures=captures,hits=hits};
         if(boss!=null){s.interpolation=boss.GetComponent<Rigidbody2D>().interpolation.ToString();s.bossId=Get(boss,"bossId") as string;s.boss=boss.name;s.attacking=Attacking;s.bossPosition=boss.transform.position;s.skills=boss.data.skills.Count;s.clip=Clip();s.hp=(float)Get(boss,"currentHp");s.normalized=animator!=null?animator.GetCurrentAnimatorStateInfo(0).normalizedTime:0;}
         if(player!=null)s.playerPosition=player.transform.position;
