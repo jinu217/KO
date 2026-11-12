@@ -96,7 +96,8 @@ public sealed class BossEffects : MonoBehaviour
     {
         get
         {
-            if (!mainBoss || stage != 5) return false;
+
+            if(stage==1 || stage==4 && mainBoss)return false;
             if (clipEffects == null) clipEffects = GetComponentInChildren<BossClipEffects>(true);
             return clipEffects != null && clipEffects.OwnsCurrentAttack;
         }
@@ -232,6 +233,21 @@ public sealed class BossEffects : MonoBehaviour
         }
         bottom = new Vector3((left + right) * .5f, lowest, renderer.transform.position.z);
         return bounds;
+    }
+    public static Vector3 VisibleBottom(SpriteRenderer renderer, Matrix4x4? sampled=null)
+    {
+        VisibleBounds(renderer,out var bottom);
+        if(!sampled.HasValue)return bottom;
+        var sprite=renderer.sprite;float lowest=float.PositiveInfinity,left=0,right=0;
+        foreach(var pixel in silhouettes[(sprite.texture,sprite.rect)])
+        {
+            Vector2 p=(pixel-sprite.pivot)/sprite.pixelsPerUnit;
+            if(renderer.flipX)p.x=-p.x;if(renderer.flipY)p.y=-p.y;
+            Vector3 world=sampled.Value.MultiplyPoint3x4(p);
+            if(world.y<lowest-.00001f){lowest=world.y;left=right=world.x;}
+            else if(Mathf.Abs(world.y-lowest)<=.00001f){left=Mathf.Min(left,world.x);right=Mathf.Max(right,world.x);}
+        }
+        return new Vector3((left+right)*.5f,lowest,renderer.transform.position.z);
     }
     public bool TryWeaponImpact(BossAttackStepData step, out Vector3 point)
     {
@@ -516,6 +532,36 @@ public sealed class BossEffects : MonoBehaviour
         }
         finally { executing = oldSkill; skillIndex = oldIndex; }
     }
+    // The same opaque knuckle edge drives gameplay contact and the rear FX.
+    // Project the silhouette along the forearm, respecting sprite flips and rig scale.
+    public static Vector3 PunchContactPoint(SpriteRenderer hand,out Vector3 axis)
+    {
+        var bounds=VisibleBounds(hand);
+        var arm=hand.transform.parent!=null?hand.transform.parent.GetComponent<SpriteRenderer>():null;
+        Vector3 wrist=arm!=null?VisibleBounds(arm).center:hand.transform.parent!=null?hand.transform.parent.position:bounds.center-Vector3.right;
+        axis=bounds.center-wrist;axis=axis.sqrMagnitude>.0001f?axis.normalized:Vector3.right;
+        var sprite=hand.sprite;var points=silhouettes[(sprite.texture,sprite.rect)];
+        if(points.Length==0)return bounds.center;
+        Vector3 World(Vector2 pixel)
+        {
+            Vector2 p=(pixel-sprite.pivot)/sprite.pixelsPerUnit;
+            if(hand.flipX)p.x=-p.x;if(hand.flipY)p.y=-p.y;
+            return hand.transform.TransformPoint(p);
+        }
+        float edge=float.NegativeInfinity;
+        foreach(var pixel in points)edge=Mathf.Max(edge,Vector3.Dot(World(pixel),axis));
+        var normal=new Vector3(-axis.y,axis.x,0);
+        float band=Mathf.Max(hand.transform.TransformVector(Vector3.right/sprite.pixelsPerUnit).magnitude,
+            hand.transform.TransformVector(Vector3.up/sprite.pixelsPerUnit).magnitude)*1.5f;
+        float lateral=0;int count=0;
+        foreach(var pixel in points)
+        {
+            var point=World(pixel);
+            if(Vector3.Dot(point,axis)>=edge-band){lateral+=Vector3.Dot(point,normal);count++;}
+        }
+        Vector3 contact=axis*edge+normal*(lateral/Mathf.Max(1,count));contact.z=hand.transform.position.z;
+        return contact;
+    }
     SpriteRenderer punchFront, punchBack;
     // The animation generator uses this same front/rear-hand sequence.
     public bool TryPunchGeometry(int index, int stepIndex, out SpriteRenderer hand, out Bounds bounds)
@@ -530,8 +576,9 @@ public sealed class BossEffects : MonoBehaviour
         hand = front ? punchFront : punchBack;
         if (hand == null || hand.sprite == null) return false;
         bounds = VisibleBounds(hand);
-        // A small contact margin around the visible fist, scaled with the rig.
-        bounds.Expand(new Vector3(.9f * Mathf.Abs(hand.transform.lossyScale.x), .9f * Mathf.Abs(hand.transform.lossyScale.y), 0));
+        bounds.center = PunchContactPoint(hand,out _);
+        // A compact striking face around the visible knuckles, not the whole palm.
+        bounds.size=bounds.size*.65f+new Vector3(.20f*Mathf.Abs(hand.transform.lossyScale.x),.20f*Mathf.Abs(hand.transform.lossyScale.y),0);
         return true;
     }
     public bool TryAttackBounds(BossAttackStepData step, out Bounds bounds)
@@ -544,6 +591,8 @@ public sealed class BossEffects : MonoBehaviour
         if (blade == null || blade.sprite == null) return false;
         bounds = VisibleBounds(blade);
         bounds.Expand(new Vector3(.2f, .2f, 0));
+        if (stage == 1 && !mainBoss && Resolve(step, 0, out _) == Kind.Horizontal)
+            bounds.center += Vector3.right * .2f * (enemy != null ? enemy.FXDirection : Mathf.Sign(motionAnimator.transform.lossyScale.x));
         return true;
     }
     bool UsesWeaponContact(BossAttackStepData step)
@@ -631,12 +680,11 @@ public sealed class BossEffects : MonoBehaviour
                 var arm = fist.transform.parent.GetComponent<SpriteRenderer>();
                 Vector3 axis = fistBounds.center - (arm != null ? VisibleBounds(arm).center : fist.transform.parent.position);
                 if (axis.sqrMagnitude > .0001f) worldAngle = Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg - (direction < 0 ? 180f : 0f);
-                instance.transform.localScale *= Mathf.Abs(fist.transform.lossyScale.y);
-                instance.FollowAnchor(fist.transform, fistBounds.center);
             }
             instance.transform.rotation = Quaternion.Euler(0, 0, worldAngle);
+            if(fromFist)instance.FistImpact(fist);
             if(!fromFist && weaponAnchor!=null)FitWeaponEffect(instance.GetComponent<SpriteRenderer>(),weaponAnchor);
-            if(!fromFist && kind==Kind.Thrust && weaponAnchor!=null)instance.FollowWeaponThrust(weaponAnchor);
+            if(!fromFist && kind==Kind.Thrust && weaponAnchor!=null)instance.FollowWeaponThrust(weaponAnchor,stage==4 && !mainBoss);
             if(!fromFist && weaponAnchor!=null && (kind==Kind.Down || kind==Kind.Up || kind==Kind.Horizontal || kind==Kind.Spin))
                 instance.FollowWeaponSlash(weaponAnchor,kind==Kind.Horizontal ? BossSlashSweepVisual.Plane.Horizontal : kind==Kind.Spin ? BossSlashSweepVisual.Plane.Spin : kind==Kind.Up ? BossSlashSweepVisual.Plane.Up : BossSlashSweepVisual.Plane.Down);
             if(motionMatched && stage == 2 && step.actionType == BossActionType.DashAttack)

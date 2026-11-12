@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 public sealed class BossClipEffects : MonoBehaviour
 {
     public enum Style { Down, Up, Thrust, Spin, Punch, Dash, Dust, Hit, Death, Buff, Sand }
-    public enum Anchor { Body, Weapon, Feet, Hitbox, WeaponTip }
+    public enum Anchor { Body, Weapon, Feet, Hitbox, WeaponTip, Fists, RearHand, FrontHand }
     public enum BuffKind { Legacy, Offense, Defense, Speed, Recovery }
     [Serializable] public class Cue
     {
@@ -18,6 +18,10 @@ public sealed class BossClipEffects : MonoBehaviour
         public Vector2 offset;
         public bool alignBlade, loop, weaponSide, backwards, groundContact, groundOrigin, motionOnly;
         public BuffKind buffKind;
+        public MobEffects.Effect sheetOverride;
+        public bool overridePlane, weaponBottom, bladeRay;
+        public BossSlashSweepVisual.Plane plane;
+        public Color tint=Color.white;
     }
     [Serializable] public class Track
     {
@@ -125,6 +129,7 @@ public sealed class BossClipEffects : MonoBehaviour
                 motionKind = BossEffects.Kind.Horizontal;
             if(motionMatched && cue.style <= Style.Punch && BossMotionFXSettings.Settings != null)
                 effect = BossMotionFXSettings.Settings.Effect(motionKind, effect);
+            if(cue.sheetOverride!=null && cue.sheetOverride.sheet!=null)effect=cue.sheetOverride;
             Sprite[] sheet = Frames(effect);
             if (sheet.Length == 0) continue;
             bool combat = cue.style <= Style.Punch;
@@ -173,6 +178,15 @@ public sealed class BossClipEffects : MonoBehaviour
                     position = BossWeaponSlashAttachment.WorldTip(blade);
                 }
             }
+            if(cue.anchor==Anchor.Fists || cue.anchor==Anchor.RearHand || cue.anchor==Anchor.FrontHand)
+            {
+                SpriteRenderer a=null,b=null;
+                foreach(var part in animator.GetComponentsInChildren<SpriteRenderer>(true))
+                {if(part.name=="Hand_B")a=part;if(part.name=="Hand_F")b=part;}
+                if(a!=null)position=BossEffects.VisibleBounds(a).center;
+                if(cue.anchor==Anchor.FrontHand && b!=null)position=BossEffects.VisibleBounds(b).center;
+                if(cue.anchor==Anchor.Fists && a!=null && b!=null)position=(BossEffects.PunchContactPoint(a,out _)+BossEffects.PunchContactPoint(b,out _))*.5f;
+            }
             Vector2 offset = cue.offset + effect.offset;
             position += new Vector3(offset.x * facing, offset.y, 0);
             if (cue.anchor == Anchor.Feet && (cue.style == Style.Dash || cue.style == Style.Dust) && source != null)
@@ -180,10 +194,11 @@ public sealed class BossClipEffects : MonoBehaviour
             if (cue.style == Style.Sand)
             {
 #if UNITY_EDITOR
-                if (!runtime) position = PreviewContact(clip, cue.time, position);
+                if (!runtime) position = PreviewContact(clip, cue.time, position,cue.weaponBottom);
 #endif
+                if(runtime && cue.weaponBottom && weapon!=null)position=BossEffects.VisibleBottom(weapon.GetComponent<SpriteRenderer>());
                 if (clip.name.StartsWith("MidBoss 1")) position.x -= .8f * (cue.groundOrigin ? facing : 1);
-                if(cue.groundContact || cue.groundOrigin || source!=null && source.UsesHeavyWeapon()) position.y = GroundHeight(position) + cue.offset.y;
+                if(!cue.weaponBottom && (cue.groundContact || cue.groundOrigin || source!=null && source.UsesHeavyWeapon())) position.y = GroundHeight(position) + cue.offset.y;
                 if (runtime && contactPositions.TryGetValue(cue, out var contact)) position = contact;
                 else contactPositions[cue] = position;
             }
@@ -216,18 +231,19 @@ public sealed class BossClipEffects : MonoBehaviour
             if (cue.style == Style.Sand && !cue.groundOrigin)
                 sr.transform.position += Vector3.up * (position.y - BossEffects.VisibleBounds(sr).min.y);
             Color color = cue.style == Style.Buff && cue.buffKind != BuffKind.Legacy ? new Color(1,1,1,.8f) :
-                cue.style == Style.Buff && !clip.name.StartsWith("MidBoss 1") ? new Color(.55f, .85f, 1, .55f) : Color.white;
+                cue.style == Style.Buff && (cue.sheetOverride==null || cue.sheetOverride.sheet==null) && !clip.name.StartsWith("MidBoss 1") ? new Color(.55f, .85f, 1, .55f) : Color.white;
             color.a *= Mathf.Clamp01((visualDuration - age) / (slash ? Mathf.Min(.035f,visualDuration*.18f) : Mathf.Min(.12f,cue.duration*.35f)));
-            sr.color = color;
-            if(cue.style==Style.Thrust && weapon!=null)BossWeaponThrustAttachment.Apply(sr,weapon.GetComponent<SpriteRenderer>());
+            sr.color = color*cue.tint;
+            if(cue.style==Style.Thrust && weapon!=null)BossWeaponThrustAttachment.Apply(sr,weapon.GetComponent<SpriteRenderer>(),source!=null && source.stage==4 && !source.mainBoss,cue.bladeRay);
             if(weapon!=null && (cue.style==Style.Down || cue.style==Style.Up || cue.style==Style.Spin
                 || motionMatched && motionKind==BossEffects.Kind.Horizontal))
             {
                 var plane=cue.style==Style.Spin ? (IsHorizontalCut(source,clip,cue)?BossSlashSweepVisual.Plane.Horizontal:BossSlashSweepVisual.Plane.Spin) : cue.style==Style.Up ? BossSlashSweepVisual.Plane.Up : BossSlashSweepVisual.Plane.Down;
+                if(cue.overridePlane)plane=cue.plane;
                 BossSlashSweepVisual.SweepPose? fixedPose=null;float reveal=Mathf.Clamp01(age/Mathf.Max(.001f,cue.duration)*3);
                 if(slashTrail!=null && slashTrail.TryStationarySweep(clip,Mathf.Max(0,cue.time-.075f),cue.time+cue.duration*.65f,time,plane,out var path,out float growth))
                 {fixedPose=path;reveal=growth;}
-                BossSlashSweepAnchor.Apply(sr,weapon.GetComponent<SpriteRenderer>(),plane,cue,0,age,reveal,fixedPose);
+                BossSlashSweepAnchor.Apply(sr,weapon.GetComponent<SpriteRenderer>(),plane,cue,0,age,reveal,fixedPose,sheetOverride:cue.sheetOverride);
             }
         }
         foreach(var old in renderers)if(old!=null && !old.enabled)BossSlashSweepVisual.Hide(old,true);
@@ -270,7 +286,7 @@ public sealed class BossClipEffects : MonoBehaviour
     }
 #if UNITY_EDITOR
     // Evaluate the contact pose without changing the scene's currently sampled pose.
-    Vector3 PreviewContact(AnimationClip clip, float time, Vector3 fallback)
+    Vector3 PreviewContact(AnimationClip clip, float time, Vector3 fallback,bool bottom=false)
     {
         if (weapon == null || animator == null) return fallback;
         var blade = weapon.GetComponent<SpriteRenderer>();
@@ -298,6 +314,7 @@ public sealed class BossClipEffects : MonoBehaviour
             }
             matrix *= Matrix4x4.TRS(p, Quaternion.Euler(e), scale);
         }
+        if(bottom)return BossEffects.VisibleBottom(blade,matrix);
         Vector3 localTip=blade.transform.InverseTransformPoint(BossWeaponSlashAttachment.WorldTip(blade));
         return matrix.MultiplyPoint3x4(localTip);
     }

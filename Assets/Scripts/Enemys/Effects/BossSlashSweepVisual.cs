@@ -24,18 +24,19 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
     public Renderer View=>view;
     public int SheetFrame {get;private set;}
     public static BossSlashSweepVisual Draw(SpriteRenderer owner,SpriteRenderer blade,
-        Plane plane,float facing,float opacity=1,float? progress=null,float overlap=0,SweepPose? pose=null,float? sweepDegrees=null,float? reveal=null,bool alignSourceHead=false,bool? horizontalSheet=null)
+        Plane plane,float facing,float opacity=1,float? progress=null,float overlap=0,SweepPose? pose=null,float? sweepDegrees=null,float? reveal=null,bool alignSourceHead=false,bool? horizontalSheet=null,bool nativeSilhouette=true,Vector3? limitingTip=null,bool fitStingHead=false,float horizontalDepth=1,float horizontalForward=0,MobEffects.Effect sheetOverride=null)
     {
         if(owner==null || owner.sprite==null || blade==null || blade.sprite==null)return null;
         var visual=owner.GetComponent<BossSlashSweepVisual>()??owner.gameObject.AddComponent<BossSlashSweepVisual>();
-        visual.Render(owner,blade,plane,facing,opacity,progress,overlap,pose,sweepDegrees,reveal,alignSourceHead,horizontalSheet);return visual;
+        visual.Render(owner,blade,plane,facing,opacity,progress,overlap,pose,sweepDegrees,reveal,alignSourceHead,horizontalSheet,nativeSilhouette,limitingTip,fitStingHead,horizontalDepth,horizontalForward,sheetOverride);return visual;
     }
-    void Render(SpriteRenderer target,SpriteRenderer blade,Plane plane,float facing,float opacity,float? progress,float overlap,SweepPose? pose,float? sweepDegrees,float? reveal,bool alignSourceHead,bool? horizontalSheet)
+    void Render(SpriteRenderer target,SpriteRenderer blade,Plane plane,float facing,float opacity,float? progress,float overlap,SweepPose? pose,float? sweepDegrees,float? reveal,bool alignSourceHead,bool? horizontalSheet,bool nativeSilhouette,Vector3? limitingTip,bool fitStingHead,float horizontalDepth,float horizontalForward,MobEffects.Effect sheetOverride)
     {
         owner=target;rendering=true;
         var settings=MainBoss1SlashComparison.Settings;
         var sheet=settings!=null?((horizontalSheet??(plane==Plane.Horizontal))?settings.horizontalSlash:settings.verticalSlash):null;
         if((horizontalSheet==false || plane==Plane.Spin) && settings!=null && settings.rotationVerticalSlash.sheet!=null)sheet=settings.rotationVerticalSlash;
+        if(sheetOverride!=null && sheetOverride.sheet!=null)sheet=sheetOverride;
         Texture2D texture=sheet!=null?sheet.sheet:null;if(texture==null)return;
         if(mesh==null)Build(texture);
         owner.forceRenderingOff=true;view.enabled=owner.enabled && owner.gameObject.activeInHierarchy;SortBehindCharacter(blade);
@@ -57,7 +58,7 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
         // The sheet's own animation must never expose future angles or overshoot its reach.
         float visible=Mathf.Clamp01(reveal??1),radialLimit=float.PositiveInfinity;
         if(pose.HasValue){
-            Vector3 tip=BossWeaponSlashAttachment.WorldTip(blade)-grip;
+            Vector3 tip=(limitingTip??BossWeaponSlashAttachment.WorldTip(blade))-grip;
             var bladeAxis=new Vector2(tip.x*sign,tip.y/Mathf.Max(.001f,aspect));
             float middle=(start+end)*.5f;
             float bladeAngle=middle+Mathf.DeltaAngle(middle,Mathf.Atan2(bladeAxis.y,bladeAxis.x)*Mathf.Rad2Deg);
@@ -66,6 +67,12 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
         }
         float leadingAngle=Mathf.Lerp(start,end,visible)*Mathf.Deg2Rad;
         LeadingTip=grip+new Vector3(Mathf.Cos(leadingAngle)*sign,Mathf.Sin(leadingAngle)*aspect,0)*Mathf.Min(radius,radialLimit);
+        if(plane==Plane.Horizontal && horizontalDepth<1)
+        {
+            float chord=Mathf.Lerp(Mathf.Sin(start*Mathf.Deg2Rad),Mathf.Sin(end*Mathf.Deg2Rad),visible);
+            LeadingTip+=Vector3.up*(chord-Mathf.Sin(leadingAngle))*aspect*Mathf.Min(radius,radialLimit)*(1-Mathf.Clamp01(horizontalDepth));
+        }
+        if(plane==Plane.Horizontal)LeadingTip+=Vector3.right*sign*radius*horizontalForward*visible;
         var source=target.sprite;float sourceCount=Mathf.Max(1,source.texture.width/source.rect.width);
         float phase=progress??(sourceCount>1?source.rect.x/source.rect.width/(sourceCount-1):0);
         int count=Mathf.Max(1,sheet.columns);SheetFrame=Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(phase)*(count-1)+.0001f),0,count-1);
@@ -74,16 +81,46 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
         // the polar sampling calibrated for slash_medium. Keep its alpha and flecks.
         bool linear=texture.name.Equals("sting",System.StringComparison.OrdinalIgnoreCase);
         var profile=linear?null:SourceProfile.For(texture,count);
+        // Retire the sheet once only small detached remnants remain after its full cut.
+        // Keep the original attack frames/timing; do not stretch the tail back into a slash.
+        if(profile!=null && SheetFrame>=profile.tailStart){rendering=false;view.enabled=false;return;}
         float sourceEnd=linear?0:(alignSourceHead || reveal.HasValue)?profile.heads[SheetFrame]:profile.end;
         Color color=owner.color;color.a*=Mathf.Clamp01(opacity);
         for(int i=0;i<cells.Length;i++){
             var v=cells[i];float angle=Mathf.Lerp(start,end,v.x*visible)*Mathf.Deg2Rad;
             float radial=linear?Mathf.Lerp(.68f,1.04f,v.y):v.y*1.04f;
-            Vector3 point=grip+new Vector3(Mathf.Cos(angle)*sign,Mathf.Sin(angle)*aspect,0)*Mathf.Min(radius*radial,radialLimit);
+            // Resize the whole sheet uniformly instead of crushing its outer pixels against the blade tip.
+            // At Sting's broad frame (3), its painted tip is (43,23) in the
+            // 44x42 cell. Fit that ink tip, rather than the transparent cell edge.
+            // Use one fixed calibration for every frame so the source keeps animating.
+            float reachScale=linear && fitStingHead
+                ? Mathf.Min(radius,radialLimit)*radial/Mathf.Lerp(.68f,1.04f,23f/41f)
+                : nativeSilhouette?Mathf.Min(radius,radialLimit/1.04f)*radial:Mathf.Min(radius*radial,radialLimit);
+            Vector3 point=grip+new Vector3(Mathf.Cos(angle)*sign,Mathf.Sin(angle)*aspect,0)*reachScale;
+            if(linear && !fitStingHead)
+            {
+                // Leave a visible band below the blade without moving the sheet in front of its reach.
+                point+=Vector3.down*radius*.07f;
+                Vector3 offset=point-grip;
+                var projectedOffset=new Vector2(offset.x,offset.y/Mathf.Max(.001f,aspect));
+                float limit=Mathf.Min(radius,radialLimit);
+                if(projectedOffset.magnitude>limit)point=grip+offset*(limit/projectedOffset.magnitude);
+            }
+            if(plane==Plane.Horizontal && horizontalDepth<1)
+            {
+                // Flatten only the bow relative to the line between its endpoints.
+                // Keep X reach, the painted tip, and each cross-section's thickness.
+                float arcReach=Mathf.Min(radius,radialLimit);
+                float arcY=Mathf.Sin(angle)*aspect*arcReach;
+                float chordY=Mathf.Lerp(Mathf.Sin(start*Mathf.Deg2Rad),Mathf.Sin(end*Mathf.Deg2Rad),v.x*visible)*aspect*arcReach;
+                point.y+=(chordY-arcY)*(1-Mathf.Clamp01(horizontalDepth));
+            }
+            // A small finish-only reach adjustment: keep start, height and bow unchanged.
+            if(plane==Plane.Horizontal)point.x+=sign*radius*horizontalForward*v.x*visible;
             vertices[i]=transform.InverseTransformPoint(point);colors[i]=color;
             if(linear){uv[i]=new Vector2((SheetFrame*cellWidth+.5f+v.x*(cellWidth-1))/texture.width,(.5f+v.y*(cellHeight-1))/texture.height);continue;}
             float sourceAngle=Mathf.Lerp(profile.start,sourceEnd,v.x);
-            float reach=profile.Radius(sourceAngle)*radial;
+            float reach=(nativeSilhouette?Mathf.Lerp(profile.Radius(sourceAngle),profile.referenceRadius,.65f):profile.Radius(sourceAngle))*radial;
             Vector2 sourcePoint=profile.center+new Vector2(Mathf.Cos(sourceAngle),Mathf.Sin(sourceAngle))*reach;
             uv[i]=new Vector2((SheetFrame*cellWidth+sourcePoint.x)/texture.width,sourcePoint.y/texture.height);
         }
@@ -95,7 +132,7 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
     sealed class SourceProfile
     {
         static readonly System.Collections.Generic.Dictionary<Texture2D,SourceProfile> cache=new System.Collections.Generic.Dictionary<Texture2D,SourceProfile>();
-        public Vector2 center;public float start,end;public float[] heads,outer;
+        public Vector2 center;public float start,end,referenceRadius;public float[] heads,outer;public int tailStart;
         public float Radius(float angle){float f=Mathf.InverseLerp(start,end,angle)*(outer.Length-1);int a=Mathf.FloorToInt(f);return Mathf.Lerp(outer[a],outer[Mathf.Min(a+1,outer.Length-1)],f-a);}
         public static SourceProfile For(Texture2D texture,int count)
         {
@@ -106,22 +143,27 @@ public sealed class BossSlashSweepVisual : MonoBehaviour
             try{Graphics.Blit(texture,rt);RenderTexture.active=rt;read.ReadPixels(new Rect(0,0,texture.width,height),0,0);read.Apply();pixels=read.GetPixels32();}
             finally{RenderTexture.active=old;RenderTexture.ReleaseTemporary(rt);if(Application.isPlaying)Destroy(read);else DestroyImmediate(read);}
             var p=new SourceProfile{center=new Vector2(width*(20.5f/55),height*(34.5f/79)),start=10,end=-10,heads=new float[count],outer=new float[129]};
-            var samples=new System.Collections.Generic.List<Vector2>();
+            var samples=new System.Collections.Generic.List<Vector2>();var ink=new int[count];
             for(int frame=0;frame<count;frame++){
                 p.heads[frame]=-10;
                 for(int y=0;y<height;y++)for(int x=0;x<width;x++){
                     if(pixels[y*texture.width+frame*width+x].a<32)continue;
+                    ink[frame]++;
                     Vector2 d=new Vector2(x+.5f,y+.5f)-p.center;float r=d.magnitude,angle=Mathf.Atan2(d.y,d.x);
                     if(r<width*.15f)continue;
                     p.start=Mathf.Min(p.start,angle);p.end=Mathf.Max(p.end,angle);p.heads[frame]=Mathf.Max(p.heads[frame],angle);samples.Add(new Vector2(angle,r));
                 }
             }
+            int peak=0;for(int frame=1;frame<count;frame++)if(ink[frame]>ink[peak])peak=frame;
+            p.tailStart=count;
+            for(int frame=peak+1;frame<count;frame++)if(ink[frame]<ink[peak]*.55f){p.tailStart=frame;break;}
             for(int i=0;i<p.outer.Length;i++){
                 float angle=Mathf.Lerp(p.start,p.end,i/(float)(p.outer.Length-1)),nearest=100,radius=width*.5f;
                 foreach(var v in samples){float distance=Mathf.Abs(v.x-angle);if(distance<nearest){nearest=distance;radius=v.y;}}
                 foreach(var v in samples)if(Mathf.Abs(v.x-angle)<Mathf.Max(.045f,nearest+.001f))radius=Mathf.Max(radius,v.y);
                 p.outer[i]=radius+.35f;
             }
+            var envelope=(float[])p.outer.Clone();System.Array.Sort(envelope);p.referenceRadius=envelope[Mathf.FloorToInt((envelope.Length-1)*.85f)];
             cache.Add(texture,p);return p;
         }
     }

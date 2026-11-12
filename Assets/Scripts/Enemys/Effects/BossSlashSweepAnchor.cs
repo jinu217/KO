@@ -38,7 +38,7 @@ public sealed class BossSlashSweepAnchor : MonoBehaviour
     }
     public static void Apply(SpriteRenderer renderer,SpriteRenderer blade,BossSlashSweepVisual.Plane plane,
         object key,int part,float age,float reveal,BossSlashSweepVisual.SweepPose? proposed=null,
-        float opacity=.85f,float overlap=.04f,bool? horizontalSheet=null)
+        float opacity=.85f,float overlap=.04f,bool? horizontalSheet=null,bool nativeSilhouette=true,MobEffects.Effect sheetOverride=null)
     {
         if(renderer==null || blade==null || renderer.sprite==null || blade.sprite==null)return;
         var anchor=renderer.GetComponent<BossSlashSweepAnchor>()??renderer.gameObject.AddComponent<BossSlashSweepAnchor>();
@@ -47,6 +47,9 @@ public sealed class BossSlashSweepAnchor : MonoBehaviour
             var animator=blade.GetComponentInParent<Animator>();
             anchor.facing=animator!=null?Mathf.Sign(animator.transform.lossyScale.x):1;
             anchor.pose=proposed??FromWeapon(blade,plane,anchor.facing);
+            var boss=blade.GetComponentInParent<BossEffects>();
+            if(boss!=null && boss.stage==1 && !boss.mainBoss && plane==BossSlashSweepVisual.Plane.Horizontal)
+                anchor.pose.center+=Vector3.right*.2f*anchor.facing;
             anchor.sourceTip=blade.transform.InverseTransformPoint(BossWeaponSlashAttachment.WorldTip(blade));
             anchor.scaleAtCapture=Mathf.Max(.0001f,ScaleReach(blade.transform,anchor.sourceTip));
             float end=anchor.pose.end*Mathf.Deg2Rad;
@@ -60,7 +63,7 @@ public sealed class BossSlashSweepAnchor : MonoBehaviour
         renderer.sortingLayerID=blade.sortingLayerID;renderer.sortingOrder=blade.sortingOrder-1;
         var scaledPose=anchor.pose;
         scaledPose.radius*=ScaleReach(blade.transform,anchor.sourceTip)/anchor.scaleAtCapture;
-        BossSlashSweepVisual.Draw(renderer,blade,plane,anchor.facing,opacity,pose:scaledPose,reveal:Mathf.Clamp01(reveal),horizontalSheet:horizontalSheet);
+        BossSlashSweepVisual.Draw(renderer,blade,plane,anchor.facing,opacity,pose:scaledPose,reveal:Mathf.Clamp01(reveal),horizontalSheet:horizontalSheet,nativeSilhouette:nativeSilhouette,sheetOverride:sheetOverride);
     }
     void OnDisable(){captured=false;eventKey=null;}
 }

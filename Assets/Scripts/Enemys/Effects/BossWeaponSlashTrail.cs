@@ -11,6 +11,7 @@ public sealed class BossWeaponSlashTrail : MonoBehaviour
         public AnimationClip clip;
         public Vector3[] centers, tips;
         public Vector2[] windows;
+        public bool reviewedWindows;
     }
     public BossEffects source;
     public Animator animator;
@@ -94,7 +95,8 @@ public sealed class BossWeaponSlashTrail : MonoBehaviour
                 float travel=angles[i]-angles[0];
                 if(Mathf.Abs(travel)>Mathf.Abs(peak)){peak=travel;peakIndex=i;}
             }
-            float start=angles[0],span=Mathf.Clamp(peak,-240,240);
+            float limit=plane==BossSlashSweepVisual.Plane.Spin?360:240;
+            float start=angles[0],span=Mathf.Clamp(peak,-limit,limit);
             if(plane==BossSlashSweepVisual.Plane.Down || plane==BossSlashSweepVisual.Plane.Up)
             {
                 // The authored attack direction wins over Euler wrapping and recovery.
@@ -121,15 +123,27 @@ public sealed class BossWeaponSlashTrail : MonoBehaviour
             fixedPaths.Add(key,path);
         }
         pose=path.pose;float sx=Mathf.Max(.001f,Mathf.Abs(transform.lossyScale.x));
+        bool horizontalOrbit=source!=null && source.stage==4 && !source.mainBoss && clip.name=="MidBoss4_Skill1" && from<1.1f;
+        if(horizontalOrbit)
+        {
+            var torso=GetComponent<BossClipEffects>().body;
+            pose.center=transform.InverseTransformPoint(torso.position)+Vector3.up*.4f;
+            pose.aspect=.18f;pose.start=0;pose.end=360;
+        }
         pose.center=transform.TransformPoint(pose.center);pose.radius*=sx;pose.aspect*=Mathf.Abs(transform.lossyScale.y)/sx;
         float sample=Mathf.InverseLerp(path.from,path.to,time)*(path.reveal.Length-1);int a=Mathf.FloorToInt(sample);
         reveal=Mathf.Lerp(path.reveal[a],path.reveal[Mathf.Min(a+1,path.reveal.Length-1)],sample-a);
+        if(horizontalOrbit)reveal=Mathf.InverseLerp(from,to,time);
         return true;
     }
 
     static readonly Vector2[] main2Attack={new Vector2(14/12f,20/12f)},main2Skill1={new Vector2(6/12f,9/12f),new Vector2(20/12f,23/12f)},main2Skill2={new Vector2(13/12f,17/12f),new Vector2(21/12f,24/12f)},main2Skill3={new Vector2(12/12f,19/12f)};
+    static readonly Vector2[] main3Attack={new Vector2(.15f,.70f),new Vector2(47/48f,53/48f)};
     public Vector2[] AttackWindows(AnimationClip clip)
     {
+        var reviewed=Array.Find(tracks,t=>t.clip==clip && t.reviewedWindows);
+        if(reviewed!=null)return reviewed.windows;
+        if(source!=null && source.mainBoss && source.stage==3 && clip.name=="MainBoss3_Attack")return main3Attack;
         if(source!=null && source.mainBoss && source.stage==2)
         {
             switch(clip.name)
@@ -144,6 +158,10 @@ public sealed class BossWeaponSlashTrail : MonoBehaviour
     }
     public BossSlashSweepVisual.Plane AttackPlane(AnimationClip clip,Vector2 window)
     {
+        var reviewedCue=CutCue(clip,window);
+        if(reviewedCue!=null && reviewedCue.overridePlane)return reviewedCue.plane;
+        if(source!=null && source.mainBoss && source.stage==3 && clip.name=="MainBoss3_Attack")
+            return window.x<.8f?BossSlashSweepVisual.Plane.Spin:BossSlashSweepVisual.Plane.Down;
         if(source!=null && source.stage==5 && source.mainBoss && clip.name.Contains("skill3_Follow"))return BossSlashSweepVisual.Plane.Spin;
         if(AttackWindows(clip)!=null)
             return clip.name=="MainBoss2_Attack" || clip.name=="MainBoss2_Skill2" && window.x<1.5f ? BossSlashSweepVisual.Plane.Up:BossSlashSweepVisual.Plane.Down;
@@ -259,13 +277,18 @@ public sealed class BossWeaponSlashTrail : MonoBehaviour
         float visualAge=time-window.x;
         if(visualAge>=visualDuration){Clear();return;}
         float phase=Mathf.Clamp01(visualAge/Mathf.Max(.001f,visualDuration));
-        sr.sprite=frames[Mathf.Min(frames.Length-1,Mathf.FloorToInt(phase*frames.Length))];
+        var cue=CutCue(clip,window);
+        // Complete the substantial source cells over the authored strike window.
+        // Do not spend the last half of the swing on invisible detached tail cells.
+        bool reviewed=track.reviewedWindows;
+        int frameCount=reviewed?Mathf.Min(6,frames.Length):frames.Length;
+        sr.sprite=frames[Mathf.Min(frames.Length-1,Mathf.FloorToInt(phase*frameCount))];
         sr.transform.position=transform.position;sr.transform.rotation=Quaternion.identity;sr.transform.localScale=Vector3.one;
         float fade=Mathf.Clamp01((visualDuration-visualAge)/Mathf.Min(.035f,visualDuration*.18f));sr.color=new Color(1,1,1,fade);
         var plane=AttackPlane(clip,window);
         BossSlashSweepVisual.SweepPose? pose=null;float reveal=Mathf.Clamp01(phase*3);
         if(TryStationarySweep(clip,window.x,window.y,time,plane,out var fixedPose,out float growth)){pose=fixedPose;reveal=growth;}
-        BossSlashSweepAnchor.Apply(sr,blade,plane,track,windowIndex,time-window.x,reveal,pose);
+        BossSlashSweepAnchor.Apply(sr,blade,plane,track,windowIndex,time-window.x,reveal,pose,nativeSilhouette:!reviewed && clip.name!="MainBoss5_Attack" && clip.name!="MainBoss2_Attack",sheetOverride:cue?.sheetOverride);
     }
 
     void BuildFrames()

@@ -20,9 +20,12 @@ public sealed class Stage5BossAnimationRelay : MonoBehaviour
     private bool runtimeHidden;
     // Runtime spare sword owns only blade depth; the hand keeps its authored layer.
     private int orbitBladeLayer = -1;
-    public void SetOrbitBladeDepth(bool? inFront)
+    private bool orbitAboveFrontArm, orbitOrderCaptured;
+    private int orbitOriginalOrder;
+    public void SetOrbitBladeDepth(bool? inFront, bool attacking = false)
     {
         orbitBladeLayer = inFront.HasValue ? SortingLayer.NameToID(inFront.Value ? "Front" : "Back") : -1;
+        orbitAboveFrontArm = inFront.HasValue && (inFront.Value || attacking);
         ApplyVisuals();
     }
 
@@ -72,12 +75,13 @@ public sealed class Stage5BossAnimationRelay : MonoBehaviour
             previewWasActive = false;
             // AnimationMode has restored the registered renderer properties already.
             frontWeapon = 0; frontBlade = 0; frontRearArm = 0; npcBlade = 0; hideVisual = 0; runtimeHidden = false;
+            SetOrbitBladeDepth(null);
             UnityEditor.SceneView.RepaintAll();
         }
     }
 #endif
     private void RestoreVisuals()
-    { frontWeapon = 0; frontBlade = 0; frontRearArm = 0; npcBlade = 0; hideVisual = 0; runtimeHidden = false; orbitBladeLayer = -1; ApplyVisuals(); }
+    { frontWeapon = 0; frontBlade = 0; frontRearArm = 0; npcBlade = 0; hideVisual = 0; runtimeHidden = false; orbitBladeLayer = -1; orbitAboveFrontArm = false; ApplyVisuals(); }
     private void ApplyVisuals()
     {
         // Resolve the new reference on already-configured scene instances as well.
@@ -93,6 +97,27 @@ public sealed class Stage5BossAnimationRelay : MonoBehaviour
             foreach (var layer in SortingLayer.layers)
                 if (layer.name == "Npc") { desiredBlade = layer.id; break; }
         if (orbitBladeLayer != -1) desiredBlade = orbitBladeLayer;
+        // Front-side orbiting and attacks both pass over the front arm. Layer alone is not
+        // sufficient when the arm and sword share that layer but have different orders.
+        if (blade != null && orbitAboveFrontArm)
+        {
+            if (!orbitOrderCaptured) { orbitOriginalOrder = blade.sortingOrder; orbitOrderCaptured = true; }
+            int order = orbitOriginalOrder;
+            var parts = visualRenderers ?? GetComponentsInChildren<SpriteRenderer>(true);
+            foreach (var part in parts)
+            {
+                if (part == null || (part.name != "Shoulder_F" && part.name != "Forearm_F" && part.name != "Hand_F")) continue;
+                int armLayer = SortingLayer.GetLayerValueFromID(part.sortingLayerID);
+                int swordLayer = SortingLayer.GetLayerValueFromID(desiredBlade);
+                if (armLayer > swordLayer) { desiredBlade = part.sortingLayerID; order = part.sortingOrder + 1; }
+                else if (armLayer == swordLayer) order = Mathf.Max(order, part.sortingOrder + 1);
+            }
+            SetOrder(blade, order);
+        }
+        else if (blade != null && orbitOrderCaptured)
+        {
+            SetOrder(blade, orbitOriginalOrder); orbitOrderCaptured = false;
+        }
         SetLayer(blade, desiredBlade);
         if (visualRenderers == null || rendererEnabled == null) return;
         for (int i = 0; i < visualRenderers.Length && i < rendererEnabled.Length; i++)
@@ -105,6 +130,14 @@ public sealed class Stage5BossAnimationRelay : MonoBehaviour
 #endif
             renderer.enabled = value;
         }
+    }
+    private void SetOrder(SpriteRenderer renderer, int order)
+    {
+        if (renderer.sortingOrder == order) return;
+#if UNITY_EDITOR
+        RecordPreview(renderer, "m_SortingOrder", renderer.sortingOrder.ToString());
+#endif
+        renderer.sortingOrder = order;
     }
     private void SetLayer(SpriteRenderer renderer, int id)
     {

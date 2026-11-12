@@ -49,7 +49,9 @@ public sealed class MainBoss1AttackSlash : MonoBehaviour
         // at f8/f20; the last flecks clear half a frame later.
         float age = frame - (ordinal == 0 ? 6f : 18f);
         current.swingAge=age;
-        current.effect.SetManualFrame(Mathf.Clamp(Mathf.FloorToInt(age<=2?age*3f:6+(age-2)*8),0,9));
+        // Sting reaches its broad frame at contact, then clears within half a motion frame.
+        float sheetFrame=ordinal==0?(age<=2?age*1.5f:3+(age-2)*12):(age<=2?age*3f:6+(age-2)*8);
+        current.effect.SetManualFrame(Mathf.Clamp(Mathf.FloorToInt(sheetFrame),0,9));
         current.Align();
         return current.effect;
     }
@@ -77,8 +79,16 @@ public sealed class MainBoss1AttackSlash : MonoBehaviour
         float alpha=.85f*Mathf.SmoothStep(0,1,Mathf.Clamp01(swingAge/.45f))*fade;
         BossSlashSweepVisual.SweepPose? pose=null;
         if(MainBoss1SlashComparison.Settings!=null && MainBoss1SlashComparison.Settings.TryBasicSweep(hit==0,swingAge,motionSpace,out var authored))pose=authored;
+        // The flattened blade is a 3/4-view turn, not a shorter weapon.
+        // Bound the horizontal cut by the loaded/contact poses, never its edge-on scale.
+        Vector3? limit=null;
+        if(hit==0 && pose.HasValue)
+        {
+            var arc=pose.Value;float end=arc.end*Mathf.Deg2Rad;
+            limit=arc.center+new Vector3(Mathf.Cos(end)*Mathf.Sign(facing),Mathf.Sin(end)*arc.aspect,0)*arc.radius;
+        }
         BossSlashSweepVisual.Draw(sprite,blade,hit==0?BossSlashSweepVisual.Plane.Horizontal:BossSlashSweepVisual.Plane.Down,
-            facing,alpha,pose:pose,alignSourceHead:true);
+            facing,alpha,pose:pose,reveal:hit==0?Mathf.Clamp01(swingAge/2):(float?)null,alignSourceHead:true,nativeSilhouette:hit==0,limitingTip:limit,fitStingHead:hit==0,horizontalDepth:.30f,horizontalForward:.05f);
     }
     public static Vector3 WorldTip(SpriteRenderer renderer) => BossWeaponSlashAttachment.WorldTip(renderer);
 }

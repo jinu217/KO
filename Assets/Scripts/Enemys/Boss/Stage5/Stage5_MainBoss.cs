@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 // 일반 패턴의 특수 이동과 전용 욕망 컴포넌트의 공통 보스 연결을 담당한다.
@@ -23,8 +23,8 @@ public sealed class Stage5_MainBoss : MainBossController, IBossTimedMovementCont
     private readonly RaycastHit2D[] crossWallHits = new RaycastHit2D[16];
     private readonly Collider2D[] crossOverlaps = new Collider2D[16];
 
-    [Header("이기어검 예비 버전")]
-    public bool useOrbitSword;
+    [Header("이기어검: 부유 후 자동공격 (기존 방식은 Dummy 보관)")]
+    public bool useOrbitSword = true;
     private Stage5OrbitSword orbitSword;
     public bool OrbitSwordActive => orbitSword != null && orbitSword.Active;
     private BossSkillData executingSkill;

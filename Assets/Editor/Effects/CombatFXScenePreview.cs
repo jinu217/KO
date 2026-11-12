@@ -199,6 +199,24 @@ static class CombatFXScenePreview
         BossSkillData skill = index < 0 ? controller.data.basicAttack : index < controller.data.skills.Count ? controller.data.skills[index] : null;
         if (skill?.active?.attackSteps == null) return;
         bool main4 = boss.stage == 4 && boss.mainBoss;
+        if(main4 && name.Contains("desire"))
+        {
+            // The enhanced clips include extra punches that are absent from base data.
+            skill=JsonUtility.FromJson<BossSkillData>(JsonUtility.ToJson(skill));
+            if(index<0)skill.active.attackSteps.Add(Stage4BossPatterns.Punch("4th straight",20,.16f,true));
+            else if(index==1)
+            {
+                skill.active.attackSteps.Add(new BossAttackStepData{actionType=BossActionType.Jump,duration=.18f});
+                var air=Stage4BossPatterns.Punch("Air straight",22,.18f);air.postDelay=.50f;
+                skill.active.attackSteps.Add(air);
+            }
+            else if(index==3)
+            {
+                skill.active.attackSteps[4].postDelay=.10f;
+                var finish=Stage4BossPatterns.Punch("Final straight",25,.08f,true);finish.postDelay=.28f;
+                skill.active.attackSteps.Add(finish);
+            }
+        }
         bool uppercut = main4 && name.Contains("uppercut");
         float onset = uppercut ? 0 : skill.preDelay; int ordinal = 0;
         foreach (var step in skill.active.attackSteps)
@@ -219,6 +237,7 @@ static class CombatFXScenePreview
                 if (trail != null) attacks.Add(trail);
             }
             int count = step.damage > 0 && step.actionType != BossActionType.SpawnPrefab ? step.attackCount : 0;
+            if(main4 && (step.actionType==BossActionType.MeleeAttack || step.actionType==BossActionType.DashAttack))count=Mathf.Min(1,count);
             for (int pulse = 0; pulse < count; pulse++)
             {
                 int hitOrdinal = ordinal + pulse;
@@ -227,7 +246,7 @@ static class CombatFXScenePreview
                 if ((step.actionType == BossActionType.MeleeAttack || step.actionType == BossActionType.Slam)
                     && boss.TryMotionImpact(activeClip, hitOrdinal, out float authoredImpact)) impact = authoredImpact;
                 if (main4 && step.damage > 0 && (step.actionType == BossActionType.MeleeAttack || step.actionType == BossActionType.DashAttack))
-                    impact += Stage4_MainBoss.PunchLaunchTime(index, stepIndex, step) - step.preDelay;
+                    impact += Mathf.Max(.04f, step.preDelay) - step.preDelay;
                 if (time < impact) continue;
                 float reach = controller is Stage1_MidBoss mid && (step.actionType == BossActionType.MeleeAttack || step.actionType == BossActionType.Slam) ? mid.MeleeReachBonus : 0;
                 Vector3 center = SamplePosition(owner.transform, impact) + new Vector3(direction * (step.hitboxOffset.x + reach), step.hitboxOffset.y, 0);
@@ -238,6 +257,11 @@ static class CombatFXScenePreview
                 var instance = boss.PreviewStep(skill, index, step, pulse, center, direction, time - impact);
                 if (instance != null)
                 {
+                    if(main4 && boss.TryPunchGeometry(index,stepIndex,out var fist,out _))
+                    {
+                        var sampled=SampleTransform(fist.transform,impact).GetComponent<SpriteRenderer>();
+                        if(sampled!=null)instance.CaptureFistImpact(sampled);
+                    }
                     var slash=instance.GetComponent<BossWeaponSlashAttachment>();
                     if(slash!=null && boss.weaponAnchor!=null)slash.CaptureFrom(SampleTransform(boss.weaponAnchor,impact));
                     attacks.Add(instance);
@@ -298,6 +322,13 @@ static class CombatFXScenePreview
         go.transform.localPosition = source.localPosition;
         go.transform.localRotation = source.localRotation;
         go.transform.localScale = source.localScale;
+        var sprite=source.GetComponent<SpriteRenderer>();
+        if(sprite!=null)
+        {
+            var copy=go.AddComponent<SpriteRenderer>();copy.sprite=sprite.sprite;
+            copy.flipX=sprite.flipX;copy.flipY=sprite.flipY;copy.enabled=false;
+            copy.sortingLayerID=sprite.sortingLayerID;copy.sortingOrder=sprite.sortingOrder;
+        }
         foreach (Transform child in source) CopyTransforms(child, go.transform);
         return go.transform;
     }

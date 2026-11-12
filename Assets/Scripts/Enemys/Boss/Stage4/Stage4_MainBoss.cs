@@ -134,8 +134,7 @@ public sealed class Stage4_MainBoss : MainBossController, IBossConditionalStepCo
         if (launch > 0) yield return new WaitForSeconds(GetSkillDelay(launch));
         var fx = GetComponent<BossEffects>();
         Bounds previous = BossSkillExecutor.AttackBounds(step, this);
-        fx?.PlayStep(step, previous.center, LookDirection);
-        bool hit = false;
+        bool hit = false, impactEffectPlayed = false;
         float start = Time.time, startX = transform.position.x;
         float extension = GetSkillDelay(impact - launch);
         float duration = step.actionType == BossActionType.DashAttack ? step.duration : 0;
@@ -154,6 +153,12 @@ public sealed class Stage4_MainBoss : MainBossController, IBossConditionalStepCo
                     else rb.linearVelocity = new Vector2(LookDirection * step.moveSpeed, rb.linearVelocity.y);
                 }
                 Bounds current = BossSkillExecutor.AttackBounds(step, this);
+                // Sweep damage during extension, but flash once when the impact pose is sampled.
+                if (!impactEffectPlayed && !isDead && !PunchWindowOpen(impact, 0f, start, extension))
+                {
+                    impactEffectPlayed = true;
+                    fx?.PlayStep(step, current.center, LookDirection);
+                }
                 if (!hit)
                 {
                     // Subdivide the actual fist travel so fast hooks/uppercuts cannot skip a player.

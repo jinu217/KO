@@ -871,6 +871,7 @@ GameObject:
   - component: {fileID: 8333791920594456773}
   - component: {fileID: 3006333208801997122}
   - component: {fileID: 21448168035504157}
+  - component: {fileID: 8254259045791646590}
   m_Layer: 11
   m_Name: Stage5_MainBoss
   m_TagString: MainBoss
@@ -1002,7 +1003,7 @@ MonoBehaviour:
   vaultArcHeight: 2.1
   crossUpperHeight: 1.8
   finalRushDistance: 8
-  useOrbitSword: 0
+  useOrbitSword: 1
 --- !u!114 &8333791920594456773
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1095,8 +1096,8 @@ MonoBehaviour:
     frames: []
     columns: 8
     fps: 16
-    scale: 1.5
-    offset: {x: -0.3, y: 0.05}
+    scale: 0.65
+    offset: {x: 0, y: 0}
     artFacesRight: 0
     flipY: 0
   pixelsPerUnit: 64
@@ -1142,18 +1143,12 @@ MonoBehaviour:
     artFacesRight: 1
     flipY: 0
   dash:
-    sheet: {fileID: 0}
-    frames:
-    - {fileID: 21300000, guid: d228300f31dd7b74ba6d3c5924d5990c, type: 3}
-    - {fileID: 21300000, guid: 6db9e40131646054595319fc5f9887a9, type: 3}
-    - {fileID: 21300000, guid: efa7b3fd5b91d704887329c1026d1579, type: 3}
-    - {fileID: 21300000, guid: 4a4c4ce2d85f70644bb986e5ef8df8d8, type: 3}
-    - {fileID: 21300000, guid: 044ab47ea57746047adc58fcf999bfe5, type: 3}
-    - {fileID: 21300000, guid: b004bf4185d1238489a4fe2599112d04, type: 3}
-    columns: 10
+    sheet: {fileID: 2800000, guid: 07c6a616ea5bd7348b3b97b9de5dc387, type: 3}
+    frames: []
+    columns: 8
     fps: 20
-    scale: 3
-    offset: {x: -0.3, y: 0}
+    scale: 0.85
+    offset: {x: 0, y: 0}
     artFacesRight: 0
     flipY: 0
   midBoss1HorizontalScale: 1.35
@@ -1183,6 +1178,30 @@ MonoBehaviour:
   hitStopDuration: 0.04
   animator: {fileID: 0}
   spriteRenderers: []
+--- !u!114 &8254259045791646590
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4196881363146405425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c248ee4c97cd5a441bd6724c545dc701, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Stage5OrbitSword
+  triggerDistance: 8
+  orbitRadius: 3.5
+  damage: 8
+  thrustEffect:
+    sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+    frames: []
+    columns: 10
+    fps: 24
+    scale: 2
+    offset: {x: 0, y: 0}
+    artFacesRight: 1
+    flipY: 0
 --- !u!1 &4465803487982600841
 GameObject:
   m_ObjectHideFlags: 0
@@ -1616,10 +1635,10 @@ MonoBehaviour:
   source: {fileID: 3006333208801997122}
   tracks:
   - clip: {fileID: 7400000, guid: afd06d39d09f5c54e8176abc3db8f85a, type: 2}
-    runtime: 0
+    runtime: 1
     cues: []
   - clip: {fileID: 7400000, guid: d0a998a695e0f2941b7365fd376ff74e, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 0.3
       duration: 1.0333333
@@ -1633,9 +1652,25 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
   - clip: {fileID: 7400000, guid: 587da2b1bff97574e88fabb05fb775ab, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 0.3
       duration: 0.5333333
@@ -1649,9 +1684,25 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
   - clip: {fileID: 7400000, guid: 4ff59bbd20530f84fbbb113f7c658bdb, type: 2}
-    runtime: 0
+    runtime: 1
     cues:
     - time: 2.35
       duration: 0.65
@@ -1665,12 +1716,28 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
   - clip: {fileID: 7400000, guid: 0d00206d7eabd3745b0ea908847a6fd7, type: 2}
     runtime: 1
     cues:
-    - time: 0.41666666
-      duration: 0.28
+    - time: 0.25
+      duration: 0.23333335
       angle: 0
       scale: 1
       style: 0
@@ -1681,335 +1748,84 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
     - time: 0.6666667
-      duration: 0.99999994
+      duration: 0.49999994
       angle: 0
       scale: 1
       style: 3
-      anchor: 0
+      anchor: 1
       offset: {x: 0, y: 0}
       alignBlade: 0
-      loop: 1
+      loop: 0
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 3
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 1.1666666
+      duration: 0.5
+      angle: 0
+      scale: 1
+      style: 3
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 3
+      tint: {r: 1, g: 1, b: 1, a: 1}
   - clip: {fileID: 7400000, guid: 9d9ce02d45e5f32478782abddab0c3ea, type: 2}
     runtime: 1
-    cues:
-    - time: 1.0625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 1.25
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 1.625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 1.8125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 2
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 2.375
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 2.5625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 2.75
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 3.125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 3.3125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 3.5
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 3.875
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 4.0625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 4.25
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 4.625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 4.8125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 5
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 5.375
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 5.5625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 5.75
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 6.125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 6.3125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 6.5
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 6.875
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
+    cues: []
   - clip: {fileID: 7400000, guid: 26bf1ef989072914c94713facca7c0a3, type: 2}
     runtime: 1
     cues:
@@ -2025,26 +1841,29 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
-      buffKind: 3
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 4
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: d994a3f3cad3c104ea047ff7432d563d, type: 3}
+        frames: []
+        columns: 20
+        fps: 28.571428
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
   - clip: {fileID: 7400000, guid: 957827805fb15e54280a92ea4fea2b06, type: 2}
     runtime: 1
     cues: []
   - clip: {fileID: 7400000, guid: 3b32d898e32f0a041ba6b52878b0e277, type: 2}
     runtime: 1
     cues:
-    - time: 0.9166667
-      duration: 0.25
-      angle: 0
-      scale: 0.8
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 0
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
     - time: 1
       duration: 0.5
       angle: 0
@@ -2057,14 +1876,117 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 0
+      duration: 0.46
+      angle: 0
+      scale: 1
+      style: 3
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: c3a97782d2e79fe488297cf3cc53922b, type: 3}
+        frames: []
+        columns: 16
+        fps: 80
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 3
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 0.46
+      duration: 0.46
+      angle: 0
+      scale: 1
+      style: 3
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: c3a97782d2e79fe488297cf3cc53922b, type: 3}
+        frames: []
+        columns: 16
+        fps: 80
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 3
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 0.92
+      duration: 0.16000003
+      angle: 0
+      scale: 1
+      style: 0
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: c3a97782d2e79fe488297cf3cc53922b, type: 3}
+        frames: []
+        columns: 16
+        fps: 80
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
   - clip: {fileID: 7400000, guid: 24294d8be732715479540e58823657d5, type: 2}
     runtime: 1
     cues: []
   - clip: {fileID: 7400000, guid: c4cdef8324b4da348a94d9746962d909, type: 2}
     runtime: 1
     cues:
-    - time: 1.28
+    - time: 1.5
       duration: 0.7
       angle: 0
       scale: 1
@@ -2076,7 +1998,23 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
-      buffKind: 3
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 4
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: bb71df4828aa6514ca935283d8ed81f3, type: 3}
+        frames: []
+        columns: 20
+        fps: 28.571428
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
     - time: 1.5
       duration: 0.22
       angle: 0
@@ -2089,51 +2027,173 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
   - clip: {fileID: 7400000, guid: 584857599fa9b8b408f59281ef30a8d2, type: 2}
     runtime: 1
     cues:
     - time: 0.6666667
       duration: 0.6666667
-      angle: 12.680383
+      angle: 0
       scale: 0.8
       style: 5
       anchor: 2
-      offset: {x: -0.5, y: 0.05}
+      offset: {x: 0, y: 0}
       alignBlade: 0
       loop: 1
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
-    - time: 0.75
-      duration: 0.22
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 1.8333334
+      duration: 0.6666666
+      angle: 0
+      scale: 0.8
+      style: 5
+      anchor: 2
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 1
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 3
+      duration: 0.66666675
+      angle: 0
+      scale: 0.8
+      style: 5
+      anchor: 2
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 1
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 4.1666665
+      duration: 0.666667
+      angle: 0
+      scale: 0.8
+      style: 5
+      anchor: 2
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 1
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 0}
+        frames: []
+        columns: 10
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 1
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 0.8333333
+      duration: 0.36666662
       angle: 0
       scale: 1
-      style: 2
+      style: 3
       anchor: 1
       offset: {x: 0, y: 0}
-      alignBlade: 1
+      alignBlade: 0
       loop: 0
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 50
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 3
+      tint: {r: 1, g: 1, b: 1, a: 1}
     - time: 1.8333334
-      duration: 0.6666666
-      angle: -12.680383
-      scale: 0.8
-      style: 5
-      anchor: 2
-      offset: {x: -0.5, y: 0.05}
-      alignBlade: 0
-      loop: 1
-      weaponSide: 0
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 1.875
-      duration: 0.22
+      duration: 0.20833337
       angle: 0
       scale: 1
       style: 0
@@ -2144,75 +2204,229 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
-    - time: 3
-      duration: 0.66666675
-      angle: 12.680383
-      scale: 0.8
-      style: 5
-      anchor: 2
-      offset: {x: -0.5, y: 0.05}
-      alignBlade: 0
-      loop: 1
-      weaponSide: 0
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 3.0833333
-      duration: 0.22
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 50
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 3.1666667
+      duration: 0.3666668
       angle: 0
       scale: 1
-      style: 2
+      style: 3
       anchor: 1
       offset: {x: 0, y: 0}
-      alignBlade: 1
+      alignBlade: 0
       loop: 0
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 50
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 3
+      tint: {r: 1, g: 1, b: 1, a: 1}
     - time: 4.1666665
-      duration: 0.666667
-      angle: 0
-      scale: 0.8
-      style: 5
-      anchor: 2
-      offset: {x: -0.5, y: 0.05}
-      alignBlade: 0
-      loop: 1
-      weaponSide: 0
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 4.25
-      duration: 0.22
+      duration: 0.16666698
       angle: 0
       scale: 1
-      style: 2
+      style: 3
       anchor: 1
       offset: {x: 0, y: 0}
-      alignBlade: 1
+      alignBlade: 0
       loop: 0
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 50
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 1
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 3
+      tint: {r: 1, g: 1, b: 1, a: 1}
   - clip: {fileID: 7400000, guid: 02cbac71e4d98d74d80b13b38c3e0603, type: 2}
     runtime: 1
     cues:
-    - time: 0.5
-      duration: 3.25
+    - time: 1.3333334
+      duration: 0.16666667
       angle: 0
-      scale: 0.8
-      style: 9
-      anchor: 0
+      scale: 1
+      style: 2
+      anchor: 1
       offset: {x: 0, y: 0}
       alignBlade: 0
-      loop: 1
+      loop: 0
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 40
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 1
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 2.0833333
+      duration: 0.16666667
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 40
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 1
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 2.5833333
+      duration: 0.16666667
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 40
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 1
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 3.0833333
+      duration: 0.16666667
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 40
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 1
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 3.5833333
+      duration: 0.16666667
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 40
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 1
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
   - clip: {fileID: 7400000, guid: 5019b94a61292814195d72e13488f97f, type: 2}
     runtime: 1
     cues:
@@ -2228,653 +2442,30 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
-      buffKind: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 4
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: d994a3f3cad3c104ea047ff7432d563d, type: 3}
+        frames: []
+        columns: 20
+        fps: 30.769232
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
   - clip: {fileID: 7400000, guid: 8af86a4fef079da4881829c9047c8429, type: 2}
-    runtime: 0
-    cues: []
-  - clip: {fileID: 7400000, guid: 1d11a9267a4483c46853e2203ef9a039, type: 2}
-    runtime: 0
-    cues: []
-  - clip: {fileID: 7400000, guid: a4e69510d3d83ee40b85957ed409509f, type: 2}
-    runtime: 0
-    cues: []
-  - clip: {fileID: 7400000, guid: bb2d1c2b3b5148140a5eb75e37946dcd, type: 2}
     runtime: 1
     cues:
-    - time: 1.0625
-      duration: 0.20833333
+    - time: 0
+      duration: 1.5
       angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 1.25
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 1.625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 1.8125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 2
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 2.375
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 2.5625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 2.75
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 3.125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 3.3125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 3.5
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 3.875
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 4.0625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 4.25
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 4.625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 4.8125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 5
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 5.375
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 5.5625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 5.75
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 6.125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 6.3125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 6.5
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 6.875
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-  - clip: {fileID: 7400000, guid: 78d529fe17d48f84fbf6ae13d5ce3dd8, type: 2}
-    runtime: 1
-    cues:
-    - time: 1.0625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 1.25
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 1.625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 1.8125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 2
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 2.375
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 2.5625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 2.75
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 3.125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 3.3125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 3.5
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 3.875
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 4.0625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 4.25
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 4.625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 4.8125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 5
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 5.375
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 5.5625
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 5.75
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 6.125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 6.3125
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 0
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 6.5
-      duration: 0.31666666
-      angle: 0
-      scale: 0.7
-      style: 3
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 0
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-    - time: 6.875
-      duration: 0.20833333
-      angle: 0
-      scale: 0.7
-      style: 2
-      anchor: 1
-      offset: {x: 0, y: 0}
-      alignBlade: 1
-      loop: 0
-      weaponSide: 1
-      backwards: 0
-      groundContact: 0
-      buffKind: 0
-  - clip: {fileID: 7400000, guid: 9d40467dc4dd2c84bae56d9c3e5188f6, type: 2}
-    runtime: 1
-    cues:
-    - time: 0.5
-      duration: 3.25
-      angle: 0
-      scale: 0.8
+      scale: 0.75
       style: 9
       anchor: 0
       offset: {x: 0, y: 0}
@@ -2883,7 +2474,241 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 2
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: 0a1c49437abd20642b4073aa66b5bd6d, type: 3}
+        frames: []
+        columns: 16
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+  - clip: {fileID: 7400000, guid: 1d11a9267a4483c46853e2203ef9a039, type: 2}
+    runtime: 1
+    cues:
+    - time: 0
+      duration: 2
+      angle: 0
+      scale: 0.75
+      style: 9
+      anchor: 0
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 1
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 2
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: 0a1c49437abd20642b4073aa66b5bd6d, type: 3}
+        frames: []
+        columns: 16
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+  - clip: {fileID: 7400000, guid: a4e69510d3d83ee40b85957ed409509f, type: 2}
+    runtime: 1
+    cues:
+    - time: 0
+      duration: 0.25
+      angle: 0
+      scale: 0.75
+      style: 9
+      anchor: 0
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 2
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: 0a1c49437abd20642b4073aa66b5bd6d, type: 3}
+        frames: []
+        columns: 16
+        fps: 24
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+  - clip: {fileID: 7400000, guid: bb2d1c2b3b5148140a5eb75e37946dcd, type: 2}
+    runtime: 1
+    cues: []
+  - clip: {fileID: 7400000, guid: 78d529fe17d48f84fbf6ae13d5ce3dd8, type: 2}
+    runtime: 1
+    cues: []
+  - clip: {fileID: 7400000, guid: 9d40467dc4dd2c84bae56d9c3e5188f6, type: 2}
+    runtime: 1
+    cues:
+    - time: 1.3333334
+      duration: 0.16666667
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
       buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 40
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 1
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 2.0833333
+      duration: 0.16666667
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 40
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 1
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 2.5833333
+      duration: 0.16666667
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 40
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 1
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 3.0833333
+      duration: 0.16666667
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 40
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 1
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
+    - time: 3.5833333
+      duration: 0.16666667
+      angle: 0
+      scale: 1
+      style: 2
+      anchor: 1
+      offset: {x: 0, y: 0}
+      alignBlade: 0
+      loop: 0
+      weaponSide: 0
+      backwards: 0
+      groundContact: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 0
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: f6d14937ff9161e4f824aac42bb84f0d, type: 3}
+        frames: []
+        columns: 10
+        fps: 40
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 1
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
   - clip: {fileID: 7400000, guid: f8eec5120e2daa1429c32734bc200b1b, type: 2}
     runtime: 1
     cues:
@@ -2899,7 +2724,23 @@ MonoBehaviour:
       weaponSide: 0
       backwards: 0
       groundContact: 0
-      buffKind: 0
+      groundOrigin: 0
+      motionOnly: 0
+      buffKind: 4
+      sheetOverride:
+        sheet: {fileID: 2800000, guid: d994a3f3cad3c104ea047ff7432d563d, type: 3}
+        frames: []
+        columns: 20
+        fps: 30.769232
+        scale: 1
+        offset: {x: 0, y: 0}
+        artFacesRight: 0
+        flipY: 0
+      overridePlane: 0
+      weaponBottom: 0
+      bladeRay: 0
+      plane: 0
+      tint: {r: 1, g: 1, b: 1, a: 1}
   runtimeEnabled: 1
   down:
     sheet: {fileID: 2800000, guid: 4c696c1001b33c943be90cb1f55f5d94, type: 3}
@@ -2947,18 +2788,12 @@ MonoBehaviour:
     artFacesRight: 1
     flipY: 0
   dash:
-    sheet: {fileID: 0}
-    frames:
-    - {fileID: 21300000, guid: d228300f31dd7b74ba6d3c5924d5990c, type: 3}
-    - {fileID: 21300000, guid: 6db9e40131646054595319fc5f9887a9, type: 3}
-    - {fileID: 21300000, guid: efa7b3fd5b91d704887329c1026d1579, type: 3}
-    - {fileID: 21300000, guid: 4a4c4ce2d85f70644bb986e5ef8df8d8, type: 3}
-    - {fileID: 21300000, guid: 044ab47ea57746047adc58fcf999bfe5, type: 3}
-    - {fileID: 21300000, guid: b004bf4185d1238489a4fe2599112d04, type: 3}
-    columns: 10
+    sheet: {fileID: 2800000, guid: 07c6a616ea5bd7348b3b97b9de5dc387, type: 3}
+    frames: []
+    columns: 8
     fps: 20
-    scale: 3
-    offset: {x: -0.3, y: 0}
+    scale: 0.85
+    offset: {x: 0, y: 0}
     artFacesRight: 0
     flipY: 0
   dust:
@@ -2966,8 +2801,8 @@ MonoBehaviour:
     frames: []
     columns: 8
     fps: 16
-    scale: 1.5
-    offset: {x: -0.3, y: 0.05}
+    scale: 0.65
+    offset: {x: 0, y: 0}
     artFacesRight: 0
     flipY: 0
   hit:
@@ -3346,7 +3181,10 @@ MonoBehaviour:
     - {x: 3.3065941, y: -0.5118641, z: 0}
     - {x: 3.2890625, y: -0.5050023, z: 0}
     windows:
-    - {x: 0.6666667, y: 1.6666666}
+    - {x: 0.25, y: 0.48333335}
+    - {x: 0.6666667, y: 1.1666666}
+    - {x: 1.1666666, y: 1.6666666}
+    reviewedWindows: 1
   - clip: {fileID: 7400000, guid: 3b32d898e32f0a041ba6b52878b0e277, type: 2}
     centers:
     - {x: 2.067805, y: -2.140058, z: 0}
@@ -3529,7 +3367,10 @@ MonoBehaviour:
     - {x: 3.2892458, y: -0.5099833, z: 0}
     - {x: 3.289063, y: -0.50499845, z: 0}
     windows:
-    - {x: 0, y: 0.9166667}
+    - {x: 0, y: 0.46}
+    - {x: 0.46, y: 0.92}
+    - {x: 0.92, y: 1.08}
+    reviewedWindows: 1
   - clip: {fileID: 7400000, guid: c4cdef8324b4da348a94d9746962d909, type: 2}
     centers:
     - {x: 2.289063, y: -0.50500023, z: 0}
@@ -3874,6 +3715,594 @@ MonoBehaviour:
     windows:
     - {x: 0.5, y: 1.25}
     - {x: 2.4166667, y: 3.0833333}
+    reviewedWindows: 0
+  - clip: {fileID: 7400000, guid: 584857599fa9b8b408f59281ef30a8d2, type: 2}
+    centers:
+    - {x: 2.289063, y: -0.50500023, z: 0}
+    - {x: 2.2974463, y: -0.5025841, z: 0}
+    - {x: 2.3195655, y: -0.4963103, z: 0}
+    - {x: 2.3544564, y: -0.48669177, z: 0}
+    - {x: 2.4010985, y: -0.47435147, z: 0}
+    - {x: 2.4601011, y: -0.4599108, z: 0}
+    - {x: 2.528378, y: -0.4445181, z: 0}
+    - {x: 2.6047475, y: -0.42899314, z: 0}
+    - {x: 2.687984, y: -0.41415775, z: 0}
+    - {x: 2.7778504, y: -0.40143418, z: 0}
+    - {x: 2.8717675, y: -0.39119574, z: 0}
+    - {x: 2.9684439, y: -0.38409683, z: 0}
+    - {x: 3.066595, y: -0.38071027, z: 0}
+    - {x: 3.165371, y: -0.3825782, z: 0}
+    - {x: 3.2629294, y: -0.38904077, z: 0}
+    - {x: 3.358153, y: -0.40026152, z: 0}
+    - {x: 3.450017, y: -0.4123856, z: 0}
+    - {x: 3.537529, y: -0.4169864, z: 0}
+    - {x: 3.6198425, y: -0.423482, z: 0}
+    - {x: 3.6963534, y: -0.4317451, z: 0}
+    - {x: 3.766609, y: -0.44159746, z: 0}
+    - {x: 3.829916, y: -0.45314142, z: 0}
+    - {x: 3.8864665, y: -0.46565068, z: 0}
+    - {x: 3.9362917, y: -0.47881714, z: 0}
+    - {x: 3.9795527, y: -0.49230835, z: 0}
+    - {x: 4.015981, y: -0.50573695, z: 0}
+    - {x: 4.046467, y: -0.5186244, z: 0}
+    - {x: 4.071433, y: -0.5305973, z: 0}
+    - {x: 4.0913224, y: -0.54128873, z: 0}
+    - {x: 4.1059656, y: -0.5500046, z: 0}
+    - {x: 4.116308, y: -0.55664134, z: 0}
+    - {x: 4.1225977, y: -0.5609003, z: 0}
+    - {x: 4.124927, y: -0.56228554, z: 0}
+    - {x: 4.1249266, y: -0.5622854, z: 0}
+    - {x: 4.1249266, y: -0.5622854, z: 0}
+    - {x: 4.1249266, y: -0.5622854, z: 0}
+    - {x: 4.1249266, y: -0.5622854, z: 0}
+    - {x: 4.1249266, y: -0.5622854, z: 0}
+    - {x: 4.1249266, y: -0.5622854, z: 0}
+    - {x: 4.1249266, y: -0.5622854, z: 0}
+    - {x: 4.1249266, y: -0.5622854, z: 0}
+    - {x: 4.1373663, y: -0.5145489, z: 0}
+    - {x: 4.138736, y: -0.39188427, z: 0}
+    - {x: 4.1262097, y: -0.20609319, z: 0}
+    - {x: 4.0959587, y: 0.099607766, z: 0}
+    - {x: 4.042415, y: 0.49531507, z: 0}
+    - {x: 3.9644728, y: 0.8642838, z: 0}
+    - {x: 3.8609748, y: 1.1705635, z: 0}
+    - {x: 3.7328086, y: 1.3886387, z: 0}
+    - {x: 3.5834596, y: 1.5176234, z: 0}
+    - {x: 3.4196382, y: 1.7029539, z: 0}
+    - {x: 3.249209, y: 1.9009191, z: 0}
+    - {x: 3.0815806, y: 2.0589795, z: 0}
+    - {x: 2.9321942, y: 2.1727958, z: 0}
+    - {x: 2.8091059, y: 2.2510343, z: 0}
+    - {x: 2.7228816, y: 2.297415, z: 0}
+    - {x: 2.6831474, y: 2.3144078, z: 0}
+    - {x: 2.6728606, y: 2.3144078, z: 0}
+    - {x: 2.660763, y: 2.3144078, z: 0}
+    - {x: 2.6470408, y: 2.3144078, z: 0}
+    - {x: 2.631904, y: 2.3144078, z: 0}
+    - {x: 2.6154268, y: 2.3144078, z: 0}
+    - {x: 2.598089, y: 2.3144078, z: 0}
+    - {x: 2.5801563, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.561904, y: 2.3144078, z: 0}
+    - {x: 2.1402729, y: 3.3655977, z: 0}
+    - {x: 2.4767716, y: 3.1534493, z: 0}
+    - {x: 3.1714988, y: 2.472835, z: 0}
+    - {x: 3.7858214, y: 1.2074602, z: 0}
+    - {x: 3.8698869, y: -0.44118536, z: 0}
+    - {x: 3.2818503, y: -2.087552, z: 0}
+    - {x: 2.3340387, y: -3.1934168, z: 0}
+    - {x: 1.502645, y: -3.7313688, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 1.1395361, y: -3.8701782, z: 0}
+    - {x: 4.124927, y: -0.5622866, z: 0}
+    - {x: 4.124927, y: -0.5622866, z: 0}
+    - {x: 4.124927, y: -0.5622866, z: 0}
+    - {x: 4.124927, y: -0.5622866, z: 0}
+    - {x: 4.124927, y: -0.5622866, z: 0}
+    - {x: 4.124927, y: -0.5622866, z: 0}
+    - {x: 4.124927, y: -0.5622866, z: 0}
+    - {x: 4.124927, y: -0.5622866, z: 0}
+    - {x: 4.124927, y: -0.5622866, z: 0}
+    - {x: 4.1311007, y: -0.47739983, z: 0}
+    - {x: 4.108575, y: -0.26116312, z: 0}
+    - {x: 4.038244, y: 0.062773466, z: 0}
+    - {x: 3.8968086, y: 0.54262775, z: 0}
+    - {x: 3.6582386, y: 1.1674254, z: 0}
+    - {x: 3.318623, y: 1.7914295, z: 0}
+    - {x: 2.8834882, y: 2.3631458, z: 0}
+    - {x: 2.3732092, y: 2.8387015, z: 0}
+    - {x: 1.8219545, y: 3.183395, z: 0}
+    - {x: 1.2706068, y: 3.390904, z: 0}
+    - {x: 0.7556542, y: 3.4724698, z: 0}
+    - {x: 0.3058722, y: 3.4546523, z: 0}
+    - {x: -0.048665047, y: 3.3754482, z: 0}
+    - {x: -0.3092041, y: 3.2779226, z: 0}
+    - {x: -0.4740907, y: 3.1979785, z: 0}
+    - {x: -0.5418979, y: 3.163517, z: 0}
+    - {x: -0.5521846, y: 3.163517, z: 0}
+    - {x: -0.5642823, y: 3.163517, z: 0}
+    - {x: -0.5780045, y: 3.163517, z: 0}
+    - {x: -0.59314144, y: 3.163517, z: 0}
+    - {x: -0.6096188, y: 3.163517, z: 0}
+    - {x: -0.62695646, y: 3.163517, z: 0}
+    - {x: -0.6448889, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: -0.6631415, y: 3.163517, z: 0}
+    - {x: 4.124927, y: -0.56228554, z: 0}
+    - {x: 4.1374235, y: -0.45917302, z: 0}
+    - {x: 4.1535616, y: -0.2248019, z: 0}
+    - {x: 4.149092, y: 0.07363537, z: 0}
+    - {x: 4.115941, y: 0.3693046, z: 0}
+    - {x: 4.0732884, y: 0.58208805, z: 0}
+    - {x: 4.0509005, y: 0.6695814, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.067126, y: 0.6769743, z: 0}
+    - {x: 4.085058, y: 0.6769743, z: 0}
+    - {x: 4.102396, y: 0.6769743, z: 0}
+    - {x: 4.1188736, y: 0.6769743, z: 0}
+    - {x: 4.1340103, y: 0.6769743, z: 0}
+    - {x: 4.1477327, y: 0.6769743, z: 0}
+    - {x: 4.15983, y: 0.6769743, z: 0}
+    - {x: 4.170117, y: 0.6769743, z: 0}
+    - {x: 4.1780825, y: 0.6769743, z: 0}
+    - {x: 4.183918, y: 0.6769743, z: 0}
+    - {x: 4.1875334, y: 0.6769743, z: 0}
+    - {x: 4.1888733, y: 0.6769743, z: 0}
+    - {x: 4.1875334, y: 0.6769743, z: 0}
+    - {x: 4.183918, y: 0.6769743, z: 0}
+    - {x: 4.1780825, y: 0.6769743, z: 0}
+    - {x: 4.170117, y: 0.6769743, z: 0}
+    - {x: 4.15983, y: 0.6769743, z: 0}
+    - {x: 4.1477327, y: 0.6769743, z: 0}
+    - {x: 4.1340103, y: 0.6769743, z: 0}
+    - {x: 4.1188736, y: 0.6769743, z: 0}
+    - {x: 4.102396, y: 0.6769743, z: 0}
+    - {x: 4.0850587, y: 0.6769743, z: 0}
+    - {x: 4.067126, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.0488734, y: 0.6769743, z: 0}
+    - {x: 4.048813, y: 0.67478764, z: 0}
+    - {x: 4.0485744, y: 0.66941494, z: 0}
+    - {x: 4.0479627, y: 0.6607331, z: 0}
+    - {x: 4.0466805, y: 0.64875317, z: 0}
+    - {x: 4.044259, y: 0.63293135, z: 0}
+    - {x: 4.040289, y: 0.61375636, z: 0}
+    - {x: 4.034271, y: 0.59119225, z: 0}
+    - {x: 4.02568, y: 0.5652275, z: 0}
+    - {x: 4.013806, y: 0.53534645, z: 0}
+    - {x: 3.9982502, y: 0.50214404, z: 0}
+    - {x: 3.9785154, y: 0.46573043, z: 0}
+    - {x: 3.9541423, y: 0.4262879, z: 0}
+    - {x: 3.92452, y: 0.38353813, z: 0}
+    - {x: 3.889526, y: 0.3383047, z: 0}
+    - {x: 3.8489323, y: 0.290943, z: 0}
+    - {x: 3.8026018, y: 0.24185795, z: 0}
+    - {x: 3.7503624, y: 0.19106916, z: 0}
+    - {x: 3.6924863, y: 0.13952236, z: 0}
+    - {x: 3.6291823, y: 0.087714076, z: 0}
+    - {x: 3.5607712, y: 0.036141872, z: 0}
+    - {x: 3.4877264, y: -0.014989696, z: 0}
+    - {x: 3.4106293, y: -0.06486773, z: 0}
+    - {x: 3.330113, y: -0.1130593, z: 0}
+    - {x: 3.2468905, y: -0.1591777, z: 0}
+    - {x: 3.1620822, y: -0.20301433, z: 0}
+    - {x: 3.0763073, y: -0.24411434, z: 0}
+    - {x: 2.9904377, y: -0.28226987, z: 0}
+    - {x: 2.9053595, y: -0.31734613, z: 0}
+    - {x: 2.8226876, y: -0.3492183, z: 0}
+    - {x: 2.742748, y: -0.37786645, z: 0}
+    - {x: 2.6664119, y: -0.40332827, z: 0}
+    - {x: 2.5945249, y: -0.42569035, z: 0}
+    - {x: 2.5290122, y: -0.44487908, z: 0}
+    - {x: 2.4696913, y: -0.46119028, z: 0}
+    - {x: 2.4172943, y: -0.47477973, z: 0}
+    - {x: 2.3725162, y: -0.485803, z: 0}
+    - {x: 2.337511, y: -0.49408314, z: 0}
+    - {x: 2.3115487, y: -0.5000106, z: 0}
+    - {x: 2.2952156, y: -0.50364745, z: 0}
+    - {x: 2.289063, y: -0.50500023, z: 0}
+    tips:
+    - {x: 3.289063, y: -0.50500035, z: 0}
+    - {x: 3.297446, y: -0.50181425, z: 0}
+    - {x: 3.3195617, y: -0.49350527, z: 0}
+    - {x: 3.3544383, y: -0.4806664, z: 0}
+    - {x: 3.401045, y: -0.46399882, z: 0}
+    - {x: 3.4599755, y: -0.44404578, z: 0}
+    - {x: 3.528129, y: -0.4222139, z: 0}
+    - {x: 3.6043098, y: -0.39940432, z: 0}
+    - {x: 3.6872754, y: -0.37651965, z: 0}
+    - {x: 3.7767699, y: -0.3549579, z: 0}
+    - {x: 3.8702042, y: -0.33529958, z: 0}
+    - {x: 3.9662755, y: -0.31827846, z: 0}
+    - {x: 4.0636907, y: -0.30454835, z: 0}
+    - {x: 4.1615887, y: -0.29568657, z: 0}
+    - {x: 4.25813, y: -0.29118273, z: 0}
+    - {x: 4.352197, y: -0.29128027, z: 0}
+    - {x: 4.442769, y: -0.29220575, z: 0}
+    - {x: 4.5288634, y: -0.28562272, z: 0}
+    - {x: 4.609646, y: -0.28103983, z: 0}
+    - {x: 4.684528, y: -0.27841026, z: 0}
+    - {x: 4.7530756, y: -0.27763388, z: 0}
+    - {x: 4.814629, y: -0.27895802, z: 0}
+    - {x: 4.8693995, y: -0.28168726, z: 0}
+    - {x: 4.9174457, y: -0.28559032, z: 0}
+    - {x: 4.9589596, y: -0.29041058, z: 0}
+    - {x: 4.9937296, y: -0.29595745, z: 0}
+    - {x: 5.022661, y: -0.30172592, z: 0}
+    - {x: 5.0462103, y: -0.3074165, z: 0}
+    - {x: 5.0648546, y: -0.3127376, z: 0}
+    - {x: 5.0784993, y: -0.31724203, z: 0}
+    - {x: 5.0880876, y: -0.32074785, z: 0}
+    - {x: 5.0938945, y: -0.3230295, z: 0}
+    - {x: 5.0960407, y: -0.32366708, z: 0}
+    - {x: 5.0960402, y: -0.32366684, z: 0}
+    - {x: 5.0960402, y: -0.32366684, z: 0}
+    - {x: 5.0960402, y: -0.32366684, z: 0}
+    - {x: 5.0960402, y: -0.32366684, z: 0}
+    - {x: 5.0960402, y: -0.32366684, z: 0}
+    - {x: 5.0960402, y: -0.32366684, z: 0}
+    - {x: 5.0960402, y: -0.32366684, z: 0}
+    - {x: 5.0960402, y: -0.32366684, z: 0}
+    - {x: 5.10586, y: -0.26551077, z: 0}
+    - {x: 5.099991, y: -0.11622363, z: 0}
+    - {x: 5.0749903, y: 0.10984412, z: 0}
+    - {x: 5.0261283, y: 0.46673805, z: 0}
+    - {x: 4.9464254, y: 0.9228263, z: 0}
+    - {x: 4.8349237, y: 1.3565392, z: 0}
+    - {x: 4.6905327, y: 1.7289842, z: 0}
+    - {x: 4.514842, y: 2.0118754, z: 0}
+    - {x: 4.3129168, y: 2.2016497, z: 0}
+    - {x: 4.0937243, y: 2.4416068, z: 0}
+    - {x: 3.8676705, y: 2.686734, z: 0}
+    - {x: 3.6470222, y: 2.883768, z: 0}
+    - {x: 3.4518871, y: 3.0271492, z: 0}
+    - {x: 3.2923207, y: 3.1265361, z: 0}
+    - {x: 3.1817608, y: 3.185914, z: 0}
+    - {x: 3.1324546, y: 3.2077851, z: 0}
+    - {x: 3.1221678, y: 3.2077851, z: 0}
+    - {x: 3.1100702, y: 3.2077851, z: 0}
+    - {x: 3.096348, y: 3.2077851, z: 0}
+    - {x: 3.081211, y: 3.2077851, z: 0}
+    - {x: 3.064734, y: 3.2077851, z: 0}
+    - {x: 3.0473962, y: 3.2077851, z: 0}
+    - {x: 3.0294635, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 3.0112112, y: 3.2077851, z: 0}
+    - {x: 2.399092, y: 4.331524, z: 0}
+    - {x: 2.8559859, y: 4.0787582, z: 0}
+    - {x: 3.8116086, y: 3.2411187, z: 0}
+    - {x: 4.6868234, y: 1.6412767, z: 0}
+    - {x: 4.8689356, y: -0.48480505, z: 0}
+    - {x: 4.1416125, y: -2.5982466, z: 0}
+    - {x: 2.9047518, y: -4.0145664, z: 0}
+    - {x: 1.7997708, y: -4.6862073, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 1.3131844, y: -4.854986, z: 0}
+    - {x: 5.0960407, y: -0.32366836, z: 0}
+    - {x: 5.0960407, y: -0.32366836, z: 0}
+    - {x: 5.0960407, y: -0.32366836, z: 0}
+    - {x: 5.0960407, y: -0.32366836, z: 0}
+    - {x: 5.0960407, y: -0.32366836, z: 0}
+    - {x: 5.0960407, y: -0.32366836, z: 0}
+    - {x: 5.0960407, y: -0.32366836, z: 0}
+    - {x: 5.0960407, y: -0.32366836, z: 0}
+    - {x: 5.0960407, y: -0.32366836, z: 0}
+    - {x: 5.094695, y: -0.21003103, z: 0}
+    - {x: 5.048981, y: 0.078890085, z: 0}
+    - {x: 4.9326887, y: 0.50995225, z: 0}
+    - {x: 4.7139897, y: 1.1190093, z: 0}
+    - {x: 4.3575673, y: 1.882226, z: 0}
+    - {x: 3.8605242, y: 2.6318717, z: 0}
+    - {x: 3.2334218, y: 3.2999206, z: 0}
+    - {x: 2.5079308, y: 3.8295853, z: 0}
+    - {x: 1.7348272, y: 4.179592, z: 0}
+    - {x: 0.97276187, y: 4.345518, z: 0}
+    - {x: 0.2725556, y: 4.348036, z: 0}
+    - {x: -0.32775933, y: 4.2282877, z: 0}
+    - {x: -0.7912507, y: 4.0451994, z: 0}
+    - {x: -1.1246836, y: 3.8567088, z: 0}
+    - {x: -1.3313227, y: 3.7129092, z: 0}
+    - {x: -1.4140525, y: 3.6527479, z: 0}
+    - {x: -1.4243393, y: 3.6527479, z: 0}
+    - {x: -1.4364369, y: 3.6527479, z: 0}
+    - {x: -1.4501591, y: 3.6527479, z: 0}
+    - {x: -1.465296, y: 3.6527479, z: 0}
+    - {x: -1.4817734, y: 3.6527479, z: 0}
+    - {x: -1.4991112, y: 3.6527479, z: 0}
+    - {x: -1.5170436, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: -1.5352962, y: 3.6527479, z: 0}
+    - {x: 5.0960407, y: -0.32366708, z: 0}
+    - {x: 5.1114073, y: -0.23255543, z: 0}
+    - {x: 5.1335454, y: -0.025723279, z: 0}
+    - {x: 5.1356688, y: 0.23693702, z: 0}
+    - {x: 5.1078734, y: 0.4960713, z: 0}
+    - {x: 5.0683184, y: 0.68166566, z: 0}
+    - {x: 5.0470095, y: 0.75771254, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0633206, y: 0.7641302, z: 0}
+    - {x: 5.081253, y: 0.7641302, z: 0}
+    - {x: 5.098591, y: 0.7641302, z: 0}
+    - {x: 5.1150684, y: 0.7641302, z: 0}
+    - {x: 5.130205, y: 0.7641302, z: 0}
+    - {x: 5.1439276, y: 0.7641302, z: 0}
+    - {x: 5.156025, y: 0.7641302, z: 0}
+    - {x: 5.1663117, y: 0.7641302, z: 0}
+    - {x: 5.1742773, y: 0.7641302, z: 0}
+    - {x: 5.180113, y: 0.7641302, z: 0}
+    - {x: 5.183728, y: 0.7641302, z: 0}
+    - {x: 5.185068, y: 0.7641302, z: 0}
+    - {x: 5.183728, y: 0.7641302, z: 0}
+    - {x: 5.180113, y: 0.7641302, z: 0}
+    - {x: 5.1742773, y: 0.7641302, z: 0}
+    - {x: 5.1663117, y: 0.7641302, z: 0}
+    - {x: 5.156025, y: 0.7641302, z: 0}
+    - {x: 5.1439276, y: 0.7641302, z: 0}
+    - {x: 5.130205, y: 0.7641302, z: 0}
+    - {x: 5.1150684, y: 0.7641302, z: 0}
+    - {x: 5.098591, y: 0.7641302, z: 0}
+    - {x: 5.0812535, y: 0.7641302, z: 0}
+    - {x: 5.0633206, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450683, y: 0.7641302, z: 0}
+    - {x: 5.0450234, y: 0.761765, z: 0}
+    - {x: 5.0448265, y: 0.7559171, z: 0}
+    - {x: 5.04428, y: 0.74647814, z: 0}
+    - {x: 5.0430856, y: 0.73347384, z: 0}
+    - {x: 5.040775, y: 0.71633637, z: 0}
+    - {x: 5.0369334, y: 0.6956116, z: 0}
+    - {x: 5.031059, y: 0.6712779, z: 0}
+    - {x: 5.022625, y: 0.6433393, z: 0}
+    - {x: 5.01092, y: 0.61126363, z: 0}
+    - {x: 4.9955416, y: 0.5756962, z: 0}
+    - {x: 4.97599, y: 0.53675896, z: 0}
+    - {x: 4.9518027, y: 0.49465173, z: 0}
+    - {x: 4.9223695, y: 0.44908965, z: 0}
+    - {x: 4.8875628, y: 0.40093508, z: 0}
+    - {x: 4.847154, y: 0.3505575, z: 0}
+    - {x: 4.8010035, y: 0.29837683, z: 0}
+    - {x: 4.7489386, y: 0.24441805, z: 0}
+    - {x: 4.691229, y: 0.18965504, z: 0}
+    - {x: 4.6280828, y: 0.13459924, z: 0}
+    - {x: 4.5598197, y: 0.07976097, z: 0}
+    - {x: 4.4869123, y: 0.025363863, z: 0}
+    - {x: 4.4099407, y: -0.027763352, z: 0}
+    - {x: 4.3295383, y: -0.079173476, z: 0}
+    - {x: 4.246419, y: -0.12846474, z: 0}
+    - {x: 4.161701, y: -0.17540136, z: 0}
+    - {x: 4.076005, y: -0.21952191, z: 0}
+    - {x: 3.990203, y: -0.26060373, z: 0}
+    - {x: 3.905182, y: -0.29849827, z: 0}
+    - {x: 3.822557, y: -0.33304134, z: 0}
+    - {x: 3.7426548, y: -0.3642187, z: 0}
+    - {x: 3.6663485, y: -0.39205223, z: 0}
+    - {x: 3.5944836, y: -0.41661498, z: 0}
+    - {x: 3.528987, y: -0.43778393, z: 0}
+    - {x: 3.469677, y: -0.4558705, z: 0}
+    - {x: 3.4172873, y: -0.47101521, z: 0}
+    - {x: 3.3725133, y: -0.48335913, z: 0}
+    - {x: 3.33751, y: -0.49266666, z: 0}
+    - {x: 3.3115487, y: -0.49935415, z: 0}
+    - {x: 3.2952156, y: -0.5034678, z: 0}
+    - {x: 3.289063, y: -0.50500035, z: 0}
+    windows:
+    - {x: 0.8333333, y: 1.1999999}
+    - {x: 1.8333334, y: 2.0416667}
+    - {x: 3.1666667, y: 3.5333335}
+    - {x: 4.1666665, y: 4.3333335}
+    reviewedWindows: 1
 --- !u!1 &7220668707781963686
 GameObject:
   m_ObjectHideFlags: 0

@@ -4,7 +4,24 @@ using UnityEngine;
 [ExecuteAlways, DisallowMultipleComponent, DefaultExecutionOrder(1100)]
 public sealed class BossRearWeaponSorting : MonoBehaviour
 {
-    [HideInInspector] public float active, front;
+    [HideInInspector] public float active, front, armFront;
+    SpriteRenderer[] rearArm;
+    bool wasArmFront;
+    int[] rearLayers, rearOrders;
+    void ApplyRearArm()
+    {
+        if(armFront<=.5f && !wasArmFront)return;
+        if(rearArm==null)
+        {
+            var parts=new System.Collections.Generic.List<SpriteRenderer>();
+            foreach(var r in GetComponentsInChildren<SpriteRenderer>(true))
+                if(r.name=="Shoulder_B" || r.name=="Forearm_B")parts.Add(r);
+            rearArm=parts.ToArray();rearLayers=new int[rearArm.Length];rearOrders=new int[rearArm.Length];
+            for(int i=0;i<rearArm.Length;i++){rearLayers[i]=rearArm[i].sortingLayerID;rearOrders[i]=rearArm[i].sortingOrder;}
+        }
+        for(int i=0;i<rearArm.Length;i++)Set(rearArm[i],armFront>.5f?SortingLayer.NameToID("Front"):rearLayers[i],armFront>.5f?handOrder-2+i:rearOrders[i]);
+        wasArmFront=armFront>.5f;
+    }
     [SerializeField] SpriteRenderer hand, weapon;
     [SerializeField] bool followExistingWeapon;
     [SerializeField, HideInInspector] int handLayer, weaponLayer, handOrder, weaponOrder;
@@ -31,10 +48,11 @@ public sealed class BossRearWeaponSorting : MonoBehaviour
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.update -= Preview;
 #endif
-        active=front=0; Apply();
+        active=front=armFront=0; Apply();
     }
     public void Apply()
     {
+        ApplyRearArm();
         bool action=active>.5f;
         int layer=followExistingWeapon && weapon!=null ? weapon.sortingLayerID : SortingLayer.NameToID(front>.5f?"Front":"Back");
         int bladeOrder=followExistingWeapon && weapon!=null ? weapon.sortingOrder : Mathf.Min(weaponOrder,handOrder-1);
@@ -64,7 +82,7 @@ public sealed class BossRearWeaponSorting : MonoBehaviour
     {
         if(this==null || !isActiveAndEnabled || Application.isPlaying) return;
         if(UnityEditor.AnimationMode.InAnimationMode()) { previewing=true; Apply(); }
-        else if(previewing) { previewing=false; active=front=0; Apply(); }
+        else if(previewing) { previewing=false; active=front=armFront=0; Apply(); }
     }
 #endif
 }

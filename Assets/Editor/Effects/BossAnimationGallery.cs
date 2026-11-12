@@ -15,6 +15,7 @@ public sealed class BossAnimationGallery : EditorWindow
     sealed class Entry
     {
         public int stage;public bool main;public Transform actorRoot;public BossAnimationPreviewAssets.EffectsPreview effects;public Animator animator;public AnimationClip[] clips;public string[] names;
+        public float orbitTime=-1;public Stage5OrbitSword orbit;public GameObject orbitTarget;public BossEffects orbitSource;
         public int index;public float time;public bool playing;public Vector3 displayScale;public Matrix4x4 fxMatrix;
         public float fxTime=float.NaN;public AnimationClip fxClip;public CombatFXScenePreview.GalleryFrame fxFrame;
         public AnimationClip Clip=>clips[index];
@@ -133,8 +134,10 @@ public sealed class BossAnimationGallery : EditorWindow
     }
     void BeginPreview(){if(ownsPreview)return;if(AnimationMode.InAnimationMode())AnimationMode.StopAnimationMode();restPoses.Clear();foreach(var e in entries)if(e.animator!=null)foreach(var t in e.animator.GetComponentsInChildren<Transform>(true))restPoses.Add(new RestPose{target=t,position=t.localPosition,rotation=t.localRotation,scale=t.localScale});
         foreach(var e in entries)e.displayScale=e.actorRoot.localScale;
-        BossClipEffectsSetup.EndPreview();CombatFXScenePreview.EndReview();CombatFXScenePreview.ExternalClockActive=true;AnimationMode.StartAnimationMode();ownsPreview=true;lastUpdate=EditorApplication.timeSinceStartup;}
-    public void StopPreview(){foreach(var e in entries){e.playing=false;ClearEffects(e);}if(ownsPreview&&AnimationMode.InAnimationMode())AnimationMode.StopAnimationMode();
+        BossClipEffectsSetup.EndPreview();CombatFXScenePreview.EndReview();CombatFXScenePreview.ExternalClockActive=true;Stage5MainBossPathPreview.ExternalClockActive=true;AnimationMode.StartAnimationMode();ownsPreview=true;lastUpdate=EditorApplication.timeSinceStartup;}
+    public void StopPreview(){foreach(var e in entries){e.playing=false;ClearOrbit(e);ClearEffects(e);}if(ownsPreview&&AnimationMode.InAnimationMode())AnimationMode.StopAnimationMode();
+        foreach(var e in entries)if(e.animator!=null)e.animator.GetComponent<Stage5MainBossPathPreview>()?.EndGalleryPreview();
+        Stage5MainBossPathPreview.ExternalClockActive=false;
         foreach(var p in restPoses)if(p.target!=null){p.target.localPosition=p.position;p.target.localRotation=p.rotation;p.target.localScale=p.scale;}restPoses.Clear();
         ownsPreview=false;CombatFXScenePreview.ExternalClockActive=false;SceneView.RepaintAll();}
     void RestartSampling(){var running=entries.Select(e=>e.playing).ToArray();StopPreview();BeginPreview();for(int i=0;i<entries.Count;i++)entries[i].playing=running[i];}
@@ -143,9 +146,60 @@ public sealed class BossAnimationGallery : EditorWindow
         e.fxFrame?.Dispose();e.fxFrame=null;e.fxTime=float.NaN;e.fxClip=null;
         e.effects?.Dispose();e.effects=null;
     }
+    static bool IsOrbit(Entry e)=>e.stage==5 && e.main && e.Clip.name.StartsWith("MainBoss5_skill1");
+    static void ClearOrbit(Entry e)
+    {
+        if(e.orbit!=null){e.orbit.Cancel();DestroyImmediate(e.orbit.gameObject);e.orbit=null;}
+        if(e.orbitTarget!=null)DestroyImmediate(e.orbitTarget);e.orbitTarget=null;e.orbitSource=null;e.orbitTime=-1;
+    }
+    void SampleOrbit(Entry e)
+    {
+        if(!IsOrbit(e)){ClearOrbit(e);return;}
+        bool seek=e.time<e.orbitTime || e.time-e.orbitTime>.15f;
+        if(seek)
+        {
+            Vector3? fixedTarget=e.orbitTarget!=null?(Vector3?)e.orbitTarget.transform.position:null;
+            ClearOrbit(e);
+            var path=e.animator.GetComponent<Stage5MainBossPathPreview>();
+            path?.EndGalleryPreview();
+            var scale=e.actorRoot.localScale;
+            // Reconstruct the same state as continuous playback when scrubbing or looping.
+            for(int frame=0;frame<=Mathf.CeilToInt(e.time*60);frame++)
+            {
+                float time=Mathf.Min(e.time,frame/60f);
+                e.Clip.SampleAnimation(e.animator.gameObject,time);
+                e.actorRoot.localScale=scale;path?.SampleForGallery();
+                SampleOrbitPose(e,time);
+                if(frame==0 && fixedTarget.HasValue)e.orbitTarget.transform.position=fixedTarget.Value;
+            }
+        }
+        else SampleOrbitPose(e,e.time);
+        e.orbitTime=e.time;
+    }
+    void SampleOrbitPose(Entry e,float time)
+    {
+        if(e.orbit==null)
+        {
+            // Transient preview host: keep AI/components out of the visual prefab and scene.
+            var host=new GameObject("Orbit Sword Gallery Preview"){hideFlags=HideFlags.HideAndDontSave};
+            SceneManager.MoveGameObjectToScene(host,e.actorRoot.gameObject.scene);
+            e.orbit=host.AddComponent<Stage5OrbitSword>();
+            e.orbitTarget=new GameObject("Orbit Sword Preview Target"){hideFlags=HideFlags.HideAndDontSave};
+            SceneManager.MoveGameObjectToScene(e.orbitTarget,e.actorRoot.gameObject.scene);
+            e.orbitSource=AssetDatabase.LoadAssetAtPath<GameObject>(BossAnimationPreviewAssets.SourcePath(5,true)).GetComponent<BossEffects>();
+            float scale=Mathf.Abs(e.actorRoot.lossyScale.x);
+            e.orbitTarget.transform.position=e.actorRoot.position+Vector3.right*3*scale;
+        }
+        e.orbit.transform.SetPositionAndRotation(e.actorRoot.position,e.actorRoot.rotation);
+        e.orbit.transform.localScale=e.actorRoot.lossyScale;
+        var blade=e.animator.GetComponentsInChildren<SpriteRenderer>(true).First(x=>x.name=="Sword");
+        e.orbit.effectsEnabled=showEffects;
+        e.orbit.SamplePreview(e.animator,blade.transform,e.orbitTarget.transform,time,
+            showEffects?e.orbitSource.horizontal:new MobEffects.Effect(),Mathf.Abs(e.actorRoot.lossyScale.x));
+    }
     void SampleEffects(Entry e)
     {
-        if(!showEffects){ClearEffects(e);return;}
+        if(IsOrbit(e) || !showEffects){ClearEffects(e);return;}
         if(e.fxClip==e.Clip && Mathf.Abs(e.fxTime-e.time)<.00001f && e.fxMatrix==e.actorRoot.localToWorldMatrix)return;
         e.fxFrame?.Dispose();e.fxFrame=null;
         if(e.effects==null)e.effects=new BossAnimationPreviewAssets.EffectsPreview(e.stage,e.main,e.actorRoot);
@@ -184,7 +238,7 @@ public sealed class BossAnimationGallery : EditorWindow
             }
         }}
         finally{AnimationMode.EndSampling();}
-        foreach(var e in entries)if(e.animator!=null)SampleEffects(e);
+        foreach(var e in entries)if(e.animator!=null){e.animator.GetComponent<Stage5MainBossPathPreview>()?.SampleForGallery();SampleOrbit(e);SampleEffects(e);}
         SceneView.RepaintAll();EditorApplication.QueuePlayerLoopUpdate();
     }
     void Tick()

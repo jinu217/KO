@@ -43,11 +43,13 @@ public sealed class MainBoss1SlashComparison : ScriptableObject
     public bool TryBasicSweep(bool horizontal,float age,Transform space,out BossSlashSweepVisual.SweepPose pose)
     {
         pose=default;if(basicAttackPoses==null || basicAttackPoses.Length<5 || space==null)return false;
-        float p=Mathf.Clamp(age,0,2),aspect=horizontal?.28f:1;
+        float p=Mathf.Clamp(age,0,2),aspect=horizontal?.42f:1;
         int a=horizontal?0:p<1?2:3,b=horizontal?1:a+1;
         float t=horizontal?p/2:Mathf.Clamp01(p-(a==2?0:1));
         var from=basicAttackPoses[a];var to=basicAttackPoses[b];
-        Vector2 av=from.tip-from.grip,bv=to.tip-to.grip;
+        Vector2 center=horizontal?Vector2.Lerp(from.grip,to.grip,.5f):Vector2.Lerp(from.grip,to.grip,t);
+        // Measure the finish from the same fixed center used to draw the arc.
+        Vector2 av=from.tip-from.grip,bv=to.tip-(horizontal?center:to.grip);
         float ar=av.magnitude;
         float br=new Vector2(bv.x,bv.y/aspect).magnitude;
         float aa=horizontal?180:a==2?90:Mathf.Atan2(av.y,av.x)*Mathf.Rad2Deg;
@@ -56,9 +58,9 @@ public sealed class MainBoss1SlashComparison : ScriptableObject
         float end=Mathf.Lerp(aa,ba,t);
         float sx=Mathf.Max(.001f,Mathf.Abs(space.lossyScale.x)),sy=Mathf.Abs(space.lossyScale.y);
         pose=new BossSlashSweepVisual.SweepPose{
-            center=space.TransformPoint(Vector2.Lerp(from.grip,to.grip,t)),
-            radius=Mathf.Lerp(ar,br,t)*sx,aspect=aspect*sy/sx,
-            start=horizontal?180:Mathf.Min(90,end+240),end=end};
+            center=space.TransformPoint(center),
+            radius=(horizontal?br:Mathf.Lerp(ar,br,t))*sx,aspect=aspect*sy/sx,
+            start=horizontal?180:Mathf.Min(90,end+240),end=horizontal?ba:end};
         return true;
     }
 

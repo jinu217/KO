@@ -10,17 +10,11 @@ public sealed class MainBoss1Skill1Slash : MonoBehaviour
     public static readonly Vector2 SweepReach=new Vector2(7.568068f,-2.732339f);
     public static readonly Vector2 SweepOuter=new Vector2(7.584104f,-4.196572f);
     public static readonly Vector2 SweepExit=new Vector2(6.218098f,-.437684f);
-    const int Columns=48,Rows=56;
     MobEffectInstance effect;
     SpriteRenderer sprite,blade;
-    SpriteRenderer[] characterParts;
-    Mesh mesh;
-    Material material;
     MeshRenderer view;
-    Vector2[] cellUV,uv;
     float frame;
     Transform motionSpace;
-    Vector3[] authoredVertices,limitedVertices;
     public int SheetFrame {get;private set;}
     public Renderer View=>view;
     public Vector3 StartTip {get;private set;}
@@ -57,82 +51,34 @@ public sealed class MainBoss1Skill1Slash : MonoBehaviour
     void Build(Transform space)
     {
         motionSpace=space;
-        var source=sprite.sprite;
-        var animator=blade.GetComponentInParent<Animator>();characterParts=animator!=null?animator.GetComponentsInChildren<SpriteRenderer>():new[]{blade};
-        cellUV=new Vector2[(Columns+1)*(Rows+1)];uv=new Vector2[cellUV.Length];var vertices=new Vector3[cellUV.Length];
-        var colors=new Color[cellUV.Length];var triangles=new int[Columns*Rows*6];
-        // Source slash_medium pivot: its ink travels from lower-left to upper-right.
-        // Map that travel to the sword's 23f starting edge, underneath the body, and
-        // the established visual exit. These are spatial shape anchors, not hit times.
-        // The cut ends at 25f; recovery poses never resize or extend this envelope.
-        const float aspect=.70f;Vector2 a=Tip23-Grip23,b=SweepExit-Grip23;
-        float start=Mathf.Atan2(a.y/aspect,a.x),end=Mathf.Atan2(b.y/aspect,b.x);
-        while(end<start)end+=Mathf.PI*2;
-        float r0=new Vector2(a.x,a.y/aspect).magnitude,r1=new Vector2(b.x,b.y/aspect).magnitude;
-        Vector2 stretched=SweepReach-Grip23;float r26=new Vector2(stretched.x,stretched.y/aspect).magnitude;
-        Vector2 peak=SweepOuter-Grip23;float rPeak=new Vector2(peak.x,peak.y/aspect).magnitude;
-        Vector2 center=new Vector2(20.5f/55,34.5f/79);
-        // Radii are expressed in source-cell width units so source pixels keep
-        // their shape, gaps and the detached flecks in the later sheet frames.
-        float sourceAspect=source.rect.height/source.rect.width;
-        bool linear=source.texture.name.Equals("sting",System.StringComparison.OrdinalIgnoreCase);
-        int k=0;
-        for(int y=0;y<=Rows;y++)for(int x=0;x<=Columns;x++)
-        {
-            Vector2 v=new Vector2(x/(float)Columns,y/(float)Rows);cellUV[k]=v;
-            Vector2 d=new Vector2(v.x-center.x,(v.y-center.y)*sourceAspect);
-            float angle=Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg;
-            float u=linear?v.x:(angle+139.604224f)/234.104224f;
-            float t=Mathf.Clamp01(u),r=t<.62f?Mathf.Lerp(r0,r26,Mathf.SmoothStep(0,1,t/.62f)):
-                t<.76f?Mathf.Lerp(r26,rPeak,Mathf.SmoothStep(0,1,(t-.62f)/.14f)):
-                Mathf.Lerp(rPeak,r1,Mathf.SmoothStep(0,1,(t-.76f)/.24f));
-            float theta=Mathf.LerpUnclamped(start,end,u);
-            float radial=linear?Mathf.Lerp(.68f,1.04f,v.y):d.magnitude/Mathf.Lerp(.48940925f,.67f,Mathf.SmoothStep(0,1,t));
-            Vector2 local=Grip23+new Vector2(Mathf.Cos(theta),Mathf.Sin(theta)*aspect)*r*radial;
-            vertices[k]=space.TransformPoint(local);colors[k++]=Color.white;
-        }
-        k=0;for(int y=0;y<Rows;y++)for(int x=0;x<Columns;x++)
-        {int i=y*(Columns+1)+x;triangles[k++]=i;triangles[k++]=i+Columns+1;triangles[k++]=i+1;triangles[k++]=i+1;triangles[k++]=i+Columns+1;triangles[k++]=i+Columns+2;}
-        transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);transform.localScale=Vector3.one;
         StartTip=space.TransformPoint(Tip23);
-        authoredVertices=new Vector3[vertices.Length];limitedVertices=new Vector3[vertices.Length];
-        for(int i=0;i<vertices.Length;i++)authoredVertices[i]=space.InverseTransformPoint(vertices[i]);
-        mesh=new Mesh{name="MainBoss1 finisher animated slash",hideFlags=HideFlags.DontSave};mesh.vertices=vertices;mesh.colors=colors;mesh.uv=uv;mesh.triangles=triangles;mesh.RecalculateBounds();
-        var child=new GameObject("Native slash sheet"){hideFlags=HideFlags.DontSave};child.transform.SetParent(transform,false); child.AddComponent<MeshFilter>().sharedMesh=mesh;view=child.AddComponent<MeshRenderer>();
-        material=new Material(Shader.Find("KO/BossPixelSlash")){mainTexture=source.texture,hideFlags=HideFlags.DontSave};view.sharedMaterial=material;
-        sprite.forceRenderingOff=true;
     }
     void LateUpdate(){Align();}
     void Align()
     {
-        if(effect==null || sprite==null || mesh==null)return;
+        if(effect==null || sprite==null || blade==null || motionSpace==null)return;
         float age=frame-24;
-        // 25f ends this cut. Recovery's 26f weapon stretch must not enlarge its trail.
-        Vector2 tip=frame<=25?(Vector2)motionSpace.InverseTransformPoint(BossWeaponSlashAttachment.WorldTip(blade)):new Vector2(1.2616f,.2458f);
+        SheetFrame=Mathf.Clamp(Mathf.FloorToInt(age<=1?1+age*2:3+(age-1)*6),0,9);
+        effect.SetManualFrame(SheetFrame);
         const float aspect=.70f;
-        Vector2 axis=tip-Grip23;axis.y/=aspect;
-        float limit=axis.magnitude,end=Mathf.Atan2(axis.y,axis.x)*Mathf.Rad2Deg;
-        while(end<180)end+=360;
-        for(int i=0;i<authoredVertices.Length;i++){
-            Vector2 d=(Vector2)authoredVertices[i]-Grip23;d.y/=aspect;
-            float angle=Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg;while(angle<170)angle+=360;
-            angle=Mathf.Min(angle,end)*Mathf.Deg2Rad;
-            Vector2 point=Grip23+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle)*aspect)*Mathf.Min(d.magnitude,limit);
-            limitedVertices[i]=motionSpace.TransformPoint(point);
-        }
-        mesh.vertices=limitedVertices;mesh.RecalculateBounds();
-        SheetFrame=Mathf.Clamp(Mathf.FloorToInt(age<=.8f?age*7.5f:6+(age-.8f)*(4/1.2f)),0,9);
-        effect.SetManualFrame(SheetFrame);sprite.forceRenderingOff=true;
-        var s=sprite.sprite;Rect rect=s.textureRect;var texture=s.texture;
-        for(int i=0;i<uv.Length;i++)uv[i]=new Vector2((rect.x+.5f+cellUV[i].x*(rect.width-1))/texture.width,(rect.y+.5f+cellUV[i].y*(rect.height-1))/texture.height);
-        mesh.uv=uv;
-        material.SetVector("_CellRect",new Vector4(rect.x/texture.width,rect.y/texture.height,rect.width/texture.width,rect.height/texture.height));
-        material.color=new Color(1,1,1,.9f*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(25.5f,26,frame))));
-        view.enabled=sprite.enabled;
-        int layer=blade.sortingLayerID,order=blade.sortingOrder-1;
-        foreach(var part in characterParts)
-        {if(part==null || !part.enabled || part.sprite==null)continue;int v=SortingLayer.GetLayerValueFromID(part.sortingLayerID),current=SortingLayer.GetLayerValueFromID(layer);if(v<current){layer=part.sortingLayerID;order=part.sortingOrder-1;}else if(v==current)order=Mathf.Min(order,part.sortingOrder-1);}
-        view.sortingLayerID=layer;view.sortingOrder=order;
+        Vector2 a=Tip23-Grip23,b=SweepExit-Grip23;
+        float start=Mathf.Atan2(a.y/aspect,a.x)*Mathf.Rad2Deg,end=Mathf.Atan2(b.y/aspect,b.x)*Mathf.Rad2Deg;
+        while(end<start)end+=360;
+        float sx=Mathf.Max(.001f,Mathf.Abs(motionSpace.lossyScale.x));
+        var pose=new BossSlashSweepVisual.SweepPose{
+            center=motionSpace.TransformPoint(Grip23),start=start,end=end,
+            radius=new Vector2(b.x,b.y/aspect).magnitude*sx,
+            aspect=aspect*Mathf.Abs(motionSpace.lossyScale.y)/sx};
+        // 25f is contact. Recovery must not stretch or drag the last sheet cells.
+        // The narrow edge-on sprite is foreshortening. Reach the authored finish
+        // instead of cutting the entire arc down to the loaded blade's radius.
+        float theta=end*Mathf.Deg2Rad;
+        Vector3 tip=pose.center+new Vector3(Mathf.Cos(theta)*Mathf.Sign(motionSpace.lossyScale.x),Mathf.Sin(theta)*pose.aspect,0)*pose.radius;
+        float reveal=Mathf.Clamp01((frame-23)/2);
+        float alpha=.9f*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(25.5f,26,frame)));
+        sprite.color=Color.white;
+        var visual=BossSlashSweepVisual.Draw(sprite,blade,BossSlashSweepVisual.Plane.Horizontal,
+            Mathf.Sign(motionSpace.lossyScale.x),alpha,pose:pose,reveal:reveal,horizontalSheet:true,limitingTip:tip,fitStingHead:true,horizontalDepth:.25f,horizontalForward:.05f);
+        view=visual!=null?visual.View as MeshRenderer:null;
     }
-    void OnDestroy(){if(Application.isPlaying){if(mesh!=null)Destroy(mesh);if(material!=null)Destroy(material);}else{if(mesh!=null)DestroyImmediate(mesh);if(material!=null)DestroyImmediate(material);}}
 }

@@ -401,7 +401,7 @@ public static class BossClipEffectsSetup
         foreach (var e in events)
         {
             string signal = e.stringParameter ?? "";
-            if (signal.EndsWith("Slam")) { Add(cues, S.Down, e.time); if(!main) Add(cues, S.Punch, e.time, .22f, A.Feet).scale = .65f; }
+            if (signal.EndsWith("Slam")) { Add(cues, S.Down, e.time); }
             else if (signal == "Skill3.FollowImpact" && main)
             {
                 Add(cues,S.Down,e.time-1f/12,.25f,A.Weapon).scale=.8f;

@@ -609,6 +609,27 @@ public static class MainBoss3_AnimGenerators
         // Aim the complete sword arm down toward the smaller player's torso.
         // Rotating at the shoulder retains the wrist, elbow and weapon attachment.
         p.angle[SB] -= 30f * stance;
+        float planted=stance*(1f-dash);
+        if(planted>0)
+        {
+            float extension=0;
+            foreach(float impact in impacts)
+            {
+                float attack=Smooth((t-(impact-.075f))/.075f);
+                float recover=1f-Smooth((t-(impact+.025f))/.12f);
+                extension=Mathf.Max(extension,attack*recover);
+            }
+            p.position[Body].y-=.24f*planted;
+            Foot(p,true,-.10f*planted,0);Foot(p,false,.35f*planted,0);
+            var arm=new Pose();
+            arm.position[Body]=p.position[Body];arm.angle[Body]=p.angle[Body];
+            Vector2 grip=World(p,Body)+new Vector2(Mathf.Lerp(.16f,1.05f,extension),.16f);
+            Solve(arm,SB,AB,HB,grip,-1);
+            p.angle[SB]=Mathf.LerpAngle(p.angle[SB],arm.angle[SB],planted);
+            p.angle[AB]=Mathf.LerpAngle(p.angle[AB],arm.angle[AB],planted);
+            float bladeWorld=Mathf.LerpAngle(WorldAngle(p,Sword),86f,planted);
+            p.angle[Sword]=bladeWorld-WorldAngle(p,HB);
+        }
         return p;
     }
     private static Pose RushRetreat(float t)
