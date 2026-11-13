@@ -539,6 +539,35 @@ public class PlayerController : MonoBehaviour, IDamageable
     [Header("명상")]
     private bool isMeditating;
     private Coroutine meditatingRoutine;
+    private static readonly int AnimMeditationStart = Animator.StringToHash("Base Layer.Player_MeditationStart");
+    private static readonly int AnimPlayerIdle = Animator.StringToHash("Base Layer.Player_Idle");
+
+    private void SetMeditationAnimation(bool active, bool immediate = false)
+    {
+        if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null) return;
+        if (HasPlungeParameter("IsMeditating", AnimatorControllerParameterType.Bool))
+            animator.SetBool("IsMeditating", active);
+        if (active)
+        {
+            if (animator.HasState(0, AnimMeditationStart))
+                animator.CrossFadeInFixedTime(AnimMeditationStart, .08f, 0);
+            return;
+        }
+        var state = animator.GetCurrentAnimatorStateInfo(0);
+        bool preparing = (state.fullPathHash == AnimMeditationStart && state.normalizedTime < .8f) ||
+            (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).fullPathHash == AnimMeditationStart);
+        bool inMeditation = state.IsTag("Meditation") ||
+            (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).IsTag("Meditation"));
+        // Releasing a short tap must not jump to the fully lowered exit pose.
+        // Movement and damage take control immediately instead of waiting to stand up.
+        if ((immediate || preparing) && inMeditation && animator.HasState(0, AnimPlayerIdle))
+            animator.CrossFadeInFixedTime(AnimPlayerIdle, .08f, 0);
+    }
+
+    private void OnDisable()
+    {
+        StopMeditating(true);
+    }
 
     // -------------------- 범위 시각화 --------------------
     [Header("범위 시각화")]
@@ -637,6 +666,8 @@ public class PlayerController : MonoBehaviour, IDamageable
         // 지면 체크(일반 지면 + 점프스루 발판)
         Collider2D groundCollider = FindGroundCollider();
         isGrounded = groundCollider != null;
+        if (isMeditating && !isGrounded)
+            StopMeditating(true);
 
         if (isGrounded && groundCollider.TryGetComponent<SpriteRenderer>(out SpriteRenderer gSr))
             currentGroundOrder = gSr.sortingOrder;
@@ -759,11 +790,14 @@ public class PlayerController : MonoBehaviour, IDamageable
 
             if (meditationMoveInput.sqrMagnitude > 0.01f)
             {
-                StopMeditating();
+                StopMeditating(true);
+                // Continue through normal movement processing with this same input.
             }
-
-            moveInput = Vector2.zero;
-            return;
+            else
+            {
+                moveInput = Vector2.zero;
+                return;
+            }
         }
 
         if (isKeyboardControlPaused)
@@ -1226,7 +1260,8 @@ public class PlayerController : MonoBehaviour, IDamageable
                 !TutorialManager.Instance.CanUseExtraAction())
                 return;
 
-            if (isKeyboardControlPaused ||
+            if (isGameOver || !isGrounded || attackMovementLocked || isDownJumping ||
+                isKeyboardControlPaused ||
                 isDashing ||
                 isKnockback ||
                 isMoveDelayed ||
@@ -1262,6 +1297,14 @@ public class PlayerController : MonoBehaviour, IDamageable
             yield break;
         }
 
+        // Recheck after the interaction frame: damage, death, or leaving the floor
+        // must not start a pending meditation.
+        if (isGameOver || !isGrounded || isKnockback || isDashing || attackMovementLocked ||
+            isDownJumping || isMoveDelayed || isKeyboardControlPaused || isInventoryOpen || ChestRewardPanel.IsAnyOpen)
+        {
+            meditatingRoutine = null;
+            yield break;
+        }
         //============== 명상 시작 ==============
         yield return MeditatingRoutine();
     }
@@ -1269,6 +1312,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     private IEnumerator MeditatingRoutine()
     {
         isMeditating = true;
+        SetMeditationAnimation(true);
         moveInput = Vector2.zero;
 
         if (rb != null)
@@ -1292,12 +1336,13 @@ public class PlayerController : MonoBehaviour, IDamageable
         StopMeditating();
     }
 
-    private void StopMeditating()
+    private void StopMeditating(bool immediate = false)
     {
         if (!isMeditating && meditatingRoutine == null)
             return;
 
         isMeditating = false;
+        SetMeditationAnimation(false, immediate);
 
         if (playerStatus != null)
             playerStatus.isMeditating = false;
@@ -1545,8 +1590,8 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         if (isGameOver || isDashing) return 0f;
         if (applyIFrame && isDamageInvincible) return 0f;
-        if (isMeditating)
-            StopMeditating();
+        if (isMeditating || meditatingRoutine != null)
+            StopMeditating(true);
 
         float defenseRate = stats.defense / (stats.defense + 100f);
         float finalDamage = Mathf.Max(damage * 0.2f, damage * (1f - defenseRate));
@@ -1703,6 +1748,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         if (isGameOver) return;
         isGameOver = true;
+        StopMeditating(true);
         //============== 보스 HP바 즉시 숨기기 ==============
         if (MainBossHealthUI.Instance != null)
             MainBossHealthUI.Instance.HideImmediate();
