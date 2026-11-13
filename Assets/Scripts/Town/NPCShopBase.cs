@@ -7,6 +7,13 @@ public abstract class NPCShopBase : MonoBehaviour
 {
     private static NPCShopBase activeShop;
 
+    [Header("Interaction Prompt")]
+    [SerializeField] private Sprite interactionPromptSprite;
+    [SerializeField, Min(0.01f)] private float interactionPromptHeight = 0.6f;
+    [SerializeField, Min(0f)] private float interactionPromptHeadGap = 0.2f;
+    private SpriteRenderer interactionPrompt;
+    private SpriteRenderer npcRenderer;
+
     [Header("Common Shop UI")]
     [Tooltip("상점 패널")]
     [SerializeField] protected GameObject shopPanel;
@@ -45,11 +52,76 @@ public abstract class NPCShopBase : MonoBehaviour
     protected virtual void Awake()
     {
         GetComponent<Collider2D>().isTrigger = true;
+        CreateInteractionPrompt();
         if (shopPanel != null)
         {
             CacheAnimatedPanelChildren();
             shopPanel.SetActive(false);
         }
+    }
+
+    private void CreateInteractionPrompt()
+    {
+        string sceneName = gameObject.scene.name;
+        if (sceneName != "Town_0" && sceneName != "Town_N")
+            return;
+
+#if UNITY_EDITOR
+        if (interactionPromptSprite == null)
+        {
+            foreach (var asset in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(
+                "Assets/Sprites/설정창/키보드키/키보드키 T.png"))
+            {
+                if (asset is Sprite sprite)
+                {
+                    interactionPromptSprite = sprite;
+                    break;
+                }
+            }
+        }
+#endif
+        if (interactionPromptSprite == null)
+            return;
+
+        npcRenderer = GetComponentInChildren<SpriteRenderer>();
+        var promptObject = new GameObject("Shop Interaction Prompt");
+        promptObject.transform.SetParent(transform, false);
+        interactionPrompt = promptObject.AddComponent<SpriteRenderer>();
+        interactionPrompt.sprite = interactionPromptSprite;
+        if (npcRenderer != null)
+        {
+            interactionPrompt.sortingLayerID = npcRenderer.sortingLayerID;
+            interactionPrompt.sortingOrder = npcRenderer.sortingOrder + 10;
+        }
+        promptObject.SetActive(false);
+    }
+
+    private void LateUpdate()
+    {
+        if (interactionPrompt == null)
+            return;
+
+        bool visible = playerColliderCount > 0 && playerInput != null &&
+            activeShop == null && !IsPlayerInventoryOpen();
+        interactionPrompt.gameObject.SetActive(visible);
+        if (!visible)
+            return;
+
+        // Use world bounds so NPC scale and sprite pivots do not affect head placement.
+        Bounds bounds = npcRenderer != null ? npcRenderer.bounds : GetComponent<Collider2D>().bounds;
+        Transform promptTransform = interactionPrompt.transform;
+        promptTransform.rotation = Quaternion.identity;
+        Vector3 parentScale = transform.lossyScale;
+        float scale = interactionPromptHeight / interactionPromptSprite.bounds.size.y;
+        promptTransform.localScale = new Vector3(
+            scale / Mathf.Max(Mathf.Abs(parentScale.x), 0.0001f) * Mathf.Sign(parentScale.x),
+            scale / Mathf.Max(Mathf.Abs(parentScale.y), 0.0001f) * Mathf.Sign(parentScale.y), 1f);
+        Vector3 position = new Vector3(bounds.center.x,
+            bounds.max.y + interactionPromptHeadGap + interactionPromptHeight * 0.5f,
+            transform.position.z);
+        // Account for sprites whose pivot is not centered.
+        position -= promptTransform.TransformVector(interactionPromptSprite.bounds.center);
+        promptTransform.position = position;
     }
 
     private void Update()
@@ -324,5 +396,8 @@ public abstract class NPCShopBase : MonoBehaviour
     protected virtual void OnDisable()
     {
         CloseShop();
+        playerColliderCount = 0;
+        if (interactionPrompt != null)
+            interactionPrompt.gameObject.SetActive(false);
     }
 }
