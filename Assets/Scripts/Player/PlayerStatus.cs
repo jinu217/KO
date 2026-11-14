@@ -38,8 +38,16 @@ public class PlayerStatus : MonoBehaviour
     public float spRecoverySpeed = 1.5f;
     [Tooltip("C 구간 :: SP 자연 회복량 추가 배율")]
     public float feverSpRecoveryMultiplier = 1.75f;
-    [Tooltip("명상 SP 자연 회복량 추가 배율")]
-    public float meditationSpRecoveryMultiplier = 2.25f;
+    [Tooltip("명상 중 SP 회복량 배율 (1 = BPM 감소 속도와 동일)")]
+    public float meditationSpRecoveryScale = 1f;
+
+    // ★ 추가: 명상 SP 회복 가속 설정 (BPM 가속과 별도로 조절 가능)
+    [Tooltip("명상 시작 후 SP 회복이 빨라지기 전 대기 시간")]
+    public float meditationSpDelay = 1.2f;
+    [Tooltip("SP 회복 속도가 일반 회복에서 명상 최대 속도까지 올라가는 시간")]
+    public float meditationSpRampTime = 1.5f;
+    private float meditationSpTimer = 0f;
+
     [Tooltip("일반 몬스터 1마리 적중 시 회복 SP")]
     public float attackSpGainSingle = 1.25f;
     [Tooltip("일반 몬스터 2마리 이상 적중 시 회복 SP")]
@@ -171,6 +179,7 @@ public class PlayerStatus : MonoBehaviour
     {
         HandleExhaustion();
         HandleBPMDecrease();
+        UpdateMeditationSpTimer();   // ★ 추가
         RecoverSP();
     }
 
@@ -190,15 +199,73 @@ public class PlayerStatus : MonoBehaviour
             currentHp = maxHp;
     }
 
+    //============== 명상 BPM 램프 값 (0 → 1) ==============
+    // 명상 시작 후 대기 시간 동안은 0, 이후 램프 시간에 걸쳐 부드럽게 1까지 증가
+    private float GetMeditationRamp()
+    {
+        if (!isMeditating || meditationBpmTimer < meditationBpmDelay)
+            return 0f;
+
+        float rampElapsed = meditationBpmTimer - meditationBpmDelay;
+        float rampT = Mathf.Clamp01(rampElapsed / Mathf.Max(0.0001f, meditationBpmRampTime));
+
+        return Mathf.SmoothStep(0f, 1f, rampT);
+    }
+
+    //============== 명상 SP 타이머 ==============
+    // ★ 추가: 명상 중에만 시간이 흐르고, 명상이 끝나면 초기화
+    // BPM 타이머와 분리되어 있어 BPM 고정 포션/탈진 중에도 정상 동작
+    private void UpdateMeditationSpTimer()
+    {
+        if (isMeditating)
+            meditationSpTimer += Time.deltaTime;
+        else
+            meditationSpTimer = 0f;
+    }
+
+    //============== 명상 SP 램프 값 (0 → 1) ==============
+    // ★ 추가: 대기 시간 동안 0, 이후 램프 시간에 걸쳐 부드럽게 1까지 증가
+    private float GetMeditationSpRamp()
+    {
+        if (!isMeditating || meditationSpTimer < meditationSpDelay)
+            return 0f;
+
+        float rampElapsed = meditationSpTimer - meditationSpDelay;
+        float rampT = Mathf.Clamp01(rampElapsed / Mathf.Max(0.0001f, meditationSpRampTime));
+
+        return Mathf.SmoothStep(0f, 1f, rampT);
+    }
+
+    //============== 명상 중 SP 회복 최대 속도 ==============
+    // 램프가 끝났을 때의 속도 = (기본 BPM 감소 + 명상 BPM 감소) × scale
+    private float GetMeditationSpTargetRate()
+    {
+        float decayMultiplier = CurrentBpmRank == BpmRank.C ? feverBpmDecayMultiplier : 1f;
+
+        return (bpmDecreaseSpeed * decayMultiplier + meditateDecreaseSpeed)
+             * meditationSpRecoveryScale;
+    }
+
+    //============== SP 자연 회복 ==============
     private void RecoverSP()
     {
         if (currentSp < maxSp)
         {
+            // 일반 회복 속도 (C 구간 배율 포함)
             float recoveryMultiplier = CurrentBpmRank == BpmRank.C ? feverSpRecoveryMultiplier : 1f;
-            if (isMeditating)
-                recoveryMultiplier *= meditationSpRecoveryMultiplier;
+            float recoverPerSecond = spRecoverySpeed * recoveryMultiplier;
 
-            currentSp += spRecoverySpeed * recoveryMultiplier * Time.deltaTime;
+            // 명상 중: 일반 회복 속도에서 최대 속도까지 점진적으로 증가
+            if (isMeditating)
+            {
+                recoverPerSecond = Mathf.Lerp(
+                    recoverPerSecond,
+                    GetMeditationSpTargetRate(),
+                    GetMeditationSpRamp()
+                );
+            }
+
+            currentSp += recoverPerSecond * Time.deltaTime;
 
             if (currentSp > maxSp)
                 currentSp = maxSp;
@@ -300,25 +367,9 @@ public class PlayerStatus : MonoBehaviour
         {
             meditationBpmTimer += Time.deltaTime;
 
-            // 명상 시작 후 잠시 대기
-            if (meditationBpmTimer >= meditationBpmDelay)
-            {
-                float rampElapsed =
-                    meditationBpmTimer - meditationBpmDelay;
-
-                float rampT =
-                    Mathf.Clamp01(
-                        rampElapsed / meditationBpmRampTime
-                    );
-
-                // 0 → 1로 부드럽게 증가
-                float meditationMultiplier =
-                    Mathf.SmoothStep(0f, 1f, rampT);
-
-                ReduceBPMOverTime(
-                    meditateDecreaseSpeed * meditationMultiplier
-                );
-            }
+            ReduceBPMOverTime(
+                meditateDecreaseSpeed * GetMeditationRamp()
+            );
         }
         else
         {
