@@ -27,6 +27,17 @@ public sealed class UIAudioLibrary : ScriptableObject
     }
 
     public AudioClip titleBGM;
+    public AudioClip tutorialBGM;
+    public AudioClip townBGM;
+    public AudioClip stage1FieldBGM;
+    public AudioClip stage1MidBossBGM;
+    public AudioClip stage1MainBossBGM;
+    public AudioClip stage2FieldBGM;
+    public AudioClip stage2MidBossBGM;
+    public AudioClip stage2MainBossBGM;
+    public AudioClip stage3FieldBGM;
+    public AudioClip stage3MidBossBGM;
+    public AudioClip stage3MainBossBGM;
     public AudioMixer mixer;
     public AudioMixerGroup bgmGroup;
     public AudioMixerGroup sfxGroup;
