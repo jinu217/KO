@@ -12,11 +12,18 @@ public class CoinReward : MonoBehaviour
     [Tooltip("코인 1개당 가치 (보상 5, 이 값이 1이면 코인 5개 드롭)")]
     [SerializeField] private int valuePerPickup = 1;
 
-    [Tooltip("한 번에 떨어지는 최대 코인 개수 (너무 많아지는 것 방지)")]
+    [Tooltip("합쳐진 뒤 한 번에 떨어지는 최대 드롭 개수 (너무 많아지는 것 방지)")]
     [SerializeField] private int maxPickupCount = 10;
 
     [Tooltip("코인이 튀어나오는 위치 보정")]
     [SerializeField] private Vector2 spawnOffset = new Vector2(0f, 0.3f);
+
+    [Header("코인 합치기")]
+    [Tooltip("코인이 이 개수 이상이면 이 개수만큼 묶어서 큰 코인 1개로 드롭")]
+    [SerializeField] private int mergeCount = 10;
+
+    [Tooltip("합쳐진 큰 코인의 크기 배율")]
+    [SerializeField] private float bigCoinScale = 1.5f;
 
     [Header("튀어오르는 힘")]
     [SerializeField] private float popForceX = 2.5f;
@@ -49,32 +56,68 @@ public class CoinReward : MonoBehaviour
         rewarded = true;
 
         int safeValue = Mathf.Max(1, valuePerPickup);
+        int safeMerge = Mathf.Max(2, mergeCount);
+        int safeMax = Mathf.Max(1, maxPickupCount);
 
-        // 필요한 코인 개수 (올림), 최대 개수 제한
+        // 1) 필요한 코인 개수 (올림)
         int count = Mathf.CeilToInt((float)coinAmount / safeValue);
-        count = Mathf.Min(count, Mathf.Max(1, maxPickupCount));
 
-        // 총합이 모자라지 않도록 균등 분배 + 나머지는 앞 코인에 1씩 추가
-        int baseValue = coinAmount / count;
-        int remainder = coinAmount % count;
+        // 2) [추가] safeMerge개 단위로 큰 코인 1개로 합침, 나머지는 일반 코인
+        int bigCount = count / safeMerge;
+        int smallCount = count % safeMerge;
+
+        // 3) 합친 뒤 드롭 개수가 최대치를 넘으면 제한 (큰 코인 우선 유지)
+        if (bigCount + smallCount > safeMax)
+        {
+            bigCount = Mathf.Min(bigCount, safeMax);
+            smallCount = safeMax - bigCount;
+        }
+
+        // 4) 총합이 모자라지 않도록 분배
+        //    일반 코인 = 1칸, 큰 코인 = safeMerge칸으로 계산해서 가치를 나눔
+        int totalWeight = bigCount * safeMerge + smallCount;
+        int baseValue = coinAmount / totalWeight;
+        int remainder = coinAmount % totalWeight;
 
         Vector2 origin = (Vector2)transform.position + spawnOffset;
 
-        for (int i = 0; i < count; i++)
+        // 5) 큰 코인 먼저 생성
+        for (int i = 0; i < bigCount; i++)
         {
-            int value = baseValue + (i < remainder ? 1 : 0);
+            int extra = Mathf.Min(remainder, safeMerge);
+            remainder -= extra;
 
-            CoinPickup coin = Instantiate(coinPickupPrefab, origin, Quaternion.identity);
+            int value = baseValue * safeMerge + extra;
 
-            Vector2 force = new Vector2(
-                Random.Range(-popForceX, popForceX),
-                Random.Range(popForceYMin, popForceYMax)
-            );
-
-            coin.Init(value, force);
+            SpawnCoin(value, origin, bigCoinScale);
         }
 
-        Debug.Log($"[{name}] 코인 드롭: 총 {coinAmount} ({count}개)");
+        // 6) 일반 코인 생성
+        for (int i = 0; i < smallCount; i++)
+        {
+            int extra = Mathf.Min(remainder, 1);
+            remainder -= extra;
+
+            int value = baseValue + extra;
+
+            SpawnCoin(value, origin, 1f);
+        }
+
+        Debug.Log($"[{name}] 코인 드롭: 총 {coinAmount} (큰 코인 {bigCount}개 + 일반 코인 {smallCount}개)");
+    }
+
+    //============== 코인 1개 생성 ==============
+
+    private void SpawnCoin(int value, Vector2 origin, float scale)
+    {
+        CoinPickup coin = Instantiate(coinPickupPrefab, origin, Quaternion.identity);
+
+        Vector2 force = new Vector2(
+            Random.Range(-popForceX, popForceX),
+            Random.Range(popForceYMin, popForceYMax)
+        );
+
+        coin.Init(value, force, scale);
     }
 
     //============== 예외 처리: 바로 지급 ==============

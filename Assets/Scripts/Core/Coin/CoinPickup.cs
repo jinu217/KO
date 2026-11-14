@@ -83,12 +83,17 @@ public class CoinPickup : MonoBehaviour
     }
 
     // CoinReward에서 생성 직후 호출
-    public void Init(int coinValue, Vector2 popForce)
+    // [변경] sizeMultiplier 추가 (기본값 1 → 기존 호출 코드 그대로 사용 가능)
+    public void Init(int coinValue, Vector2 popForce, float sizeMultiplier = 1f)
     {
         value = coinValue;
 
         if (rb == null)
             rb = GetComponent<Rigidbody2D>();
+
+        // [추가] 크기 배율 적용 (콜라이더도 같이 커짐)
+        if (!Mathf.Approximately(sizeMultiplier, 1f))
+            transform.localScale *= sizeMultiplier;
 
         rb.linearVelocity = Vector2.zero;
         rb.AddForce(popForce, ForceMode2D.Impulse);
