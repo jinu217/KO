@@ -49,13 +49,19 @@ public class CurrencyManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
+            Destroy(this);
             return;
         }
 
         Instance = this;
 
-        DontDestroyOnLoad(gameObject);
+        // This component belongs to the scene's player. SaveData owns persistent currency.
+        // Keeping the player alive here would duplicate it on the next scene.
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     void Start()

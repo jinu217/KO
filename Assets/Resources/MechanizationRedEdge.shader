@@ -25,13 +25,11 @@ Shader "UI/MechanizationRedEdge"
                 float2 p=abs(i.uv*2-1);
                 // Rounded rectangular contours soften all four inner corners.
                 float edge=pow(pow(p.x,8)+pow(p.y,8),.125);
-                // A wide feather removes the visible inside/outside seam.
-                // At full mechanization it still reaches the center at full alpha.
-                float midpoint=lerp(1.075,-.55,saturate(_Progress));
-                float t=saturate((edge-midpoint+.55)/1.1);
+                // Match the resting BPM border; equipment increases opacity, never covers the center.
+                float t=saturate((edge-.58)/.42);
                 float mask=t*t*t*(t*(t*6-15)+10);
                 fixed4 result=i.color;
-                result.a*=mask*smoothstep(0,.2,_Progress);
+                result.a*=mask;
                 return result;
             }
             ENDCG

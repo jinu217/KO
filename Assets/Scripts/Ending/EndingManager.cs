@@ -225,12 +225,12 @@ public class EndingManager : MonoBehaviour
         else if (heroineAlive && !lastBossAlive)
         {
             //============== 생존 / 사망 ==============
-            if (machineCount <= 4) return EndingType.NormalEnding1; // 0~4개
+            if (machineCount <= 4) return EndingType.NormalEnding2; // 영애 생존, 형 사망: OBEDIENCE
         }
         else if (!heroineAlive && lastBossAlive)
         {
             //============== 사망 / 생존 ==============
-            if (machineCount <= 2) return EndingType.NormalEnding2; // 0~2개
+            if (machineCount <= 2) return EndingType.NormalEnding1; // 영애 사망, 형 생존: SECLUSION
             if (machineCount == 3) return EndingType.HiddenEnding;  // 3개
         }
         else

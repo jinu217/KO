@@ -92,6 +92,8 @@ public class BossAttackStepData
     public Vector2 hitboxSize;
     [Tooltip("보스 위치를 기준으로 한 공격 판정 중심의 X/Y 거리입니다. X는 보스가 보는 방향에 맞춰 반전됩니다.")]
     public Vector2 hitboxOffset;
+    [Tooltip("무기 스프라이트 대신 지정한 위치와 크기를 사용합니다. 착지 충격 등 몸 기준 공격에만 사용합니다.")]
+    public bool useAuthoredHitbox;
     [Tooltip("적중한 플레이어에게 적용할 X/Y 넉백 힘입니다. (0, 0)이면 넉백하지 않습니다.")]
     public Vector2 knockbackForce;
     [Tooltip("활성화하면 보스가 보는 방향 대신 공격 판정 중심에서 플레이어가 있는 바깥 방향으로 넉백합니다.")]

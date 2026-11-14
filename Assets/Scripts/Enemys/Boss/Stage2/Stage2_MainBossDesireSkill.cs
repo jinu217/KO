@@ -4,8 +4,6 @@ using UnityEngine;
 // 2스테이지 메인보스의 안전 욕구 전용 상태와 행동을 모두 소유한다.
 public sealed class Stage2_MainBossDesireSkill : MonoBehaviour
 {
-    // 임시 테스트: 전투 시작 직후 안전 필드를 한 번 강제 시전한다.
-    private bool combatStartTestUsed;
 
     [Header("발동")]
     [SerializeField, Min(0f), Tooltip("욕망 스킬 재사용 대기시간입니다. 발동 시작 순간부터 계산합니다.")]
@@ -103,16 +101,6 @@ public sealed class Stage2_MainBossDesireSkill : MonoBehaviour
     public bool Tick(int phase)
     {
         if (owner == null || owner.DesireIsDead) return false;
-        if (!combatStartTestUsed && owner.DesireInCombat)
-        {
-            combatStartTestUsed = true;
-            if (!fieldActive && !casting)
-            {
-                owner.DesireInterruptSkill();
-                StartCoroutine(Activate());
-                return true;
-            }
-        }
         // 컴포넌트 Update보다 보스 AI가 먼저 호출되는 프레임에도 만료된 필드를 사용하지 않는다.
         if (fieldActive && (fieldVisual == null || Time.time >= fieldEndTime)) RemoveField();
         if (phase >= 3 && owner.DesireInCombat && !fieldActive
