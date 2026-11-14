@@ -16,7 +16,7 @@ public sealed class ShopInteractionPromptBuildProcessor : IProcessSceneWithRepor
 
         Sprite promptSprite = null;
         foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(
-            "Assets/Sprites/설정창/키보드키/키보드키 T.png"))
+            "Assets/Sprites/설정창/키보드키/키보드키 F.png"))
         {
             if (asset is Sprite sprite)
             {
@@ -26,7 +26,7 @@ public sealed class ShopInteractionPromptBuildProcessor : IProcessSceneWithRepor
         }
 
         if (promptSprite == null)
-            throw new BuildFailedException("상점 상호작용 안내에 사용할 키보드키 T 스프라이트가 없습니다.");
+            throw new BuildFailedException("상점 상호작용 안내에 사용할 키보드키 F 스프라이트가 없습니다.");
 
         foreach (GameObject root in scene.GetRootGameObjects())
         {
