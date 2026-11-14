@@ -49,13 +49,34 @@ public class RunData
     public bool inBossFight;
     public string currentBossID;
 
-    // 이번 회차 기록
+    //============= 이번 회차 기록 ==============
     public int killCount;
     public int midBossKillCount;
     public int mainBossKillCount;
+    public int eliteKillCount = 0;
+    public int highestReachedStage = 0;     // 최고 도달 메인 스테이지 (1~5)
+    public int highestReachedSubStage = 0;  // 최고 도달 세부 스테이지 (1~6)
 
     //============== 엔딩 관련 ==============
     public int machineEquipmentCount = 0;   // 기계장비 갯수
     public HeroineEndingChoice heroineChoice = HeroineEndingChoice.None;    // 영애 목숨 선택
     public LastBossEndingChoice lastBossChoice = LastBossEndingChoice.None; // 라스트보스 목숨 선택
+
+    //============== 스테이지 도달 기록 ==============
+    public void RecordReachedStage(int stage, int subStage)
+    {
+        if (stage < 1 || stage > 5) return;
+        if (subStage < 1 || subStage > 6) return;
+
+        if (stage > highestReachedStage)
+        {
+            highestReachedStage = stage;
+            highestReachedSubStage = subStage;
+        }
+        else if (stage == highestReachedStage &&
+                subStage > highestReachedSubStage)
+        {
+            highestReachedSubStage = subStage;
+        }
+    }
 }

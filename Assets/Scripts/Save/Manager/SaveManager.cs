@@ -74,6 +74,10 @@ public class SaveManager : MonoBehaviour
         file.run.killCount = SaveData.Instance.run.killCount;
         file.run.midBossKillCount = SaveData.Instance.run.midBossKillCount;
         file.run.mainBossKillCount = SaveData.Instance.run.mainBossKillCount;
+        file.run.eliteKillCount = SaveData.Instance.run.eliteKillCount;
+
+        file.run.highestReachedStage = SaveData.Instance.run.highestReachedStage;
+        file.run.highestReachedSubStage = SaveData.Instance.run.highestReachedSubStage;
         
         file.run.initialized = SaveData.Instance.run.initialized;
         file.run.inventoryItemIds = SaveData.Instance.run.inventoryItemIds != null

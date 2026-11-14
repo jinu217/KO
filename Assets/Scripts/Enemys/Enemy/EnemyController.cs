@@ -299,10 +299,23 @@ public abstract class EnemyController : MonoBehaviour, IDamageable
         deathBodySimulated = rb != null && rb.simulated;
         var dummy = GetComponent<TutorialTrainingDummy>();
         dummy?.NotifyDefeated();
+        //============== 처치 횟수 기록 ==============
         if (dummy == null)
         {
             StageClearManager.NotifyEnemyDefeated(this);
-            if (SaveData.Instance != null) SaveData.Instance.run.killCount++;
+
+            if (SaveData.Instance != null)
+            {
+                // 엘리트 몬스터인지 확인
+                if (IsEliteMonster())
+                {
+                    SaveData.Instance.run.eliteKillCount++;
+                }
+                else
+                {
+                    SaveData.Instance.run.killCount++;
+                }
+            }
         }
         if (!gameObject.activeInHierarchy) return;
         deathColliders = GetComponentsInChildren<Collider2D>(true);
@@ -317,6 +330,13 @@ public abstract class EnemyController : MonoBehaviour, IDamageable
         if (HasReactionParameter("IsDead", AnimatorControllerParameterType.Bool)) animator.SetBool("IsDead", true);
         animator.Play(state, 0, 0f);
         StartCoroutine(FinishDeath(clip, state));
+    }
+
+    //============== 엘리트 몬스터 판별 ==============
+    protected virtual bool IsEliteMonster()
+    {
+        // 엘리트 몬스터를 구분하는 기준을 확인한 뒤 구현
+        return false;
     }
 
     private System.Collections.IEnumerator FinishDeath(AnimationClip clip, string state)
@@ -1354,12 +1374,6 @@ public abstract class EnemyController : MonoBehaviour, IDamageable
             if (tutorialDummy == null)
             {
                 GiveCoinReward();
-            }
-
-            //============== 처치 횟수 기록 ==============
-            if (tutorialDummy == null && SaveData.Instance != null)
-            {
-                SaveData.Instance.run.killCount++;
             }
 
             // boss-ani-test의 사망 처리

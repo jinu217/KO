@@ -18,19 +18,35 @@ public class DeathSceneController : MonoBehaviour
 
     [Header("Result UI")]
     [SerializeField] private GameObject resultPanel;
+    
     // 결과창 목록
+    [Header("결과창 텍스트")]
     [SerializeField] private TMP_Text killCountText;
+    [SerializeField] private TMP_Text eliteKillCountText;   
     [SerializeField] private TMP_Text midBossKillCountText;
     [SerializeField] private TMP_Text mainBossKillCountText;
+    [SerializeField] private TMP_Text reachedStageText;   
     [SerializeField] private TMP_Text soulRewardText;
     [SerializeField] private TMP_Text currentSoulText;
 
     // 숫자만 표시하는 Text
+    [Header("결과창 수치")]
     [SerializeField] private TMP_Text killCountValueText;
+    [SerializeField] private TMP_Text eliteKillCountValueText; 
     [SerializeField] private TMP_Text midBossKillCountValueText;
     [SerializeField] private TMP_Text mainBossKillCountValueText;
+    [SerializeField] private TMP_Text reachedStageValueText; 
     [SerializeField] private TMP_Text soulRewardValueText;
     [SerializeField] private TMP_Text currentSoulValueText;
+
+    [Header("결과창 이미지")]
+    [SerializeField] private GameObject soulRewardIcon;
+    [SerializeField] private GameObject currentSoulIcon;
+    [SerializeField] private GameObject soulRewardTopBar;
+    [SerializeField] private GameObject soulRewardBottomBar;
+
+    [Header("아이콘 위치")]
+    [SerializeField] private float iconSpacing = 10f;
 
     [Header("Result Animation")]
     [SerializeField] private float resultStartDelay = 1.5f;
@@ -81,6 +97,42 @@ public class DeathSceneController : MonoBehaviour
         }
     }
 
+    //====== 현재 보유 Soul 아이콘 위치 갱신 =======
+    private void UpdateIconPosition(TMP_Text valueText, GameObject icon)
+    {
+        if (valueText == null || icon == null)
+            return;
+
+        // 현재 텍스트 기준으로 폭을 다시 계산
+        valueText.ForceMeshUpdate();
+
+        RectTransform textRect = valueText.rectTransform;
+        RectTransform iconRect = icon.GetComponent<RectTransform>();
+
+        if (iconRect == null)
+            return;
+
+        // 숫자 텍스트의 오른쪽 끝 (월드 좌표, 우측 여백 반영)
+        float rightLocalX = textRect.rect.xMax - valueText.margin.z;
+        float rightWorldX = textRect.TransformPoint(new Vector3(rightLocalX, 0f, 0f)).x;
+
+        // 숫자 글자 폭 (월드 단위로 변환)
+        float textWidthWorld = valueText.preferredWidth * textRect.lossyScale.x;
+
+        // 숫자의 왼쪽 끝
+        float textLeftWorldX = rightWorldX - textWidthWorld;
+
+        // 아이콘 오른쪽 끝이 닿아야 할 위치 (간격 포함)
+        float iconRightWorldX = textLeftWorldX - iconSpacing * textRect.lossyScale.x;
+
+        // 아이콘 Pivot 기준 위치로 변환
+        float iconWidthWorld = iconRect.rect.width * iconRect.lossyScale.x;
+        float iconPivotWorldX = iconRightWorldX - iconWidthWorld * (1f - iconRect.pivot.x);
+
+        Vector3 pos = iconRect.position;
+        pos.x = iconPivotWorldX;
+        iconRect.position = pos;
+    }
 
     // =========================================================
     // 결과창 연출
@@ -90,39 +142,65 @@ public class DeathSceneController : MonoBehaviour
     {
         RunData run = SaveData.Instance.run;
 
+        //============== 처치 및 도달 기록 ==============
+
         int killCount = run.killCount;
+        int eliteKillCount = run.eliteKillCount;
         int midBossKillCount = run.midBossKillCount;
         int mainBossKillCount = run.mainBossKillCount;
 
-        // 보상 기준
+        int highestReachedStage = run.highestReachedStage;
+        int highestReachedSubStage = run.highestReachedSubStage;
+
+
+        //============== 보상 기준 ==============
+
         int normalKillReward = 1;
+        int eliteReward = 20;
         int midBossReward = 50;
         int mainBossReward = 100;
+        int stageReward = 25;
 
+        // 스테이지 도달 보상
+        int stageSoulReward = highestReachedStage * stageReward;
+
+        // 총 획득 Soul
         int rewardSoul =
             killCount * normalKillReward
+            + eliteKillCount * eliteReward
             + midBossKillCount * midBossReward
-            + mainBossKillCount * mainBossReward;
+            + mainBossKillCount * mainBossReward
+            + stageSoulReward;
 
-        // 현재 보유 Soul
-        int currentSoul =
-            SaveData.Instance.persistent.soul;
+
+        //============== 현재 보유 Soul ==============
+
+        int currentSoul = SaveData.Instance.persistent.soul;
 
         // =====================================================
         // 모든 결과 항목 숨김
         // =====================================================
 
         killCountText.gameObject.SetActive(false);
+        eliteKillCountText.gameObject.SetActive(false);
         midBossKillCountText.gameObject.SetActive(false);
         mainBossKillCountText.gameObject.SetActive(false);
+        reachedStageText.gameObject.SetActive(false);
         soulRewardText.gameObject.SetActive(false);
         currentSoulText.gameObject.SetActive(false);
 
         killCountValueText.gameObject.SetActive(false);
+        eliteKillCountValueText.gameObject.SetActive(false);
         midBossKillCountValueText.gameObject.SetActive(false);
         mainBossKillCountValueText.gameObject.SetActive(false);
+        reachedStageValueText.gameObject.SetActive(false);
         soulRewardValueText.gameObject.SetActive(false);
         currentSoulValueText.gameObject.SetActive(false);
+
+        soulRewardIcon.SetActive(false);
+        currentSoulIcon.SetActive(false);
+        soulRewardTopBar.SetActive(false);
+        soulRewardBottomBar.SetActive(false);
 
         // =====================================================
         // 씬 시작 후 설정한 시간만큼 대기
@@ -130,11 +208,13 @@ public class DeathSceneController : MonoBehaviour
 
         yield return new WaitForSeconds(resultStartDelay);
 
+
         // =====================================================
         // 결과창 활성화
         // =====================================================
 
         resultPanel.SetActive(true);
+
 
         // =====================================================
         // 1. 일반 몬스터 처치
@@ -160,7 +240,30 @@ public class DeathSceneController : MonoBehaviour
 
 
         // =====================================================
-        // 2. 미드보스 처치
+        // 2. 엘리트 몬스터 처치
+        // =====================================================
+
+        eliteKillCountText.gameObject.SetActive(true);
+        eliteKillCountValueText.gameObject.SetActive(true);
+
+        eliteKillCountText.text = "엘리트 몬스터 처치";
+        eliteKillCountValueText.text = "0";
+
+        yield return CountNumber(
+            0,
+            eliteKillCount,
+            countDuration,
+            value =>
+            {
+                eliteKillCountValueText.text = value.ToString();
+            }
+        );
+
+        yield return new WaitForSeconds(countInterval);
+
+
+        // =====================================================
+        // 3. 미드보스 처치
         // =====================================================
 
         midBossKillCountText.gameObject.SetActive(true);
@@ -175,8 +278,7 @@ public class DeathSceneController : MonoBehaviour
             countDuration,
             value =>
             {
-                midBossKillCountValueText.text =
-                    value.ToString();
+                midBossKillCountValueText.text = value.ToString();
             }
         );
 
@@ -184,7 +286,7 @@ public class DeathSceneController : MonoBehaviour
 
 
         // =====================================================
-        // 3. 메인보스 처치
+        // 4. 메인보스 처치
         // =====================================================
 
         mainBossKillCountText.gameObject.SetActive(true);
@@ -199,8 +301,7 @@ public class DeathSceneController : MonoBehaviour
             countDuration,
             value =>
             {
-                mainBossKillCountValueText.text =
-                    value.ToString();
+                mainBossKillCountValueText.text = value.ToString();
             }
         );
 
@@ -208,14 +309,39 @@ public class DeathSceneController : MonoBehaviour
 
 
         // =====================================================
-        // 4. 획득 Soul
+        // 5. 최고 도달 스테이지
         // =====================================================
+
+        reachedStageText.gameObject.SetActive(true);
+        reachedStageValueText.gameObject.SetActive(true);
+
+        reachedStageText.text = "도달 스테이지";
+
+        if (highestReachedStage > 0)
+        {
+            reachedStageValueText.text =
+                $"Stage {highestReachedStage}-{highestReachedSubStage}";
+        }
+        else
+        {
+            reachedStageValueText.text = "-";
+        }
+
+        yield return new WaitForSeconds(countInterval);
+
+
+        // =====================================================
+        // 6. 획득 Soul
+        // =====================================================
+        soulRewardTopBar.SetActive(true);
+        soulRewardBottomBar.SetActive(true);
 
         soulRewardText.gameObject.SetActive(true);
         soulRewardValueText.gameObject.SetActive(true);
+        soulRewardIcon.SetActive(true);
 
         soulRewardText.text = "획득 Soul";
-        soulRewardValueText.text = "0";
+        soulRewardValueText.text = "+ 0";
 
         yield return CountNumber(
             0,
@@ -223,8 +349,7 @@ public class DeathSceneController : MonoBehaviour
             countDuration,
             value =>
             {
-                soulRewardValueText.text =
-                    value.ToString();
+                soulRewardValueText.text = "+ " + value.ToString();
             }
         );
 
@@ -237,22 +362,23 @@ public class DeathSceneController : MonoBehaviour
 
         Debug.Log($"획득 Soul : {rewardSoul}");
 
-
         yield return new WaitForSeconds(countInterval);
 
 
         // =====================================================
-        // 5. 현재 보유 Soul
+        // 7. 현재 보유 Soul
         // =====================================================
 
-        int newCurrentSoul =
-            SaveData.Instance.persistent.soul;
+        int newCurrentSoul = SaveData.Instance.persistent.soul;
 
         currentSoulText.gameObject.SetActive(true);
         currentSoulValueText.gameObject.SetActive(true);
+        currentSoulIcon.SetActive(true);
 
         currentSoulText.text = "현재 보유 Soul";
         currentSoulValueText.text = currentSoul.ToString();
+
+        UpdateIconPosition(currentSoulValueText, currentSoulIcon);
 
         yield return CountNumber(
             currentSoul,
@@ -260,17 +386,15 @@ public class DeathSceneController : MonoBehaviour
             countDuration,
             value =>
             {
-                currentSoulValueText.text =
-                    value.ToString();
+                currentSoulValueText.text = value.ToString();
+                UpdateIconPosition(currentSoulValueText, currentSoulIcon);
             }
         );
-
 
         Debug.Log(
             $"현재 보유 Soul : {SaveData.Instance.persistent.soul}"
         );
     }
-
 
     // =========================================================
     // 숫자 카운팅

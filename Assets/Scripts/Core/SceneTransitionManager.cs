@@ -49,6 +49,23 @@ public class SceneTransitionManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
+    //============== 씬 로드 이벤트 등록 ==============
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    //============== 현재 씬 도달 기록 ==============
+    private void Start()
+    {
+        RecordStageFromSceneName(SceneManager.GetActiveScene().name);
+    }
+
     private void OnDestroy()
     {
         if (Instance == this)
@@ -232,5 +249,37 @@ public class SceneTransitionManager : MonoBehaviour
         pendingTransition = null;
         isTransitioning = false;
         displayedProgress = 0f;
+    }
+
+    //============== 씬 로드 완료 ==============
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        RecordStageFromSceneName(scene.name);
+    }
+
+
+    //============== 씬 이름으로 도달 기록 ==============
+    private void RecordStageFromSceneName(string sceneName)
+    {
+        if (SaveData.Instance == null) return;
+        if (SaveData.Instance.run == null) return;
+
+        if (!sceneName.StartsWith("Stage")) return;
+
+        string stageInfo = sceneName.Substring(5);
+        string[] parts = stageInfo.Split('-');
+
+        if (parts.Length != 2) return;
+
+        if (!int.TryParse(parts[0], out int stage)) return;
+        if (!int.TryParse(parts[1], out int subStage)) return;
+
+        SaveData.Instance.run.RecordReachedStage(stage, subStage);
+
+        Debug.Log(
+            $"최고 도달 스테이지: Stage " +
+            $"{SaveData.Instance.run.highestReachedStage}-" +
+            $"{SaveData.Instance.run.highestReachedSubStage}"
+        );
     }
 }
