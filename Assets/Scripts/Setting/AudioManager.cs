@@ -1,5 +1,6 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
 
 // AudioManager
 // - 게임 전체 오디오 시스템 관리
@@ -53,7 +54,96 @@ public class AudioManager : MonoBehaviour
         sfxSource.ignoreListenerPause = true;
     }
 
-    private void Start() => LoadVolume();
+    private void OnEnable()
+    {
+        if (Instance == this) SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void Start()
+    {
+        LoadVolume();
+        ApplySceneBGM(SceneManager.GetActiveScene().name);
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (mode == LoadSceneMode.Single) ApplySceneBGM(scene.name);
+    }
+
+    private void ApplySceneBGM(string sceneName)
+    {
+        if (uiLibrary == null || bgmSource == null) return;
+
+        AudioClip clip = null;
+        switch (sceneName)
+        {
+            case "Tutorial_0":
+            case "Tutorial_N":
+                clip = uiLibrary.tutorialBGM;
+                break;
+            case "Town_0":
+            case "Town_N":
+                clip = uiLibrary.townBGM;
+                break;
+            case "Stage1-1":
+            case "Stage1-2":
+            case "Stage1-4":
+            case "Stage1-5":
+                clip = uiLibrary.stage1FieldBGM;
+                break;
+            case "Stage1-3":
+                clip = uiLibrary.stage1MidBossBGM;
+                break;
+            case "Stage1-6":
+                clip = uiLibrary.stage1MainBossBGM;
+                break;
+            case "Stage2-1":
+            case "Stage2-2":
+            case "Stage2-4":
+            case "Stage2-5":
+                clip = uiLibrary.stage2FieldBGM;
+                break;
+            case "Stage2-3":
+                clip = uiLibrary.stage2MidBossBGM;
+                break;
+            case "Stage2-6":
+                clip = uiLibrary.stage2MainBossBGM;
+                break;
+            case "Stage3-1":
+            case "Stage3-2":
+            case "Stage3-4":
+            case "Stage3-5":
+                clip = uiLibrary.stage3FieldBGM;
+                break;
+            case "Stage3-3":
+                clip = uiLibrary.stage3MidBossBGM;
+                break;
+            case "Stage3-6":
+                clip = uiLibrary.stage3MainBossBGM;
+                break;
+        }
+
+        if (clip != null)
+        {
+            PlayBGM(clip);
+        }
+        else if (bgmSource.clip != null &&
+                 (bgmSource.clip == uiLibrary.tutorialBGM || bgmSource.clip == uiLibrary.townBGM ||
+                  bgmSource.clip == uiLibrary.stage1FieldBGM || bgmSource.clip == uiLibrary.stage1MidBossBGM ||
+                  bgmSource.clip == uiLibrary.stage1MainBossBGM || bgmSource.clip == uiLibrary.stage2FieldBGM ||
+                  bgmSource.clip == uiLibrary.stage2MidBossBGM || bgmSource.clip == uiLibrary.stage2MainBossBGM ||
+                  bgmSource.clip == uiLibrary.stage3FieldBGM || bgmSource.clip == uiLibrary.stage3MidBossBGM ||
+                  bgmSource.clip == uiLibrary.stage3MainBossBGM))
+        {
+            StopBGM();
+            bgmSource.clip = null;
+        }
+    }
 
     private void OnDestroy()
     {
