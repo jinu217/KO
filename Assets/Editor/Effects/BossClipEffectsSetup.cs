@@ -56,7 +56,16 @@ public static class BossClipEffectsSetup
         {
             if(track.clip==null)continue;
             string name=track.clip.name.ToLowerInvariant();
-            if(name.Contains("dskill") || name.Contains("desire"))continue;
+            if(name.Contains("dskill") || name.Contains("desire"))
+            {
+                if(fx.stage==1 && fx.mainBoss)
+                {
+                    if(!track.cues.Any(c=>c.style==S.Buff))
+                        track.cues=track.cues.Concat(new[]{new BossClipEffects.Cue{style=S.Buff,anchor=A.Body,buffKind=BossClipEffects.BuffKind.Offense,time=.3f,duration=.7f,scale=1}}).ToArray();
+                    track.runtime=true;driver.runtimeEnabled=true;
+                }
+                continue;
+            }
             var match=Regex.Match(name,@"skill([1-9])");
             int index=match.Success?int.Parse(match.Groups[1].Value)-1:-1;
             if(index<0 && name.Contains("buff"))index=fx.stage==1?0:2;

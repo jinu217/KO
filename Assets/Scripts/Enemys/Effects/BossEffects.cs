@@ -385,11 +385,13 @@ public sealed class BossEffects : MonoBehaviour
         if (clip.name.Contains("Combo3")) index = 1;
         return ClipSkillIndex(stage, mainBoss, clip.name, index);
     }
-    public bool HasMotionTiming(BossAttackStepData step, int pulse = 0) => TimedClip(step, pulse) != null;
+    public bool HasMotionTiming(BossAttackStepData step, int pulse = 0) => step != null && !step.useAuthoredHitbox && TimedClip(step, pulse) != null;
     public bool ImpactAllowed { get; private set; } = true;
     public IEnumerator WaitForImpact(BossAttackStepData step, int pulse)
     {
         ImpactAllowed = true;
+        // Dedicated landing/finisher steps own their timing, not the interrupted combo clip.
+        if (step.useAuthoredHitbox) yield break;
         if (stage == 1 && !mainBoss)
         {
         // MidBoss1: 모든 콤보 타격을 실제 클립 시각까지 판정과 FX 함께 보류한다.

@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 // 일반 전투와 자아실현 욕망 스킬 사이의 연결을 담당한다.
-public sealed class Stage3_MainBoss : MainBossController, IBossTimedMovementContext
+public sealed class Stage3_MainBoss : MainBossController, IBossTimedMovementContext, IBossStepAnimationContext
 {
     protected override string AnimationPrefix => "MainBoss3_";
     protected override string VisualRootName => "MainBoss 3";
@@ -180,6 +180,14 @@ public sealed class Stage3_MainBoss : MainBossController, IBossTimedMovementCont
         desireSkill?.Cancel();
         base.Die();
     }
+
+    public void OnAttackStepStarted(BossAttackStepData step)
+    {
+        string action = desireSkill != null ? desireSkill.AnimationForStep(step) : null;
+        if (action != null) PlayAction(action, false);
+    }
+    public void DesirePlayGroggy() => PlayAction("Groggy", false);
+    public void DesireFinishMotion() => CancelDesireAnimation();
 
     public Rigidbody2D DesireBody => rb;
     public Vector2 DesirePlayerPosition => playerTransform != null ? playerTransform.position : transform.position;

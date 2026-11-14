@@ -140,12 +140,22 @@ public sealed class Stage3_MainBossDesireSkill : MonoBehaviour
             finisherQueued = true;
     }
 
+    public string AnimationForStep(BossAttackStepData step)
+    {
+        if (!finisherRunning) return null;
+        int index = finisherOpening.active.attackSteps.IndexOf(step);
+        if (index >= 0) return new[]{"FinisherCharge", "FinisherJump", "FinisherSlam"}[index];
+        index = finisherFollowup.active.attackSteps.IndexOf(step);
+        return index >= 0 ? new[]{"FinisherAim", "FinisherDash", "FinisherStrike"}[index] : null;
+    }
+
     public void Cancel()
     {
         StopAllCoroutines();
         EndDesire();
         finisherRunning = false;
         groggy = false;
+        if (owner != null) owner.DesireFinishMotion();
     }
 
     private IEnumerator Activate()
@@ -184,6 +194,7 @@ public sealed class Stage3_MainBossDesireSkill : MonoBehaviour
         yield return owner.DesireExecute(finisherFollowup);
         EndDesire();
         finisherRunning = false;
+        owner.DesireFinishMotion();
         owner.DesireIsAttacking = false;
     }
 
@@ -201,9 +212,10 @@ public sealed class Stage3_MainBossDesireSkill : MonoBehaviour
     {
         groggy = true;
         owner.DesireStop();
+        owner.DesirePlayGroggy();
         if (seconds > 0f) yield return new WaitForSeconds(seconds);
         groggy = false;
-        if (owner != null) owner.DesireIsAttacking = false;
+        if (owner != null) { owner.DesireFinishMotion(); owner.DesireIsAttacking = false; }
     }
 
     private void EndDesire()
@@ -285,6 +297,7 @@ public sealed class Stage3_MainBossDesireSkill : MonoBehaviour
             actionType = BossActionType.Slam,
             attackCount = 1,
             damage = finisherSlamDamage,
+            useAuthoredHitbox = true,
             hitboxSize = new Vector2(5.4f, 3.55f),
             hitboxOffset = new Vector2(0f, GroundedHitboxBottom + 3.55f * 0.5f),
             knockbackForce = new Vector2(12f, 10f),
@@ -322,6 +335,7 @@ public sealed class Stage3_MainBossDesireSkill : MonoBehaviour
                 actionType = BossActionType.MeleeAttack,
                 attackCount = 1,
                 damage = followupDamage,
+                useAuthoredHitbox = true,
                 hitboxSize = new Vector2(4.59f, 3.175f),
                 hitboxOffset = new Vector2(2.395f, GroundedHitboxBottom + 3.175f * 0.5f),
                 knockbackForce = new Vector2(17f, 7f),

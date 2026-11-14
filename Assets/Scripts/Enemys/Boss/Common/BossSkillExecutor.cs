@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -33,6 +33,12 @@ public interface IBossTimedAttackContext
 public interface IBossHitValidationContext
 {
     bool CanHitPlayer(Collider2D player);
+}
+
+// 전용 연출은 물리 실행 단계와 함께 시작한다.
+public interface IBossStepAnimationContext
+{
+    void OnAttackStepStarted(BossAttackStepData step);
 }
 
 // 선택적 대쉬 알림: 기존 IBossSkillContext 구현을 변경할 필요가 없습니다.
@@ -175,6 +181,7 @@ public static class BossSkillExecutor
 
             context.BossTransform.GetComponent<BossEffects>()?.BeginStep(step);
             context.RefreshSkillDirection();
+            (context as IBossStepAnimationContext)?.OnAttackStepStarted(step);
 
             if (step.preDelay > 0f && !(context.BossTransform.GetComponent<BossEffects>()?.HasMotionTiming(step) ?? false))
                 yield return new WaitForSeconds(context.GetSkillDelay(step.preDelay));
@@ -609,12 +616,16 @@ public static class BossSkillExecutor
 
     public static Bounds AttackBounds(BossAttackStepData step, IBossSkillContext context)
     {
+        if (step.useAuthoredHitbox) return new Bounds(AuthoredCenter(step, context), step.hitboxSize);
         var effects = context.BossTransform.GetComponent<BossEffects>();
         if (effects != null && effects.TryAttackBounds(step, out var fist)) return fist;
         return new Bounds(MeleeCenter(step, context), step.hitboxSize);
     }
+    private static Vector3 AuthoredCenter(BossAttackStepData step, IBossSkillContext context)
+        => context.BossTransform.position + new Vector3(context.LookDirection * step.hitboxOffset.x, step.hitboxOffset.y, 0);
     private static Vector3 MeleeCenter(BossAttackStepData step, IBossSkillContext context)
     {
+        if (step.useAuthoredHitbox) return AuthoredCenter(step, context);
         var fx = context.BossTransform.GetComponent<BossEffects>();
         if (fx != null && fx.TryAttackBounds(step, out var fist)) return fist.center;
         if (fx != null && fx.TryWeaponImpact(step, out var weaponPoint))
