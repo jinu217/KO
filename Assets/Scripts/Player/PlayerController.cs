@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -1399,7 +1399,8 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (playerStatus != null)
             dmg *= playerStatus.AttackDamageMultiplier;
 
-        if (UnityEngine.Random.value < stats.critChance)
+        bool isCritical = UnityEngine.Random.value < stats.critChance;
+        if (isCritical)
             dmg *= stats.critDamage;
 
         float dir = -Mathf.Sign(transform.localScale.x);
@@ -1410,6 +1411,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (combatEffects == null)
             combatEffects = GetComponent<PlayerCombatEffects>();
         combatEffects?.PlayAttackEffect(currentWeapon, pos, dir);
+        CombatSound.PlaySwing(currentWeapon);
 
         // IDamageable 구현 오브젝트에 데미지 전달 (적/보스 통합)
         Collider2D[] hits = Physics2D.OverlapBoxAll(pos, size, 0f, enemyLayer);
@@ -1427,6 +1429,7 @@ public class PlayerController : MonoBehaviour, IDamageable
                 int tutorialDummyId = tutorialDummy.GetInstanceID();
                 if (!damagedIds.Add(tutorialDummyId)) continue;
                 tutorialDummy.NotifyDamagedByAttack();
+                CombatSound.PlayImpact(tutorialDummy, isCritical);
                 damagedMonsterCount++;
                 continue;
             }
@@ -1445,7 +1448,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             // 적에게 무기별 넉백 파워 전달 후 데미지 적용
             EnemyController enemy = targetBehaviour.GetComponent<EnemyController>();
             if (enemy != null) enemy.SetNextKnockbackPower(GetWeaponKnockbackPower());
-            target.TakeDamage(dmg, (Vector2)transform.position);
+            CombatSound.ApplyPlayerHit(target, dmg, transform.position, isCritical);
             damagedMonsterCount++;
 
             int targetLayer = targetBehaviour.gameObject.layer;
@@ -1748,6 +1751,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         if (isGameOver) return;
         isGameOver = true;
+        CombatSound.Play(CombatSoundId.PlayerDeath);
         StopMeditating(true);
         //============== 보스 HP바 즉시 숨기기 ==============
         if (MainBossHealthUI.Instance != null)
@@ -2011,7 +2015,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             if (target is Stage1_BossSwordWave) continue; // already handled by the all-layer projectile query
             int rootId = (target as UnityEngine.Object)?.GetInstanceID() ?? 0;
             if (!damagedRootIds.Add(rootId)) continue;
-            target.TakeDamage(totalDamage, (Vector2)transform.position);
+            CombatSound.ApplyPlayerHit(target, totalDamage, transform.position);
             damagedCount++;
             if (debugEmpoweredDownJump)
                 Debug.Log($"[DownJump] Hit {(target as MonoBehaviour)?.name}, dmg={totalDamage:F1}");

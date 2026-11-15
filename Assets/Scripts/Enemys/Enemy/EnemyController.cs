@@ -1260,6 +1260,7 @@ public abstract class EnemyController : MonoBehaviour, IDamageable
             return;
 
         currentHp -= damage;
+        if (damage > 0f) CombatSound.ConfirmPlayerHit(this);
         if (damage > 0f) Effects?.PlayHit(sourcePos);
 
         // 데미지 텍스트 생성

@@ -406,7 +406,10 @@ public class PlayerStatus : MonoBehaviour
 
     public void TakeDamage(float damage, Vector2 hitPoint)
     {
+        float previousHp = currentHp;
         currentHp -= damage;
+        if (currentHp > 0f && currentHp < previousHp)
+            CombatSound.Play(CombatSoundId.PlayerHurt);
 
         if (currentHp < 0f)
             currentHp = 0f;
