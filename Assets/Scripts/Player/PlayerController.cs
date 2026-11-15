@@ -460,7 +460,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     [Tooltip("강화 하강 착지 후 이동 불가 시간")]
     public float empoweredDownJumpMoveDelay = 0.5f;
     [Tooltip("강화 하강/낙하 디버그 로그 출력")]
-    public bool debugEmpoweredDownJump = true;
+    public bool debugEmpoweredDownJump = false;
 
     [Header("낙하 데미지/스턴 설정")]
     [Tooltip("이 높이 이상 떨어지면 낙하 데미지 적용")]
