@@ -70,7 +70,7 @@ public abstract class NPCShopBase : MonoBehaviour
         if (interactionPromptSprite == null)
         {
             foreach (var asset in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(
-                "Assets/Sprites/설정창/키보드키/키보드키 T.png"))
+                "Assets/Sprites/설정창/키보드키/키보드키 F.png"))
             {
                 if (asset is Sprite sprite)
                 {
