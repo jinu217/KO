@@ -20,6 +20,11 @@ public class NPCProximitySpeech : MonoBehaviour
     [TextArea(2, 4)]
     [SerializeField] private string message = "안녕하세요.";
 
+    //============== 끊긴 대사부터 다시 시작 ==============
+    [Header("Resume")]
+    [Tooltip("켜면 스크립트가 꺼졌다 다시 켜질 때 처음이 아니라 끊긴 대사부터 다시 시작합니다. (끄면 기존처럼 항상 첫 대사부터)")]
+    [SerializeField] private bool resumeFromInterruptedMessage = false;
+
     [Header("Timing")]
     [Tooltip("씬에서 이 NPC가 활성화된 후 첫 대사를 시작하기까지 기다리는 시간입니다.")]
     [Min(0f)]
@@ -51,6 +56,9 @@ public class NPCProximitySpeech : MonoBehaviour
     private Coroutine speechRoutine;
     private Vector3 originalSpeechScale = Vector3.one;
 
+    // 다음에 보여줄(또는 지금 보여주는 중인) 대사 번호
+    private int nextMessageIndex = 0;
+
     private void Reset()
     {
         speechText = GetComponentInChildren<TMP_Text>(true);
@@ -69,6 +77,10 @@ public class NPCProximitySpeech : MonoBehaviour
     {
         CacheReferences();
         CacheOriginalScale();
+
+        // 이어하기 옵션이 꺼져 있으면 기존처럼 항상 첫 대사부터 시작
+        if (!resumeFromInterruptedMessage)
+            nextMessageIndex = 0;
 
         if (speechRoutine != null)
             StopCoroutine(speechRoutine);
@@ -102,14 +114,25 @@ public class NPCProximitySpeech : MonoBehaviour
             if (messageCount == 0)
             {
                 yield return ShowOneMessage(message);
+                yield return WaitInterval();
                 continue;
             }
 
-            for (int i = 0; i < messageCount; i++)
-                yield return ShowOneMessage(messages[i]);
+            if (nextMessageIndex >= messageCount)
+                nextMessageIndex = 0;
+
+            // 이 대사를 보여주는 도중에 끊기면 nextMessageIndex가 그대로라서 같은 대사부터 다시 시작
+            yield return ShowOneMessage(messages[nextMessageIndex]);
+
+            // 말풍선이 완전히 사라진 뒤에 다음 대사 번호로 넘김
+            // (대사 사이 대기 중에 끊기면 다음 대사부터 시작)
+            nextMessageIndex = (nextMessageIndex + 1) % messageCount;
+
+            yield return WaitInterval();
         }
     }
 
+    //============== 대사 하나 표시 (등장 → 유지 → 퇴장) ==============
     private IEnumerator ShowOneMessage(string nextMessage)
     {
         if (speechText != null)
@@ -121,7 +144,11 @@ public class NPCProximitySpeech : MonoBehaviour
             yield return new WaitForSeconds(displayDuration);
 
         yield return AnimateSpeechScale(false, hideScaleDuration);
+    }
 
+    //============== 대사 사이 대기 ==============
+    private IEnumerator WaitInterval()
+    {
         if (intervalDuration > 0f)
             yield return new WaitForSeconds(intervalDuration);
         else if (displayDuration <= 0f)
