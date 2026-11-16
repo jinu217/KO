@@ -22,6 +22,12 @@ public class AudioManager : MonoBehaviour
     private UIAudioLibrary uiLibrary;
     private int lastUISoundFrame = -1;
     private UISoundId lastUISound;
+    private AudioClip sequenceA;
+    private AudioClip sequenceB;
+    private bool sequencePlayingB;
+    private bool bgmPaused;
+    private bool sceneBGMActive;
+    private float musicGainDb;
 
     //============== PlayerPrefs Key ==============
     private const string MASTER_KEY = "MasterVolume";
@@ -80,69 +86,71 @@ public class AudioManager : MonoBehaviour
         if (uiLibrary == null || bgmSource == null) return;
 
         AudioClip clip = null;
-        switch (sceneName)
+        AudioClip nextClip = null;
+        if (sceneName == "Tutorial_0" || sceneName == "Tutorial_N")
+            clip = uiLibrary.tutorialBGM;
+        else if (sceneName == "Town_0" || sceneName == "Town_N")
+            clip = uiLibrary.townBGM;
+        else if (sceneName.StartsWith("Stage", System.StringComparison.Ordinal))
         {
-            case "Tutorial_0":
-            case "Tutorial_N":
-                clip = uiLibrary.tutorialBGM;
-                break;
-            case "Town_0":
-            case "Town_N":
-                clip = uiLibrary.townBGM;
-                break;
-            case "Stage1-1":
-            case "Stage1-2":
-            case "Stage1-4":
-            case "Stage1-5":
-                clip = uiLibrary.stage1FieldBGM;
-                break;
-            case "Stage1-3":
-                clip = uiLibrary.stage1MidBossBGM;
-                break;
-            case "Stage1-6":
-                clip = uiLibrary.stage1MainBossBGM;
-                break;
-            case "Stage2-1":
-            case "Stage2-2":
-            case "Stage2-4":
-            case "Stage2-5":
-                clip = uiLibrary.stage2FieldBGM;
-                break;
-            case "Stage2-3":
-                clip = uiLibrary.stage2MidBossBGM;
-                break;
-            case "Stage2-6":
-                clip = uiLibrary.stage2MainBossBGM;
-                break;
-            case "Stage3-1":
-            case "Stage3-2":
-            case "Stage3-4":
-            case "Stage3-5":
-                clip = uiLibrary.stage3FieldBGM;
-                break;
-            case "Stage3-3":
-                clip = uiLibrary.stage3MidBossBGM;
-                break;
-            case "Stage3-6":
-                clip = uiLibrary.stage3MainBossBGM;
-                break;
+            string[] parts = sceneName.Substring(5).Split('-');
+            if (parts.Length == 2 && int.TryParse(parts[0], out int stage) &&
+                int.TryParse(parts[1], out int room) && uiLibrary.stageMusic != null &&
+                stage >= 1 && stage <= uiLibrary.stageMusic.Length)
+            {
+                UIAudioLibrary.StageMusic music = uiLibrary.stageMusic[stage - 1];
+                if (music != null)
+                {
+                    switch (room)
+                    {
+                        case 1:
+                        case 2: clip = music.fieldA; break;
+                        case 4:
+                        case 5: clip = music.fieldB; break;
+                        case 3: clip = music.midBossA; nextClip = music.midBossB; break;
+                        case 6: clip = music.mainBossA; nextClip = music.mainBossB; break;
+                    }
+                }
+            }
         }
 
         if (clip != null)
         {
-            PlayBGM(clip);
+            if (nextClip != null) PlayBGMSequence(clip, nextClip);
+            else PlayBGM(clip);
+            sceneBGMActive = true;
         }
-        else if (bgmSource.clip != null &&
-                 (bgmSource.clip == uiLibrary.tutorialBGM || bgmSource.clip == uiLibrary.townBGM ||
-                  bgmSource.clip == uiLibrary.stage1FieldBGM || bgmSource.clip == uiLibrary.stage1MidBossBGM ||
-                  bgmSource.clip == uiLibrary.stage1MainBossBGM || bgmSource.clip == uiLibrary.stage2FieldBGM ||
-                  bgmSource.clip == uiLibrary.stage2MidBossBGM || bgmSource.clip == uiLibrary.stage2MainBossBGM ||
-                  bgmSource.clip == uiLibrary.stage3FieldBGM || bgmSource.clip == uiLibrary.stage3MidBossBGM ||
-                  bgmSource.clip == uiLibrary.stage3MainBossBGM))
+        else if (sceneBGMActive)
         {
             StopBGM();
             bgmSource.clip = null;
         }
+    }
+
+    private void PlayBGMSequence(AudioClip first, AudioClip second)
+    {
+        if (sequenceA == first && sequenceB == second &&
+            (bgmSource.isPlaying || bgmPaused)) return;
+
+        PlayBGM(first, false);
+        sequenceA = first;
+        sequenceB = second;
+        sequencePlayingB = false;
+    }
+
+    private void Update()
+    {
+        // Pausing must not be mistaken for a track reaching its end.
+        if (sequenceA == null || sequenceB == null || bgmSource == null ||
+            bgmPaused || AudioListener.pause || bgmSource.isPlaying) return;
+        if (bgmSource.clip == null ||
+            bgmSource.clip.loadState != AudioDataLoadState.Loaded) return;
+
+        sequencePlayingB = !sequencePlayingB;
+        bgmSource.clip = sequencePlayingB ? sequenceB : sequenceA;
+        ApplyMusicVolume(bgmSource.clip);
+        bgmSource.loop = false;
+        bgmSource.Play();
     }
 
     private void OnDestroy()
@@ -161,23 +169,58 @@ public class AudioManager : MonoBehaviour
         sfxSource.PlayOneShot(entry.clip, entry.volume);
     }
 
+    private void ApplyMusicVolume(AudioClip clip)
+    {
+        musicGainDb = uiLibrary != null ? uiLibrary.GetMusicGainDb(clip) : 0f;
+        // Mixer gain can also raise quiet tracks; AudioSource.volume is limited to 1.
+        if (audioMixer != null)
+        {
+            bgmSource.volume = 1f;
+            float userVolume = GetBGMVolume();
+            audioMixer.SetFloat("BGMVolume", userVolume <= 0f ? -80f :
+                Mathf.Log10(Mathf.Clamp01(userVolume)) * 20f + musicGainDb);
+        }
+        else bgmSource.volume = Mathf.Clamp01(Mathf.Pow(10f, musicGainDb / 20f));
+    }
+
     // BGM CONTROL
     public void PlayBGM(AudioClip clip, bool loop = true)
     {
-        if (clip == null) return;
+        if (clip == null || bgmSource == null) return;
 
+        sequenceA = sequenceB = null;
+        sceneBGMActive = false;
+        bgmSource.loop = loop;
+        ApplyMusicVolume(clip);
         // 동일 BGM 재생 중이면 무시
         if (bgmSource.clip == clip && bgmSource.isPlaying)
             return;
 
+        bgmPaused = false;
         bgmSource.clip = clip;
         bgmSource.loop = loop;
         bgmSource.Play();
     }
 
-    public void StopBGM() => bgmSource.Stop();
-    public void PauseBGM() => bgmSource.Pause();
-    public void ResumeBGM() => bgmSource.UnPause();
+    public void StopBGM()
+    {
+        sequenceA = sequenceB = null;
+        sceneBGMActive = false;
+        bgmPaused = false;
+        if (bgmSource != null) bgmSource.Stop();
+    }
+
+    public void PauseBGM()
+    {
+        bgmPaused = true;
+        if (bgmSource != null) bgmSource.Pause();
+    }
+
+    public void ResumeBGM()
+    {
+        bgmPaused = false;
+        if (bgmSource != null) bgmSource.UnPause();
+    }
 
     // SFX CONTROL
     public void PlaySFX(AudioClip clip)
@@ -197,6 +240,7 @@ public class AudioManager : MonoBehaviour
         value = Mathf.Clamp01(value);
 
         float db = value <= 0f ? -80f : Mathf.Log10(value) * 20f;
+        if (value > 0f && mixerParam == "BGMVolume") db += musicGainDb;
 
         if (audioMixer != null) audioMixer.SetFloat(mixerParam, db);
         PlayerPrefs.SetFloat(prefKey, value);
