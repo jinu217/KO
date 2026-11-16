@@ -61,7 +61,7 @@ public class TrapDamageTrigger : MonoBehaviour
         while (playerInside)
         {
             bool tutorialKnockback = TutorialManager.Instance != null && TutorialManager.Instance.IsActive;
-            cachedPlayer?.TakeDamage(damage, transform.position, tutorialKnockback, false);
+            CombatSound.ApplyTrapDamage(cachedPlayer, damage, transform.position, tutorialKnockback);
 
             yield return new WaitForSeconds(tickInterval);
         }

@@ -8,6 +8,8 @@ using UnityEngine.SceneManagement;
 // - 볼륨 적용 (AudioMixer 연동)
 // - 설정값 저장 / 로드
 
+public enum WorldSoundId { EnemyProjectileLaunch, BoxHit, BoxBreak, TrapHurt, PortalUse, JarHit, JarBreak, RumHit }
+
 public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance;
@@ -21,6 +23,8 @@ public class AudioManager : MonoBehaviour
     public AudioSource sfxSource;
     private UIAudioLibrary uiLibrary;
     private AudioSource combatSource;
+    private AudioClip bossDoorClip;
+    private readonly AudioClip[] worldClips = new AudioClip[8];
     private readonly AudioClip[] combatClips = new AudioClip[4];
     private readonly AudioClip[,,] impactClips = new AudioClip[5, 2, 3];
     private readonly AudioClip[,] swingClips = new AudioClip[4, 3];
@@ -48,6 +52,9 @@ public class AudioManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(transform.root.gameObject);
         uiLibrary = Resources.Load<UIAudioLibrary>("Audio/UIAudioLibrary");
+        bossDoorClip = Resources.Load<AudioClip>("Audio/World/BossDoorRattle");
+        for (int i = 0; i < worldClips.Length; i++)
+            worldClips[i] = Resources.Load<AudioClip>("Audio/World/" + (WorldSoundId)i);
         if (bgmSource == null) bgmSource = gameObject.AddComponent<AudioSource>();
         if (sfxSource == null) sfxSource = gameObject.AddComponent<AudioSource>();
         if (uiLibrary != null)
@@ -65,7 +72,10 @@ public class AudioManager : MonoBehaviour
         combatSource.outputAudioMixerGroup = sfxSource.outputAudioMixerGroup;
         for (int i = 0; i < combatClips.Length; i++)
             combatClips[i] = Resources.Load<AudioClip>("Audio/Combat/" +
-                (i == (int)CombatSoundId.Critical ? "Critical_A" : ((CombatSoundId)i).ToString()));
+                (i == (int)CombatSoundId.Hit ? "PlayerHurt_First" :
+                 i == (int)CombatSoundId.Critical ? "Critical_A" :
+                 i == (int)CombatSoundId.PlayerDeath ? "PlayerDeath_Original" :
+                 i == (int)CombatSoundId.PlayerHurt ? "Impacts/Stage3_Hit_01" : ((CombatSoundId)i).ToString()));
         for (int stage = 0; stage < 5; stage++)
             for (int type = 0; type < 2; type++)
                 for (int variant = 0; variant < 3; variant++)
@@ -189,16 +199,29 @@ public class AudioManager : MonoBehaviour
         int index = (int)id;
         if (index < 0 || index >= combatClips.Length || combatSource == null) return;
         AudioClip clip = combatClips[index];
-        // Approved sounds are shared by all stages: third preview hit, critical A.
-        if (id == CombatSoundId.Hit)
-            clip = impactClips[2, 0, 0] ?? clip;
         if (clip == null) return;
         // One swing can hit several colliders. Keep its sound compact.
         float cooldown = id == CombatSoundId.PlayerHurt ? 0.12f : 0.035f;
         if (Time.unscaledTime - lastCombatTimes[index] < cooldown) return;
         lastCombatTimes[index] = Time.unscaledTime;
-        float volume = id == CombatSoundId.Critical ? 0.82f : id == CombatSoundId.PlayerDeath ? 0.85f : 0.68f;
+        float volume = id == CombatSoundId.Critical ? 0.82f : id == CombatSoundId.PlayerDeath ? 0.40f :
+            id == CombatSoundId.PlayerHurt ? 0.68f : 0.50f;
         combatSource.PlayOneShot(clip, volume);
+    }
+
+    public void PlayWorldSound(WorldSoundId id)
+    {
+        int index = (int)id;
+        if (combatSource == null || index < 0 || index >= worldClips.Length || worldClips[index] == null) return;
+        float volume = id == WorldSoundId.BoxBreak || id == WorldSoundId.JarBreak ? 0.70f : 0.65f;
+        combatSource.PlayOneShot(worldClips[index], volume);
+    }
+
+    public void PlayBossDoor()
+    {
+        // Gameplay SFX respects listener pause and the existing SFX mixer.
+        if (combatSource != null && bossDoorClip != null)
+            combatSource.PlayOneShot(bossDoorClip, 0.75f);
     }
 
     public void PlayWeaponSwing(WeaponType weapon)

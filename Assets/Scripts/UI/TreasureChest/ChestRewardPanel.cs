@@ -132,6 +132,7 @@ public class ChestRewardPanel : MonoBehaviour
         Time.timeScale = 0f;
         IsAnyOpen = true;
 
+        UISound.Play(UISoundId.ChestOpen);
         RefreshButtons();
         SelectFirstValid();
         RefreshSelectionVisual();
@@ -140,6 +141,7 @@ public class ChestRewardPanel : MonoBehaviour
     // 패널 닫기: 참조 정리 + 타임스케일 복구
     public void Close()
     {
+        if (IsOpen && currentChest != null) UISound.Play(UISoundId.ChestClose);
         ClearButtonListeners();
 
         if (rewardPanel != null)
@@ -204,6 +206,7 @@ public class ChestRewardPanel : MonoBehaviour
             if (IsValidRewardIndex(next))
             {
                 selectedIndex = next;
+                UISound.Play(UISoundId.CommonMove);
                 RefreshSelectionVisual();
                 return;
             }
@@ -400,6 +403,8 @@ public class ChestRewardPanel : MonoBehaviour
 
         bool added = inventoryUI.TryAddItemToInventory(selected);
         if (!added) return;
+
+        UISound.Play(UISoundId.ItemPickup);
 
         Debug.Log($"보물상자 보상 선택: {selected.itemName}");
 

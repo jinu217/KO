@@ -1502,6 +1502,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         PotionBag bag = GetComponent<PotionBag>();
         if (bag == null || bag.healPotionCount <= 0)
         {
+            if (bag != null) UISound.Play(UISoundId.PotionFail);
             Debug.Log("포션이 없습니다!");
             return;
         }

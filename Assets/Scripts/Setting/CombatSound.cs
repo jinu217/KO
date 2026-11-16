@@ -6,6 +6,16 @@ public static class CombatSound
 {
     private static bool applyingPlayerHit;
     private static bool critical;
+    public static bool IsApplyingTrapDamage { get; private set; }
+
+    public static void ApplyTrapDamage(IDamageable target, float damage, Vector2 source, bool applyKnockback)
+    {
+        if (target == null) return;
+        bool previous = IsApplyingTrapDamage;
+        IsApplyingTrapDamage = true;
+        try { target.TakeDamage(damage, source, applyKnockback, false); }
+        finally { IsApplyingTrapDamage = previous; }
+    }
 
     public static void ApplyPlayerHit(IDamageable target, float damage, Vector2 source, bool isCritical = false)
     {

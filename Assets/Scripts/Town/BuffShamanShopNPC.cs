@@ -152,6 +152,7 @@ public class BuffShamanShopNPC : NPCShopBase
         SelectFirstAvailableProduct();
         SetFeedback(AreAllProductsSoldOut() ? "모든 물품 구매완료!" : "마음에 드는걸 골라봐");
         RefreshUI();
+        UISound.Play(UISoundId.BufferOpen);
     }
 
     protected override void OnVerticalInput(int direction)
@@ -162,12 +163,16 @@ public class BuffShamanShopNPC : NPCShopBase
             if (maximum > 0 && mainSelection != MainSelection.Stat)
             {
                 PlayVerticalButtonEffect(direction);
+                int previousCount = purchaseCount;
                 purchaseCount = Mathf.Clamp(purchaseCount - direction, 1, maximum);
+                if (purchaseCount != previousCount) UISound.Play(UISoundId.CommonMove);
             }
         }
         else
         {
+            MainSelection previousSelection = mainSelection;
             MoveMainSelection(direction);
+            if (mainSelection != previousSelection) UISound.Play(UISoundId.CommonMove);
             purchaseCount = 1;
             SetFeedback("마음에 드는걸 골라봐");
         }
@@ -193,6 +198,7 @@ public class BuffShamanShopNPC : NPCShopBase
         MoveStatSelection(navigationDirection);
         if (selectedStatIndex != previousStatIndex)
         {
+            UISound.Play(UISoundId.CommonMove);
             choosingCount = false;
             SetFeedback("마음에 드는걸 골라봐");
         }
@@ -218,6 +224,7 @@ public class BuffShamanShopNPC : NPCShopBase
     {
         if (AreAllProductsSoldOut() && !HasAnyConfiguredStat())
         {
+            UISound.Play(UISoundId.ShopPurchaseFail);
             SetFeedback("모든 물품 구매완료!");
             return;
         }
@@ -257,6 +264,7 @@ public class BuffShamanShopNPC : NPCShopBase
         if (product == null || product.potion == null ||
             product.potion.itemType != ItemType.Potion || PlayerItemManager == null)
         {
+            UISound.Play(UISoundId.ShopPurchaseFail);
             SetFeedback("포션 설정 오류");
             return;
         }
@@ -278,6 +286,7 @@ public class BuffShamanShopNPC : NPCShopBase
         BuffShamanStatProduct product = GetSelectedStat();
         if (product == null || product.amountPerPurchase <= 0f || PlayerController == null)
         {
+            UISound.Play(UISoundId.ShopPurchaseFail);
             SetFeedback("스탯 설정 오류");
             return;
         }
@@ -285,6 +294,7 @@ public class BuffShamanShopNPC : NPCShopBase
         int remaining = GetRemainingStatPurchaseCount(product);
         if (purchaseCount <= 0 || purchaseCount > remaining)
         {
+            UISound.Play(UISoundId.ShopPurchaseFail);
             SetFeedback("최대 구매 횟수 도달");
             return;
         }
@@ -296,6 +306,7 @@ public class BuffShamanShopNPC : NPCShopBase
             product.upgradeType,
             product.amountPerPurchase,
             purchaseCount);
+        UISound.Play(UISoundId.BufferSoulPurchase);
 
         SetSelectedPurchasedForRound();
         CompletePurchase();
@@ -449,6 +460,7 @@ public class BuffShamanShopNPC : NPCShopBase
 
     private void SetUnavailableFeedback()
     {
+        UISound.Play(UISoundId.ShopPurchaseFail);
         if (IsSelectedPurchasedForRound())
             SetFeedback("이번 회차 구매 완료");
         else if (mainSelection == MainSelection.Stat && GetSelectedStat() == null)

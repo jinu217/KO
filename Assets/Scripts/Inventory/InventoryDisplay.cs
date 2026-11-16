@@ -232,6 +232,9 @@ public class InventoryDisplay : MonoBehaviour
         if (item == null)
             return;
 
+        // Confirming a nonempty item is separate from whether equipping succeeds.
+        UISound.Play(UISoundId.InventorySelect);
+
         //============== 이미 같은 장비가 장착되어 있는지 확인 ==============
 
         if (inventory.equipmentManager != null)
@@ -290,6 +293,9 @@ public class InventoryDisplay : MonoBehaviour
         if (!inventory.EquipItem(item))
             return;
 
+        if (item.rarity == ItemRarity.Mechanization)
+            UISound.Play(UISoundId.MechanizedEquip);
+
         // 장착에 사용한 인벤토리 아이템 제거
         inventory.RemoveItem(index);
     }
@@ -310,7 +316,12 @@ public class InventoryDisplay : MonoBehaviour
         if (inventory == null)
             return;
 
+        if (index < 0 || index >= inventory.items.Count || inventory.items[index]?.item == null)
+            return;
+
+        int previousCount = inventory.Count;
         inventory.RemoveItem(index);
+        if (inventory.Count < previousCount) UISound.Play(UISoundId.InventoryDiscard);
 
         selectedIndex = Mathf.Clamp(
             selectedIndex,

@@ -217,6 +217,7 @@ public abstract class NPCShopBase : MonoBehaviour
             return;
 
         OnShopClosed();
+        UISound.Play(UISoundId.ShopClose);
         activeShop = null;
         ShopInteractionState.IsOpen = false;
         ShopInteractionState.LastClosedFrame = Time.frameCount;
@@ -318,8 +319,12 @@ public abstract class NPCShopBase : MonoBehaviour
     protected bool TryPay(CurrencyType currencyType, int amount)
     {
         if (Currency != null && Currency.TrySpend(currencyType, amount))
+        {
+            if (currencyType == global::CurrencyType.Coin) UISound.Play(UISoundId.ShopPurchaseSuccess);
             return true;
+        }
 
+        UISound.Play(UISoundId.ShopPurchaseFail);
         SetFeedback(currencyType == global::CurrencyType.Coin ? "코인이 부족합니다." : "소울이 부족합니다.");
         return false;
     }

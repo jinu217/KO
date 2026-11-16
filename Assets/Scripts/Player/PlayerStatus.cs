@@ -408,8 +408,13 @@ public class PlayerStatus : MonoBehaviour
     {
         float previousHp = currentHp;
         currentHp -= damage;
-        if (currentHp > 0f && currentHp < previousHp)
-            CombatSound.Play(CombatSoundId.PlayerHurt);
+        if (currentHp < previousHp)
+        {
+            if (CombatSound.IsApplyingTrapDamage)
+                AudioManager.Instance?.PlayWorldSound(WorldSoundId.TrapHurt);
+            else if (currentHp > 0f)
+                CombatSound.Play(CombatSoundId.PlayerHurt);
+        }
 
         if (currentHp < 0f)
             currentHp = 0f;

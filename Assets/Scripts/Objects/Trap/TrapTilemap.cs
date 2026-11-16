@@ -27,7 +27,7 @@ public class TrapTilemap : MonoBehaviour
             return;
 
         bool tutorialKnockback = TutorialManager.Instance != null && TutorialManager.Instance.IsActive;
-        player?.TakeDamage(damage, transform.position, tutorialKnockback, false);
+        CombatSound.ApplyTrapDamage(player, damage, transform.position, tutorialKnockback);
         lastDamageTime = Time.time;
     }
 
@@ -42,7 +42,7 @@ public class TrapTilemap : MonoBehaviour
         if (player != null)
         {
             bool tutorialKnockback = TutorialManager.Instance != null && TutorialManager.Instance.IsActive;
-            player?.TakeDamage(damage, transform.position, tutorialKnockback, false);
+            CombatSound.ApplyTrapDamage(player, damage, transform.position, tutorialKnockback);
             lastDamageTime = Time.time;
         }
     }

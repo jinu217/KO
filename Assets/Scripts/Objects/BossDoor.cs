@@ -11,6 +11,8 @@ public class BossDoor : MonoBehaviour
 
     private Vector3 closedPosition;
     private bool wantsOpen;
+    private bool wasMoving;
+    private bool lastMoveOpen;
 
     private void Awake()
     {
@@ -32,6 +34,11 @@ public class BossDoor : MonoBehaviour
     private void FixedUpdate()
     {
         Vector3 target = closedPosition + (wantsOpen ? Vector3.up * openHeight : Vector3.zero);
+        bool moving = (transform.position - target).sqrMagnitude > 0.000001f;
+        if (moving && (!wasMoving || lastMoveOpen != wantsOpen))
+            AudioManager.Instance?.PlayBossDoor();
+        wasMoving = moving;
+        lastMoveOpen = wantsOpen;
         transform.position = Vector3.MoveTowards(transform.position, target,
             Mathf.Max(0.01f, moveSpeed) * Time.fixedDeltaTime);
     }

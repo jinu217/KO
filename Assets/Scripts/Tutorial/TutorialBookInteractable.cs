@@ -138,7 +138,11 @@ public class TutorialBookInteractable : MonoBehaviour
         if (bookUI != null)
             bookUI.Open();
         else if (readingPanel != null)
+        {
+            bool wasOpen = readingPanel.activeSelf;
             readingPanel.SetActive(true);
+            if (!wasOpen) UISound.Play(UISoundId.TutorialBookOpen);
+        }
     }
 
     private void CloseBook(bool markFirstReadComplete)

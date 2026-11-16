@@ -134,6 +134,7 @@ public class EquipmentShopNPC : NPCShopBase
         selectedIndex = FindNextAvailableIndex(0, 1);
         SetFeedback(DefaultFeedback);
         RefreshUI();
+        UISound.Play(UISoundId.MerchantOpen);
     }
 
     protected override void OnVerticalInput(int direction)
@@ -144,15 +145,19 @@ public class EquipmentShopNPC : NPCShopBase
     {
         if (confirming)
         {
+            bool previousYes = confirmYes;
             confirmYes = direction > 0;
+            if (confirmYes != previousYes) UISound.Play(UISoundId.CommonMove);
             RefreshUI();
             return true;
         }
 
+        int previousIndex = selectedIndex;
         int selectionDirection = -direction;
         selectedIndex = FindNextAvailableIndex(
             selectedIndex + selectionDirection,
             selectionDirection);
+        if (selectedIndex != previousIndex) UISound.Play(UISoundId.CommonMove);
         if (!keepInventoryFullFeedback)
             SetFeedback(DefaultFeedback);
         RefreshUI();
@@ -167,6 +172,7 @@ public class EquipmentShopNPC : NPCShopBase
 
             if (IsRerollSelected && RemainingRerollCount <= 0)
             {
+                UISound.Play(UISoundId.ShopPurchaseFail);
                 SetFeedback("남은 리롤 횟수 없음");
                 return;
             }
@@ -175,13 +181,14 @@ public class EquipmentShopNPC : NPCShopBase
                 (slots.Length == 0 || selectedIndex < 0 || selectedIndex >= slots.Length ||
                  IsSold(slots[selectedIndex].equipmentType)))
             {
+                UISound.Play(UISoundId.ShopPurchaseFail);
                 SetFeedback("구매 가능한 장비 없음");
                 return;
             }
 
             confirming = true;
             confirmYes = true;
-            SetFeedback(ConfirmFeedback);
+            SetFeedback(IsRerollSelected ? "다른 거 보여 달라고?" : ConfirmFeedback);
             RefreshUI();
             return;
         }
@@ -244,7 +251,8 @@ public class EquipmentShopNPC : NPCShopBase
         ItemData item = GetOffer(type);
         if (item == null || PlayerItemManager == null)
         {
-            SetFeedback("장비 설정 오류");
+            UISound.Play(UISoundId.ShopPurchaseFail);
+                SetFeedback("장비 설정 오류");
             return;
         }
 
@@ -253,7 +261,8 @@ public class EquipmentShopNPC : NPCShopBase
             confirming = false;
             confirmYes = true;
             keepInventoryFullFeedback = true;
-            SetFeedback("인벤토리가 꽉찼어!");
+            UISound.Play(UISoundId.ShopPurchaseFail);
+                SetFeedback("인벤토리가 꽉찼어!");
             RefreshUI();
             return;
         }
@@ -322,7 +331,8 @@ public class EquipmentShopNPC : NPCShopBase
     {
         if (SaveData.Instance == null || RemainingRerollCount <= 0)
         {
-            SetFeedback("남은 리롤 횟수 없음");
+            UISound.Play(UISoundId.ShopPurchaseFail);
+                SetFeedback("남은 리롤 횟수 없음");
             return;
         }
 

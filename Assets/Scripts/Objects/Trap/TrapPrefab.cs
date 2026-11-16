@@ -39,7 +39,7 @@ public class TrapPrefab : MonoBehaviour
         if (target == null) return;
 
         bool tutorialKnockback = TutorialManager.Instance != null && TutorialManager.Instance.IsActive;
-        target.TakeDamage(damage, (Vector2)transform.position, tutorialKnockback, false);
+        CombatSound.ApplyTrapDamage(target, damage, transform.position, tutorialKnockback);
         lastDamageTime = Time.time;
     }
 

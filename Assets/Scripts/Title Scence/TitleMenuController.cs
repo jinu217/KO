@@ -198,6 +198,7 @@ public class TitleMenuController : MonoBehaviour
 
     void SelectMenu()
     {
+        if (index >= 0 && index <= 3) UISound.Play(UISoundId.CommonSelect);
         isSelecting = true;
 
         switch (index)
