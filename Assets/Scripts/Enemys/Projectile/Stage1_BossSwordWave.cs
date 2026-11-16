@@ -23,6 +23,7 @@ public sealed class Stage1_BossSwordWave : MonoBehaviour, IBossSpawnedSkillObjec
         SpriteRenderer renderer = GetComponent<SpriteRenderer>();
         if (renderer != null) renderer.flipX = this.direction < 0;
         Destroy(gameObject, lifeTime);
+        AudioManager.Instance?.PlayWorldSound(WorldSoundId.SwordWaveLaunch);
     }
 
     private void Update()
@@ -54,6 +55,7 @@ public sealed class Stage1_BossSwordWave : MonoBehaviour, IBossSpawnedSkillObjec
     {
         if (hasHit || incomingDamage <= 0f) return;
         hasHit = true;
+        AudioManager.Instance?.PlayWorldSound(WorldSoundId.SwordWaveBreak);
         foreach (var hitbox in GetComponentsInChildren<Collider2D>()) hitbox.enabled = false;
         foreach (var visual in GetComponentsInChildren<SpriteRenderer>()) visual.enabled = false;
         Destroy(gameObject);

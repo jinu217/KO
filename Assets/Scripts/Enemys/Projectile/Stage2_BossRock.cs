@@ -3,7 +3,7 @@ using UnityEngine;
 
 // 2스테이지 메인 보스 3스킬 전용 돌 파동.
 // 생성 순서대로 솟아오른 뒤 내려가며 사라지고, 플레이어에게 한 번만 피해를 준다.
-public sealed class Stage2_BossRock : MonoBehaviour, IBossSpawnedSkillObject
+public sealed class Stage2_BossRock : MonoBehaviour, IBossSpawnedSkillObject, IBossSpawnSequenceObject
 {
     [SerializeField, Tooltip("돌이 위로 솟는 거리")]
     private float riseHeight = 1.8f;
@@ -17,12 +17,21 @@ public sealed class Stage2_BossRock : MonoBehaviour, IBossSpawnedSkillObject
     private float damage;
     private LayerMask playerLayer;
     private bool hasHit;
+    private int spawnIndex;
+    private int spawnCount = 1;
+
+    public void SetSpawnSequence(int index, int count)
+    {
+        spawnCount = Mathf.Max(1, count);
+        spawnIndex = Mathf.Clamp(index, 0, spawnCount - 1);
+    }
 
     public void Init(int direction, float initializedDamage, LayerMask initializedPlayerLayer, float sizeMultiplier = 1f, float projectileSpeed = 0f)
     {
         damage = initializedDamage;
         playerLayer = initializedPlayerLayer;
         transform.localScale *= Mathf.Max(0.01f, sizeMultiplier);
+        AudioManager.Instance?.PlayStage2Rock(spawnIndex, spawnCount);
         StartCoroutine(Play());
     }
 

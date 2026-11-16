@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
 
@@ -7,8 +7,6 @@ using UnityEngine.SceneManagement;
 // - BGM / SFX 재생 처리
 // - 볼륨 적용 (AudioMixer 연동)
 // - 설정값 저장 / 로드
-
-public enum WorldSoundId { EnemyProjectileLaunch, BoxHit, BoxBreak, TrapHurt, PortalUse, JarHit, JarBreak, RumHit, PlayerDash, PlayerLand, PlayerJump }
 
 public class AudioManager : MonoBehaviour
 {
@@ -22,15 +20,6 @@ public class AudioManager : MonoBehaviour
     public AudioSource bgmSource;
     public AudioSource sfxSource;
     private UIAudioLibrary uiLibrary;
-    private AudioSource combatSource;
-    private AudioClip bossDoorClip;
-    private readonly AudioClip[] worldClips = new AudioClip[11];
-    private readonly AudioClip[] combatClips = new AudioClip[4];
-    private readonly AudioClip[,,] impactClips = new AudioClip[5, 2, 3];
-    private readonly AudioClip[,] swingClips = new AudioClip[4, 3];
-    private readonly int[] swingVariants = new int[4];
-    private float lastSwingTime = -100f;
-    private readonly float[] lastCombatTimes = { -100f, -100f, -100f, -100f };
     private int lastUISoundFrame = -1;
     private UISoundId lastUISound;
     private AudioClip sequenceA;
@@ -58,9 +47,6 @@ public class AudioManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(transform.root.gameObject);
         uiLibrary = Resources.Load<UIAudioLibrary>("Audio/UIAudioLibrary");
-        bossDoorClip = Resources.Load<AudioClip>("Audio/World/BossDoorRattle");
-        for (int i = 0; i < worldClips.Length; i++)
-            worldClips[i] = Resources.Load<AudioClip>("Audio/World/" + (WorldSoundId)i);
         if (bgmSource == null) bgmSource = gameObject.AddComponent<AudioSource>();
         if (sfxSource == null) sfxSource = gameObject.AddComponent<AudioSource>();
         if (uiLibrary != null)
@@ -72,25 +58,6 @@ public class AudioManager : MonoBehaviour
         bgmSource.playOnAwake = sfxSource.playOnAwake = false;
         bgmSource.spatialBlend = sfxSource.spatialBlend = 0f;
         sfxSource.ignoreListenerPause = true;
-        combatSource = gameObject.AddComponent<AudioSource>();
-        combatSource.playOnAwake = false;
-        combatSource.spatialBlend = 0f;
-        combatSource.outputAudioMixerGroup = sfxSource.outputAudioMixerGroup;
-        for (int i = 0; i < combatClips.Length; i++)
-            combatClips[i] = Resources.Load<AudioClip>("Audio/Combat/" +
-                (i == (int)CombatSoundId.Hit ? "PlayerHurt_First" :
-                 i == (int)CombatSoundId.Critical ? "Critical_A" :
-                 i == (int)CombatSoundId.PlayerDeath ? "PlayerDeath_Original" :
-                 i == (int)CombatSoundId.PlayerHurt ? "Impacts/Stage3_Hit_01" : ((CombatSoundId)i).ToString()));
-        for (int stage = 0; stage < 5; stage++)
-            for (int type = 0; type < 2; type++)
-                for (int variant = 0; variant < 3; variant++)
-                    impactClips[stage, type, variant] = Resources.Load<AudioClip>(
-                        $"Audio/Combat/Impacts/Stage{stage + 1}_{(type == 0 ? "Hit" : "Critical")}_{variant + 1:00}");
-        string[] weapons = { "Sword", "Blunt", "Spear", "Scythe" };
-        for (int weapon = 0; weapon < weapons.Length; weapon++)
-            for (int variant = 0; variant < 3; variant++)
-                swingClips[weapon, variant] = Resources.Load<AudioClip>($"Audio/Combat/Swings/{weapons[weapon]}_{variant + 1:00}");
     }
 
     private void OnEnable()
@@ -202,7 +169,6 @@ public class AudioManager : MonoBehaviour
         sfxSource.PlayOneShot(entry.clip, entry.volume);
     }
 
-    //============== BGM 트랙별 게인 보정 ==============
     private void ApplyMusicVolume(AudioClip clip)
     {
         musicGainDb = uiLibrary != null ? uiLibrary.GetMusicGainDb(clip) : 0f;
@@ -215,59 +181,9 @@ public class AudioManager : MonoBehaviour
                 Mathf.Log10(Mathf.Clamp01(userVolume)) * 20f + musicGainDb);
         }
         else bgmSource.volume = Mathf.Clamp01(Mathf.Pow(10f, musicGainDb / 20f));
-    } // ← 충돌 해결 시 직접 추가한 닫는 중괄호
-
-    //============== 전투 / 월드 효과음 ==============
-    public void PlayCombat(CombatSoundId id, int stage = 1)
-    {
-        int index = (int)id;
-        if (index < 0 || index >= combatClips.Length || combatSource == null) return;
-        AudioClip clip = combatClips[index];
-        if (clip == null) return;
-        // One swing can hit several colliders. Keep its sound compact.
-        float cooldown = id == CombatSoundId.PlayerHurt ? 0.12f : 0.035f;
-        if (Time.unscaledTime - lastCombatTimes[index] < cooldown) return;
-        lastCombatTimes[index] = Time.unscaledTime;
-        float volume = id == CombatSoundId.Critical ? 0.82f : id == CombatSoundId.PlayerDeath ? 0.40f :
-            id == CombatSoundId.PlayerHurt ? 0.68f : 0.50f;
-        combatSource.PlayOneShot(clip, volume);
     }
 
-    public void PlayWorldSound(WorldSoundId id)
-    {
-        int index = (int)id;
-        if (combatSource == null || index < 0 || index >= worldClips.Length || worldClips[index] == null) return;
-        float volume = id == WorldSoundId.BoxBreak || id == WorldSoundId.JarBreak ? 0.70f : 0.65f;
-        combatSource.PlayOneShot(worldClips[index], volume);
-    }
-
-    public void PlayBossDoor()
-    {
-        // Gameplay SFX respects listener pause and the existing SFX mixer.
-        if (combatSource != null && bossDoorClip != null)
-            combatSource.PlayOneShot(bossDoorClip, 0.75f);
-    }
-
-    public void PlayWeaponSwing(WeaponType weapon)
-    {
-        int index;
-        switch (weapon)
-        {
-            case WeaponType.Sword: index = 0; break;
-            case WeaponType.Blunt: index = 1; break;
-            case WeaponType.Dagger: index = 2; break; // Inventory Spear / Attack_SSword.
-            case WeaponType.Scythe: index = 3; break; // Attack_Sythe.
-            default: return;
-        }
-        if (combatSource == null || Time.unscaledTime - lastSwingTime < 0.025f) return;
-        AudioClip clip = swingClips[index, swingVariants[index] % 3];
-        if (clip == null) return;
-        lastSwingTime = Time.unscaledTime;
-        swingVariants[index]++;
-        combatSource.PlayOneShot(clip, 0.60f);
-    }
-
-    //============== BGM CONTROL ==============
+    // BGM CONTROL
     public void PlayBGM(AudioClip clip, bool loop = true)
     {
         if (clip == null || bgmSource == null) return;
@@ -306,7 +222,7 @@ public class AudioManager : MonoBehaviour
         if (bgmSource != null) bgmSource.UnPause();
     }
 
-    //============== SFX CONTROL ==============
+    // SFX CONTROL
     public void PlaySFX(AudioClip clip)
     {
         if (clip == null) return;
@@ -314,7 +230,7 @@ public class AudioManager : MonoBehaviour
         sfxSource.PlayOneShot(clip);
     }
 
-    //============== VOLUME CONTROL ==============
+    // VOLUME CONTROL
     public void SetMasterVolume(float value) => SetVolume(MASTER_KEY, "MasterVolume", value);
     public void SetBGMVolume(float value) => SetVolume(BGM_KEY, "BGMVolume", value);
     public void SetSFXVolume(float value) => SetVolume(SFX_KEY, "SFXVolume", value);
@@ -330,12 +246,12 @@ public class AudioManager : MonoBehaviour
         PlayerPrefs.SetFloat(prefKey, value);
     }
 
-    //============== VOLUME GET ==============
+    // VOLUME GET
     public float GetMasterVolume() => PlayerPrefs.GetFloat(MASTER_KEY, 1f);
     public float GetBGMVolume() => PlayerPrefs.GetFloat(BGM_KEY, 1f);
     public float GetSFXVolume() => PlayerPrefs.GetFloat(SFX_KEY, 1f);
 
-    //============== LOAD ==============
+    // LOAD
     private void LoadVolume()
     {
         SetMasterVolume(GetMasterVolume());
