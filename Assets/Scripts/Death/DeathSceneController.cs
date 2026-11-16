@@ -1,3 +1,4 @@
+
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -18,24 +19,24 @@ public class DeathSceneController : MonoBehaviour
 
     [Header("Result UI")]
     [SerializeField] private GameObject resultPanel;
-    
+
     // 결과창 목록
     [Header("결과창 텍스트")]
     [SerializeField] private TMP_Text killCountText;
-    [SerializeField] private TMP_Text eliteKillCountText;   
+    [SerializeField] private TMP_Text eliteKillCountText;
     [SerializeField] private TMP_Text midBossKillCountText;
     [SerializeField] private TMP_Text mainBossKillCountText;
-    [SerializeField] private TMP_Text reachedStageText;   
+    [SerializeField] private TMP_Text reachedStageText;
     [SerializeField] private TMP_Text soulRewardText;
     [SerializeField] private TMP_Text currentSoulText;
 
     // 숫자만 표시하는 Text
     [Header("결과창 수치")]
     [SerializeField] private TMP_Text killCountValueText;
-    [SerializeField] private TMP_Text eliteKillCountValueText; 
+    [SerializeField] private TMP_Text eliteKillCountValueText;
     [SerializeField] private TMP_Text midBossKillCountValueText;
     [SerializeField] private TMP_Text mainBossKillCountValueText;
-    [SerializeField] private TMP_Text reachedStageValueText; 
+    [SerializeField] private TMP_Text reachedStageValueText;
     [SerializeField] private TMP_Text soulRewardValueText;
     [SerializeField] private TMP_Text currentSoulValueText;
 
@@ -53,6 +54,15 @@ public class DeathSceneController : MonoBehaviour
     [SerializeField] private float countDuration = 1f;
     [SerializeField] private float countInterval = 0.5f;
 
+    //============== Sound ==============
+
+    [Header("Sound")]
+    [SerializeField] private float countSoundInterval = 0.08f;
+    [SerializeField] private float bgmFadeOutTime = 1.0f;
+    [SerializeField] private float sfxFadeOutTime = 0.8f;
+
+    private float nextCountSoundTime = 0f;
+
     [Header("Continue UI")]
     [SerializeField] private TMP_Text continueText;
 
@@ -60,6 +70,11 @@ public class DeathSceneController : MonoBehaviour
     private bool canContinue = false;
     private bool isWaitingForContinue = false;
     private Coroutine continueBlinkCoroutine;
+
+
+    // =========================================================
+    // 초기화
+    // =========================================================
 
     private void Start()
     {
@@ -86,6 +101,11 @@ public class DeathSceneController : MonoBehaviour
         StartCoroutine(DeathRoutine());
     }
 
+
+    // =========================================================
+    // 입력 처리
+    // =========================================================
+
     private void Update()
     {
         if (!isWaitingForContinue)
@@ -93,17 +113,23 @@ public class DeathSceneController : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.F))
         {
+            // F 입력 확인음
+            UISound.Play(UISoundId.DeathContinueConfirm);
+
             canContinue = true;
         }
     }
 
-    //====== 현재 보유 Soul 아이콘 위치 갱신 =======
+
+    // =========================================================
+    // 현재 보유 Soul 아이콘 위치 갱신
+    // =========================================================
+
     private void UpdateIconPosition(TMP_Text valueText, GameObject icon)
     {
         if (valueText == null || icon == null)
             return;
 
-        // 현재 텍스트 기준으로 폭을 다시 계산
         valueText.ForceMeshUpdate();
 
         RectTransform textRect = valueText.rectTransform;
@@ -112,26 +138,52 @@ public class DeathSceneController : MonoBehaviour
         if (iconRect == null)
             return;
 
-        // 숫자 텍스트의 오른쪽 끝 (월드 좌표, 우측 여백 반영)
         float rightLocalX = textRect.rect.xMax - valueText.margin.z;
-        float rightWorldX = textRect.TransformPoint(new Vector3(rightLocalX, 0f, 0f)).x;
+        float rightWorldX = textRect.TransformPoint(
+            new Vector3(rightLocalX, 0f, 0f)
+        ).x;
 
-        // 숫자 글자 폭 (월드 단위로 변환)
-        float textWidthWorld = valueText.preferredWidth * textRect.lossyScale.x;
+        float textWidthWorld =
+            valueText.preferredWidth * textRect.lossyScale.x;
 
-        // 숫자의 왼쪽 끝
         float textLeftWorldX = rightWorldX - textWidthWorld;
 
-        // 아이콘 오른쪽 끝이 닿아야 할 위치 (간격 포함)
-        float iconRightWorldX = textLeftWorldX - iconSpacing * textRect.lossyScale.x;
+        float iconRightWorldX =
+            textLeftWorldX - iconSpacing * textRect.lossyScale.x;
 
-        // 아이콘 Pivot 기준 위치로 변환
-        float iconWidthWorld = iconRect.rect.width * iconRect.lossyScale.x;
-        float iconPivotWorldX = iconRightWorldX - iconWidthWorld * (1f - iconRect.pivot.x);
+        float iconWidthWorld =
+            iconRect.rect.width * iconRect.lossyScale.x;
+
+        float iconPivotWorldX =
+            iconRightWorldX - iconWidthWorld * (1f - iconRect.pivot.x);
 
         Vector3 pos = iconRect.position;
         pos.x = iconPivotWorldX;
         iconRect.position = pos;
+    }
+
+    // =========================================================
+    // 회차 문구 진입 시 BGM 정지
+    // =========================================================
+    private void StopDeathBGM()
+    {
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.FadeOutBGM(bgmFadeOutTime);
+    }
+
+    // =========================================================
+    // 숫자 카운팅 효과음
+    // =========================================================
+
+    private void PlayCountTick()
+    {
+        if (Time.unscaledTime < nextCountSoundTime)
+            return;
+
+        UISound.Play(UISoundId.DeathCountTick);
+
+        nextCountSoundTime =
+            Time.unscaledTime + countSoundInterval;
     }
 
     // =========================================================
@@ -161,10 +213,8 @@ public class DeathSceneController : MonoBehaviour
         int mainBossReward = 100;
         int stageReward = 25;
 
-        // 스테이지 도달 보상
         int stageSoulReward = highestReachedStage * stageReward;
 
-        // 총 획득 Soul
         int rewardSoul =
             killCount * normalKillReward
             + eliteKillCount * eliteReward
@@ -176,6 +226,7 @@ public class DeathSceneController : MonoBehaviour
         //============== 현재 보유 Soul ==============
 
         int currentSoul = SaveData.Instance.persistent.soul;
+
 
         // =====================================================
         // 모든 결과 항목 숨김
@@ -202,8 +253,9 @@ public class DeathSceneController : MonoBehaviour
         soulRewardTopBar.SetActive(false);
         soulRewardBottomBar.SetActive(false);
 
+
         // =====================================================
-        // 씬 시작 후 설정한 시간만큼 대기
+        // 씬 시작 후 대기
         // =====================================================
 
         yield return new WaitForSeconds(resultStartDelay);
@@ -214,6 +266,8 @@ public class DeathSceneController : MonoBehaviour
         // =====================================================
 
         resultPanel.SetActive(true);
+
+        UISound.Play(UISoundId.DeathResultPanel);
 
 
         // =====================================================
@@ -235,6 +289,8 @@ public class DeathSceneController : MonoBehaviour
                 killCountValueText.text = value.ToString();
             }
         );
+
+        UISound.Play(UISoundId.DeathCategoryComplete);
 
         yield return new WaitForSeconds(countInterval);
 
@@ -259,6 +315,8 @@ public class DeathSceneController : MonoBehaviour
             }
         );
 
+        UISound.Play(UISoundId.DeathCategoryComplete);
+
         yield return new WaitForSeconds(countInterval);
 
 
@@ -281,6 +339,8 @@ public class DeathSceneController : MonoBehaviour
                 midBossKillCountValueText.text = value.ToString();
             }
         );
+
+        UISound.Play(UISoundId.DeathCategoryComplete);
 
         yield return new WaitForSeconds(countInterval);
 
@@ -305,6 +365,8 @@ public class DeathSceneController : MonoBehaviour
             }
         );
 
+        UISound.Play(UISoundId.DeathCategoryComplete);
+
         yield return new WaitForSeconds(countInterval);
 
 
@@ -327,12 +389,15 @@ public class DeathSceneController : MonoBehaviour
             reachedStageValueText.text = "-";
         }
 
+        UISound.Play(UISoundId.DeathStageReveal);
         yield return new WaitForSeconds(countInterval);
+        yield return new WaitForSeconds(1f); // 획득소울 등장 대기
 
 
         // =====================================================
         // 6. 획득 Soul
         // =====================================================
+
         soulRewardTopBar.SetActive(true);
         soulRewardBottomBar.SetActive(true);
 
@@ -359,11 +424,14 @@ public class DeathSceneController : MonoBehaviour
         // =====================================================
 
         SaveData.Instance.persistent.soul += rewardSoul;
-        if (rewardSoul > 0) UISound.Play(UISoundId.SoulPickup);
+
+        if (rewardSoul > 0)
+            UISound.Play(UISoundId.SoulPickup);
 
         Debug.Log($"획득 Soul : {rewardSoul}");
 
         yield return new WaitForSeconds(countInterval);
+        yield return new WaitForSeconds(0.8f); //현재보유소울 등장 대기
 
 
         // =====================================================
@@ -397,6 +465,7 @@ public class DeathSceneController : MonoBehaviour
         );
     }
 
+
     // =========================================================
     // 숫자 카운팅
     // =========================================================
@@ -407,23 +476,22 @@ public class DeathSceneController : MonoBehaviour
         float duration,
         System.Action<int> onValueChanged)
     {
-        // 목표값이 0인 경우
-        if (targetValue <= 0)
+        if (targetValue <= 0 || targetValue == startValue)
         {
-            onValueChanged?.Invoke(0);
+            onValueChanged?.Invoke(targetValue);
             yield break;
         }
 
         float elapsed = 0f;
+
+        int previousValue = startValue;
 
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
 
             float progress =
-                Mathf.Clamp01(
-                    elapsed / duration
-                );
+                Mathf.Clamp01(elapsed / duration);
 
             int currentValue =
                 Mathf.RoundToInt(
@@ -434,7 +502,15 @@ public class DeathSceneController : MonoBehaviour
                     )
                 );
 
-            onValueChanged?.Invoke(currentValue);
+            if (currentValue != previousValue)
+            {
+                onValueChanged?.Invoke(currentValue);
+
+                // 숫자가 실제로 바뀔 때만 틱 재생
+                PlayCountTick();
+
+                previousValue = currentValue;
+            }
 
             yield return null;
         }
@@ -443,26 +519,31 @@ public class DeathSceneController : MonoBehaviour
         onValueChanged?.Invoke(targetValue);
     }
 
-    // 깜빡임 코루틴 추가
+
+    // =========================================================
+    // 계속하기 텍스트 깜빡임
+    // =========================================================
+
     private IEnumerator BlinkContinueText()
     {
         while (isWaitingForContinue)
         {
-            // 서서히 나타남
             yield return FadeTextAlpha(continueText, 0f, 1f, 0.5f);
 
-            // 잠시 유지
             yield return new WaitForSeconds(0.3f);
 
-            // 서서히 사라짐
             yield return FadeTextAlpha(continueText, 1f, 0f, 0.5f);
 
-            // 잠시 유지
             yield return new WaitForSeconds(0.3f);
         }
     }
 
-    private IEnumerator FadeTextAlpha(TMP_Text text, float from, float to, float duration)
+
+    private IEnumerator FadeTextAlpha(
+        TMP_Text text,
+        float from,
+        float to,
+        float duration)
     {
         float elapsed = 0f;
 
@@ -510,6 +591,8 @@ public class DeathSceneController : MonoBehaviour
 
             yield return new WaitForSeconds(0.5f);
 
+            StopDeathBGM();  
+            UISound.Play(UISoundId.DeathAttemptReveal);
             yield return Fade(titleGroup, 0, 1);
 
             yield return new WaitForSeconds(0.5f);
@@ -522,6 +605,12 @@ public class DeathSceneController : MonoBehaviour
             StartCoroutine(Fade(countGroup, 1, 0));
 
             yield return new WaitForSeconds(fadeTime);
+
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.FadeOutSFX(sfxFadeOutTime);
+                yield return new WaitForSecondsRealtime(sfxFadeOutTime);
+            }
 
             SaveData.Instance.isLoadIntro = false;
 
@@ -546,11 +635,12 @@ public class DeathSceneController : MonoBehaviour
         //================== F key 입력 대기 ====================
 
         continueText.text = "\" F \" Key를 눌러 계속..";
+
         canContinue = false;
         isWaitingForContinue = true;
+
         continueText.gameObject.SetActive(true);
 
-        // F key 안내 깜빡임 시작
         continueBlinkCoroutine =
             StartCoroutine(BlinkContinueText());
 
@@ -560,6 +650,7 @@ public class DeathSceneController : MonoBehaviour
         }
 
         isWaitingForContinue = false;
+
 
         // 깜빡임 종료
         if (continueBlinkCoroutine != null)
@@ -573,7 +664,6 @@ public class DeathSceneController : MonoBehaviour
         color.a = 1f;
         continueText.color = color;
 
-        // Enter 안내 숨김
         continueText.gameObject.SetActive(false);
 
         resultPanel.SetActive(false);
@@ -589,6 +679,8 @@ public class DeathSceneController : MonoBehaviour
 
         yield return new WaitForSeconds(0.5f);
 
+        StopDeathBGM();
+        UISound.Play(UISoundId.DeathAttemptReveal);
         yield return Fade(titleGroup, 0, 1);
 
         yield return new WaitForSeconds(0.5f);
@@ -612,6 +704,12 @@ public class DeathSceneController : MonoBehaviour
         SaveManager.Instance.Save(
             SaveData.Instance.currentSlot
         );
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.FadeOutSFX(sfxFadeOutTime);
+            yield return new WaitForSecondsRealtime(sfxFadeOutTime);
+        }
 
         SceneManager.LoadScene("Tutorial_N");
     }

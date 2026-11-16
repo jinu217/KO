@@ -124,6 +124,8 @@ public class AudioManager : MonoBehaviour
             clip = uiLibrary.tutorialBGM;
         else if (sceneName == "Town_0" || sceneName == "Town_N")
             clip = uiLibrary.townBGM;
+        else if (sceneName == "DeathScene")
+            clip = uiLibrary.deathBGM;
         else if (sceneName.StartsWith("Stage", System.StringComparison.Ordinal))
         {
             string[] parts = sceneName.Substring(5).Split('-');
@@ -298,6 +300,58 @@ public class AudioManager : MonoBehaviour
         if (bgmSource != null) bgmSource.Stop();
     }
 
+    // ===== 페이드 아웃 =====
+    private Coroutine bgmFadeRoutine;
+    private Coroutine sfxFadeRoutine;
+
+    // BGM만 서서히 줄인 뒤 정지 (끝나면 사용자 볼륨으로 복구)
+    public void FadeOutBGM(float duration)
+    {
+        if (bgmFadeRoutine != null) StopCoroutine(bgmFadeRoutine);
+        bgmFadeRoutine = StartCoroutine(FadeOutRoutine("BGMVolume", duration, true));
+    }
+
+    // SFX만 서서히 줄인 뒤 정지 (끝나면 사용자 볼륨으로 복구)
+    public void FadeOutSFX(float duration)
+    {
+        if (sfxFadeRoutine != null) StopCoroutine(sfxFadeRoutine);
+        sfxFadeRoutine = StartCoroutine(FadeOutRoutine("SFXVolume", duration, false));
+    }
+
+    private System.Collections.IEnumerator FadeOutRoutine(string param, float duration, bool isBGM)
+    {
+        if (audioMixer == null || duration <= 0f)
+        {
+            if (isBGM) StopBGM(); else StopSFX();
+            yield break;
+        }
+
+        audioMixer.GetFloat(param, out float startDb);
+
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.unscaledDeltaTime;
+            float vol = 1f - Mathf.Clamp01(t / duration);
+            float db = vol <= 0.0001f ? -80f : Mathf.Log10(vol) * 20f;
+            audioMixer.SetFloat(param, Mathf.Max(-80f, startDb + db));
+            yield return null;
+        }
+
+        if (isBGM)
+        {
+            StopBGM();
+            SetBGMVolume(GetBGMVolume());   // 다음 씬을 위해 복구
+            bgmFadeRoutine = null;
+        }
+        else
+        {
+            StopSFX();
+            SetSFXVolume(GetSFXVolume());   // 다음 씬을 위해 복구
+            sfxFadeRoutine = null;
+        }
+    }
+
     public void PauseBGM()
     {
         bgmPaused = true;
@@ -316,6 +370,12 @@ public class AudioManager : MonoBehaviour
         if (clip == null) return;
 
         sfxSource.PlayOneShot(clip);
+    }
+
+    // SFX 즉시 정지 (PlayOneShot으로 재생 중인 소리 포함)
+    public void StopSFX()
+    {
+        if (sfxSource != null) sfxSource.Stop();
     }
 
     // VOLUME CONTROL

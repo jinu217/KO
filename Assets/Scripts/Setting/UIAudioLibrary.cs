@@ -40,7 +40,14 @@ public enum UISoundId
     SoulPickup,
     ChestOpen,
     ChestClose,
-    CommonSelect
+    CommonSelect,
+    //============== Death Scene ==============
+    DeathResultPanel,
+    DeathCountTick,
+    DeathCategoryComplete,
+    DeathStageReveal,
+    DeathContinueConfirm,
+    DeathAttemptReveal
 }
 
 [CreateAssetMenu(menuName = "Audio/UI Audio Library")]
@@ -57,6 +64,7 @@ public sealed class UIAudioLibrary : ScriptableObject
     public AudioClip titleBGM;
     public AudioClip tutorialBGM;
     public AudioClip townBGM;
+    public AudioClip deathBGM;
     [System.Serializable]
     public class StageMusic
     {
