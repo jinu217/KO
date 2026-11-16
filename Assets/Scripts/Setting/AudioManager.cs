@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 // - 볼륨 적용 (AudioMixer 연동)
 // - 설정값 저장 / 로드
 
-public enum WorldSoundId { EnemyProjectileLaunch, BoxHit, BoxBreak, TrapHurt, PortalUse, JarHit, JarBreak, RumHit, PlayerDash, PlayerLand, PlayerJump }
+public enum WorldSoundId { EnemyProjectileLaunch, BoxHit, BoxBreak, TrapHurt, PortalUse, JarHit, JarBreak, RumHit, PlayerDash, PlayerLand, PlayerJump, SwordWaveBreak, SwordWaveLaunch, Stage2Rock1, Stage2Rock2, Stage2Rock3, Stage2Rock4, Stage2Rock5 }
 
 public class AudioManager : MonoBehaviour
 {
@@ -24,7 +24,7 @@ public class AudioManager : MonoBehaviour
     private UIAudioLibrary uiLibrary;
     private AudioSource combatSource;
     private AudioClip bossDoorClip;
-    private readonly AudioClip[] worldClips = new AudioClip[11];
+    private readonly AudioClip[] worldClips = new AudioClip[18];
     private readonly AudioClip[] combatClips = new AudioClip[4];
     private readonly AudioClip[,,] impactClips = new AudioClip[5, 2, 3];
     private readonly AudioClip[,] swingClips = new AudioClip[4, 3];
@@ -215,6 +215,12 @@ public class AudioManager : MonoBehaviour
         if (combatSource == null || index < 0 || index >= worldClips.Length || worldClips[index] == null) return;
         float volume = id == WorldSoundId.BoxBreak || id == WorldSoundId.JarBreak ? 0.70f : 0.65f;
         combatSource.PlayOneShot(worldClips[index], volume);
+    }
+
+    public void PlayStage2Rock(int index, int count)
+    {
+        int variant = count > 1 ? Mathf.RoundToInt(Mathf.Clamp01((float)index / (count - 1)) * 4f) : 4;
+        PlayWorldSound((WorldSoundId)((int)WorldSoundId.Stage2Rock1 + variant));
     }
 
     public void PlayBossDoor()

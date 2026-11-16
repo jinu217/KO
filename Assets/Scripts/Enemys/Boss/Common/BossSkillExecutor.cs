@@ -67,6 +67,12 @@ public interface IBossSpawnHeightContext
     bool TryGetSpawnHeight(BossAttackStepData step, out float worldY);
 }
 
+// Optional spawn-order data for effects that build across a wave.
+public interface IBossSpawnSequenceObject
+{
+    void SetSpawnSequence(int index, int count);
+}
+
 public interface IBossSpawnedSkillObject
 {
     void Init(int direction, float damage, LayerMask playerLayer, float sizeMultiplier = 1f, float projectileSpeed = 0f);
@@ -484,6 +490,8 @@ public static class BossSkillExecutor
 
             GameObject spawned = UnityEngine.Object.Instantiate(step.spawnPrefab, position, Quaternion.identity);
             IBossSpawnedSkillObject spawnedSkill = spawned.GetComponent<IBossSpawnedSkillObject>();
+            if (spawnedSkill is IBossSpawnSequenceObject sequenceObject)
+                sequenceObject.SetSpawnSequence(i, step.spawnCount);
             if (spawnedSkill != null)
                 spawnedSkill.Init(
                     context.LookDirection,
