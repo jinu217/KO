@@ -145,6 +145,7 @@ public class SceneTransitionManager : MonoBehaviour
         PendingTransition transition)
     {
         isTransitioning = true;
+        AudioManager.Instance?.PlayWorldSound(WorldSoundId.PortalUse);
         displayedProgress = 0f;
         ShowLoadingPanel();
 

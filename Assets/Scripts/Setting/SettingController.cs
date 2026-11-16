@@ -204,9 +204,11 @@ public class SettingController : MonoBehaviour
             break;
 
             case MenuState.Content:
+                int previousContent = contentIndex;
                 int count = GetContentCount();
                 if (count > 0)
                     contentIndex = Mathf.Clamp(contentIndex + dir, 0, count - 1);
+                if (contentIndex != previousContent) UISound.Play(UISoundId.CommonMove);
                 break;
         }
 
@@ -304,6 +306,7 @@ public class SettingController : MonoBehaviour
             // 이미 미리보기 상태라 바로 조작 상태로 변경
             currentState = MenuState.Content;
             contentIndex = 0;
+            UISound.Play(UISoundId.CommonSelect);
 
             UpdateSelection();
         }

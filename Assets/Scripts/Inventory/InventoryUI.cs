@@ -42,6 +42,7 @@ public class InventoryUI : MonoBehaviour
 
     public void Open()
     {
+        bool wasOpen = IsOpen;
         inventoryDisplay?.HideMechanizationWarning();
         inventoryPanel.SetActive(true);
 
@@ -55,10 +56,13 @@ public class InventoryUI : MonoBehaviour
 
         if (inventoryDisplay != null)
             inventoryDisplay.SetSelectedIndex(selectedIndex);
+
+        if (!wasOpen) UISound.Play(UISoundId.InventoryOpen);
     }
 
     public void Close()
     {
+        bool wasOpen = IsOpen;
         inventoryDisplay?.HideMechanizationWarning();
         inventoryPanel.SetActive(false);
 
@@ -68,6 +72,7 @@ public class InventoryUI : MonoBehaviour
         if (characterPreview != null)
             characterPreview.SetActive(false);
 
+        if (wasOpen) UISound.Play(UISoundId.InventoryClose);
         TutorialManager.Instance?.NotifyInventoryClosed();
     }
     public void Navigate(Vector2 moveInput)
@@ -86,6 +91,7 @@ public class InventoryUI : MonoBehaviour
             return;
 
         inputLocked = true;
+        int previousIndex = selectedIndex;
 
         if (moveInput.x > 0.5f)
             selectedIndex++;
@@ -106,6 +112,7 @@ public class InventoryUI : MonoBehaviour
         );
 
         inventoryDisplay.SetSelectedIndex(selectedIndex);
+        if (selectedIndex != previousIndex) UISound.Play(UISoundId.InventoryMove);
     }
 
     public void ConfirmCurrentSelection()

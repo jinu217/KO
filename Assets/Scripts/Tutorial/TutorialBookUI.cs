@@ -102,7 +102,8 @@ public class TutorialBookUI : MonoBehaviour
         EnsureRoot();
         CachePlayerReferences();
         CaptureFingerStartPosition();
-        SetRootActive(false);
+        // OpenAt may activate this previously inactive component for the first time.
+        if (!isOpen) SetRootActive(false);
     }
 
     private void Update()
@@ -129,6 +130,7 @@ public class TutorialBookUI : MonoBehaviour
 
     public void OpenAt(int pageIndex)
     {
+        bool wasOpen = isOpen;
         EnsureRoot();
         CachePlayerReferences();
         CaptureFingerStartPosition();
@@ -142,6 +144,7 @@ public class TutorialBookUI : MonoBehaviour
         playerController?.PauseKeyboardControl();
         SetRootActive(true);
         Refresh();
+        if (!wasOpen) UISound.Play(UISoundId.TutorialBookOpen);
     }
 
     public void Toggle()
@@ -155,6 +158,7 @@ public class TutorialBookUI : MonoBehaviour
     public void Close()
     {
         EnsureRoot();
+        if (isOpen) UISound.Play(UISoundId.TutorialBookOpen);
         isOpen = false;
         IsAnyOpen = false;
         previousMoveInput = Vector2.zero;
@@ -242,7 +246,9 @@ public class TutorialBookUI : MonoBehaviour
         if (count <= 0)
             return;
 
+        int previousIndex = selectedIndex;
         selectedIndex = Mathf.Clamp(selectedIndex + direction, 0, count - 1);
+        if (selectedIndex != previousIndex) UISound.Play(UISoundId.TutorialBookNavigate);
         descriptionPartIndex = 0;
         Refresh();
     }
@@ -254,7 +260,9 @@ public class TutorialBookUI : MonoBehaviour
         if (partCount <= 1)
             return;
 
+        int previousPart = descriptionPartIndex;
         descriptionPartIndex = Mathf.Clamp(descriptionPartIndex + direction, 0, partCount - 1);
+        if (descriptionPartIndex != previousPart) UISound.Play(UISoundId.TutorialBookPageTurn);
         RefreshPage();
     }
 

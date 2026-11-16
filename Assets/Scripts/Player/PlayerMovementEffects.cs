@@ -101,7 +101,9 @@ public sealed class PlayerMovementEffects : MonoBehaviour
         StartParticle(free, frames, fps, scale, offset, direction, flip);
     }
     void Jump(float direction) { Burst(jumpFrames, jumpFPS, jumpScale, jumpOffset, direction, jumpArtFacesRight ? direction < 0 : direction > 0); }
-    void Dash(float direction) { Burst(dashFrames, dashFPS, dashScale, dashOffset, direction, (dashArtFacesRight ? direction < 0 : direction > 0) ^ reverseDashImage); }
+    // Apply the same small rearward shift to runtime and preview movement effects.
+    static Vector2 Behind(Vector2 offset) => offset + Vector2.left * .15f;
+    void Dash(float direction) { Burst(dashFrames, dashFPS, dashScale, Behind(dashOffset), direction, (dashArtFacesRight ? direction < 0 : direction > 0) ^ reverseDashImage); }
     void StopWalking()
     {
         if (walking == null || !walking.active) return;
@@ -126,7 +128,7 @@ public sealed class PlayerMovementEffects : MonoBehaviour
         bool move = player.enabled && player.MovementFXWalking;
         float direction = player.MovementFXDirection;
         movingTime = move ? movingTime + Time.deltaTime : 0f;
-        if (move && movingTime >= walkStartDelay + additionalWalkStartDelay && !walking.active) StartParticle(walking, walkFrames, walkFPS, walkScale, walkOffset, direction, walkArtFacesRight ? direction < 0 : direction > 0);
+        if (move && movingTime >= walkStartDelay + additionalWalkStartDelay && !walking.active) StartParticle(walking, walkFrames, walkFPS, walkScale, Behind(walkOffset), direction, walkArtFacesRight ? direction < 0 : direction > 0);
         if (!move) StopWalking();
         foreach (Particle p in particles)
         {
@@ -145,7 +147,7 @@ public sealed class PlayerMovementEffects : MonoBehaviour
             if (p == walking)
             {
                 frame %= p.frames.Length;
-                p.obj.transform.position = Origin() + new Vector3(walkOffset.x * direction, walkOffset.y, 0);
+                p.obj.transform.position = Origin() + new Vector3(Behind(walkOffset).x * direction, walkOffset.y, 0);
                 p.renderer.flipX = walkArtFacesRight ? direction < 0 : direction > 0;
             }
             else if (frame >= p.frames.Length) { p.active = false; p.obj.SetActive(false); continue; }
@@ -171,7 +173,7 @@ public sealed class PlayerMovementEffects : MonoBehaviour
         if (frames == null || frames.Length == 0) return;
         float fps = run ? walkFPS : dash ? dashFPS : jumpFPS;
         float scale = run ? walkScale : dash ? dashScale : jumpScale;
-        Vector2 offset = run ? walkOffset : dash ? dashOffset : jumpOffset;
+        Vector2 offset = run ? Behind(walkOffset) : dash ? Behind(dashOffset) : jumpOffset;
         bool facesRight = run ? walkArtFacesRight : dash ? dashArtFacesRight : jumpArtFacesRight;
         bool flip = (facesRight ? direction < 0 : direction > 0) ^ (dash && reverseDashImage);
         previewOrigin = origin;

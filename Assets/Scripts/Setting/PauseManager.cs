@@ -267,6 +267,7 @@ public class PauseManager : MonoBehaviour
     // =========================
     private void ConfirmAction()
     {
+        if (currentConfirmType != ConfirmType.None) UISound.Play(UISoundId.CommonSelect);
         switch (currentConfirmType)
         {
             case ConfirmType.Title:

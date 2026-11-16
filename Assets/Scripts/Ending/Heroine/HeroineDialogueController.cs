@@ -1193,6 +1193,7 @@ public class HeroineDialogueController : MonoBehaviour
                         {
                             // 잠시 살리는 선택이 된 것처럼 보입니다.
                             aliveSelected = true;
+                            UISound.Play(UISoundId.CommonMove);
                             RefreshChoiceVisual(aliveSelected, erosion);
 
                             // 기계가 저항을 억누르는 듯 화면을 강하게 흔듭니다.
@@ -1212,11 +1213,13 @@ public class HeroineDialogueController : MonoBehaviour
                     else if (keyboard.leftArrowKey.wasPressedThisFrame && !erosion && !aliveSelected)
                     {
                         aliveSelected = true;
+                        UISound.Play(UISoundId.CommonMove);
                         RefreshChoiceVisual(aliveSelected, erosion);
                     }
                     else if (keyboard.rightArrowKey.wasPressedThisFrame && aliveSelected)
                     {
                         aliveSelected = false;
+                        UISound.Play(UISoundId.CommonMove);
                         RefreshChoiceVisual(aliveSelected, erosion);
                     }
                 }

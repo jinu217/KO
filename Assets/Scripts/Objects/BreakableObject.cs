@@ -18,6 +18,11 @@ public class BreakableObject : MonoBehaviour
     [Header("디버그")]
     [SerializeField] private bool showDebugLog = true;
 
+    [SerializeField] private bool playBoxSounds;
+    [SerializeField] private bool useCustomSounds;
+    [SerializeField] private WorldSoundId hitSound = WorldSoundId.BoxHit;
+    [SerializeField] private WorldSoundId breakSound = WorldSoundId.BoxBreak;
+
     private int currentHits;
     private bool isBroken;
 
@@ -27,6 +32,12 @@ public class BreakableObject : MonoBehaviour
         if (isBroken) return;
 
         currentHits++;
+        if (useCustomSounds || playBoxSounds)
+        {
+            WorldSoundId normal = useCustomSounds ? hitSound : WorldSoundId.BoxHit;
+            WorldSoundId final = useCustomSounds ? breakSound : WorldSoundId.BoxBreak;
+            AudioManager.Instance?.PlayWorldSound(currentHits >= hitCountToBreak ? final : normal);
+        }
         ObjectHitReaction.Play(gameObject, currentHits >= hitCountToBreak);
 
         if (showDebugLog)

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.Audio;
 
 public enum UISoundId
@@ -12,7 +12,35 @@ public enum UISoundId
     DeleteConfirm,
     DialogOpen,
     SettingsOpen,
-    VolumeAdjust
+    VolumeAdjust,
+    InventoryClose,
+    InventoryMove,
+    TutorialBookOpen,
+    InventoryOpen,
+    InventorySelect,
+    TutorialBookNavigate,
+    TutorialBookPageTurn,
+    MechanizedEquip,
+    InventoryDiscard,
+    PotionFail,
+    PotionUse,
+    CommonMove,
+    ShopPurchaseFail,
+    ShopClose,
+    MerchantOpen,
+    ShopPurchaseSuccess,
+    BufferOpen,
+    BlacksmithOpen,
+    BlacksmithForge1,
+    BlacksmithForge2,
+    BlacksmithForge3,
+    BufferSoulPurchase,
+    CoinPickup,
+    ItemPickup,
+    SoulPickup,
+    ChestOpen,
+    ChestClose,
+    CommonSelect
 }
 
 [CreateAssetMenu(menuName = "Audio/UI Audio Library")]
@@ -77,8 +105,15 @@ public sealed class UIAudioLibrary : ScriptableObject
 
 public static class UISound
 {
+    private static float nextCoinPickupTime = float.NegativeInfinity;
     public static void Play(UISoundId id)
     {
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(id);
+        if (AudioManager.Instance == null) return;
+        if (id == UISoundId.CoinPickup)
+        {
+            if (Time.unscaledTime < nextCoinPickupTime) return;
+            nextCoinPickupTime = Time.unscaledTime + .06f;
+        }
+        AudioManager.Instance.PlayUI(id);
     }
 }

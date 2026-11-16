@@ -526,11 +526,13 @@ public class MainBossDialogueController : MonoBehaviour
                     if (keyboard.leftArrowKey.wasPressedThisFrame && !spareSelected)
                     {
                         spareSelected = true;
+                        UISound.Play(UISoundId.CommonMove);
                         RefreshChoiceVisual(spareSelected);
                     }
                     else if (keyboard.rightArrowKey.wasPressedThisFrame && spareSelected)
                     {
                         spareSelected = false;
+                        UISound.Play(UISoundId.CommonMove);
                         RefreshChoiceVisual(spareSelected);
                     }
                 }

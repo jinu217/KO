@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 // Basic Attack + Skills 데이터만 실행하는 중간보스 공통 컨트롤러
@@ -405,6 +405,7 @@ public class MidBossController : MonoBehaviour, IDamageable, IBossSkillContext
         if (isDead) return;
         float actualDamage = Mathf.Max(0f, damage - defenseBonus) * (1f - buffDamageReduction);
         currentHp -= actualDamage;
+        if (actualDamage > 0f) CombatSound.ConfirmPlayerHit(this);
         if (actualDamage > 0f) Effects?.PlayHit(sourcePos);
         UpdateHealthUI();
         isChasing = true;

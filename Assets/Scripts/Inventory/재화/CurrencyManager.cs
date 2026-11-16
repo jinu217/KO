@@ -105,6 +105,7 @@ public class CurrencyManager : MonoBehaviour
             return;
 
         coin += amount;
+        UISound.Play(UISoundId.CoinPickup);
 
         if (SaveData.Instance != null)
             SaveData.Instance.run.coin = coin;

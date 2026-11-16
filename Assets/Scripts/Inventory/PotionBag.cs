@@ -30,7 +30,10 @@ public class PotionBag : MonoBehaviour
     public void UseHealPotion()
     {
         if (healPotionCount <= 0)
+        {
+            UISound.Play(UISoundId.PotionFail);
             return;
+        }
 
         if (playerStatus == null || healPotionData == null)
         {
@@ -41,13 +44,17 @@ public class PotionBag : MonoBehaviour
         healPotionCount--;
 
         playerStatus.Heal(healPotionData.healAmount);
+        UISound.Play(UISoundId.PotionUse);
     }
 
     //============== BPM 포션 사용 ==============
     public void UseBPMPotion()
     {
         if (bpmPotionCount <= 0)
+        {
+            UISound.Play(UISoundId.PotionFail);
             return;
+        }
 
         if (playerStatus == null || bpmPotionData == null)
         {
@@ -56,6 +63,7 @@ public class PotionBag : MonoBehaviour
         }
 
         bpmPotionCount--;
+        UISound.Play(UISoundId.PotionUse);
 
         //============== BPM 포션 효과 ==============
 

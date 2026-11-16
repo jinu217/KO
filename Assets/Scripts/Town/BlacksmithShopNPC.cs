@@ -115,6 +115,7 @@ public class BlacksmithShopNPC : NPCShopBase
             acquireButtonImage.color = normalColor;
         RefreshPrice();
         SetResult(null);
+        UISound.Play(UISoundId.BlacksmithOpen);
     }
 
     protected override void OnShopClosed()
@@ -148,6 +149,7 @@ public class BlacksmithShopNPC : NPCShopBase
 
         if (PlayerItemManager != null && !PlayerItemManager.HasInventorySpace())
         {
+            UISound.Play(UISoundId.ShopPurchaseFail);
             ShowInventoryFullFeedback();
             return;
         }
@@ -157,6 +159,7 @@ public class BlacksmithShopNPC : NPCShopBase
         ItemData weapon = RollWeapon();
         if (weapon == null)
         {
+            UISound.Play(UISoundId.ShopPurchaseFail);
             SetFeedback("획득 가능한 무기 없음");
             return;
         }
@@ -328,6 +331,8 @@ public class BlacksmithShopNPC : NPCShopBase
                 hammerStrikeDuration,
                 false);
 
+            UISound.Play(i % 3 == 0 ? UISoundId.BlacksmithForge1 :
+                i % 3 == 1 ? UISoundId.BlacksmithForge2 : UISoundId.BlacksmithForge3);
             bool isFinalStrike = i == repeatCount - 1;
             if (isFinalStrike && hammerFinalImpactPause > 0f)
                 yield return new WaitForSecondsRealtime(hammerFinalImpactPause);

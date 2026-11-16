@@ -82,6 +82,7 @@ public class PauseController : MonoBehaviour
 
     void Move(int dir)
     {
+        int previousIndex = currentIndex;
         currentIndex += dir;
 
         if (currentIndex < 0)
@@ -90,6 +91,7 @@ public class PauseController : MonoBehaviour
         if (currentIndex >= menuTexts.Length)
             currentIndex = 0;
 
+        if (currentIndex != previousIndex) UISound.Play(UISoundId.CommonMove);
         UpdateSelection();
     }
 
@@ -99,6 +101,7 @@ public class PauseController : MonoBehaviour
 
     void ExecuteMenu()
     {
+        if (currentIndex >= 0 && currentIndex <= 3) UISound.Play(UISoundId.CommonSelect);
         switch (currentIndex)
         {
             //================================================
