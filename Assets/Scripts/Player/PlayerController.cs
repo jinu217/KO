@@ -1012,6 +1012,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         lastHorizontalDirection = dashDir;
         transform.localScale = new Vector3(-dashDir, 1f, 1f);
         MovementFXDash?.Invoke(dashDir);
+        AudioManager.Instance?.PlayWorldSound(WorldSoundId.PlayerDash);
         float effectiveDashDistance = dashDistance * (playerStatus != null ? playerStatus.DashDistanceMultiplier : 1f);
         float effectiveDashSpeed = dashSpeed * (playerStatus != null ? playerStatus.DashSpeedMultiplier : 1f);
         float moved = 0f;
@@ -1858,6 +1859,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         coyoteTimer = 0f;
         hasBurnedGroundJumpAfterCoyote = true;
         MovementFXJump?.Invoke(MovementFXDirection);
+        AudioManager.Instance?.PlayWorldSound(WorldSoundId.PlayerJump);
 
         return true;
     }

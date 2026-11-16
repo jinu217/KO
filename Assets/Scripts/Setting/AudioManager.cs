@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 // - 볼륨 적용 (AudioMixer 연동)
 // - 설정값 저장 / 로드
 
-public enum WorldSoundId { EnemyProjectileLaunch, BoxHit, BoxBreak, TrapHurt, PortalUse, JarHit, JarBreak, RumHit }
+public enum WorldSoundId { EnemyProjectileLaunch, BoxHit, BoxBreak, TrapHurt, PortalUse, JarHit, JarBreak, RumHit, PlayerDash, PlayerLand, PlayerJump }
 
 public class AudioManager : MonoBehaviour
 {
@@ -24,7 +24,7 @@ public class AudioManager : MonoBehaviour
     private UIAudioLibrary uiLibrary;
     private AudioSource combatSource;
     private AudioClip bossDoorClip;
-    private readonly AudioClip[] worldClips = new AudioClip[8];
+    private readonly AudioClip[] worldClips = new AudioClip[11];
     private readonly AudioClip[] combatClips = new AudioClip[4];
     private readonly AudioClip[,,] impactClips = new AudioClip[5, 2, 3];
     private readonly AudioClip[,] swingClips = new AudioClip[4, 3];
