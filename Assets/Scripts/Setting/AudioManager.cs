@@ -8,6 +8,8 @@ using UnityEngine.SceneManagement;
 // - 볼륨 적용 (AudioMixer 연동)
 // - 설정값 저장 / 로드
 
+public enum WorldSoundId { EnemyProjectileLaunch, BoxHit, BoxBreak, TrapHurt, PortalUse, JarHit, JarBreak, RumHit, PlayerDash, PlayerLand, PlayerJump, SwordWaveBreak, SwordWaveLaunch, Stage2Rock1, Stage2Rock2, Stage2Rock3, Stage2Rock4, Stage2Rock5 }
+
 public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance;
@@ -20,6 +22,15 @@ public class AudioManager : MonoBehaviour
     public AudioSource bgmSource;
     public AudioSource sfxSource;
     private UIAudioLibrary uiLibrary;
+    private AudioSource combatSource;
+    private AudioClip bossDoorClip;
+    private readonly AudioClip[] worldClips = new AudioClip[18];
+    private readonly AudioClip[] combatClips = new AudioClip[4];
+    private readonly AudioClip[,,] impactClips = new AudioClip[5, 2, 3];
+    private readonly AudioClip[,] swingClips = new AudioClip[4, 3];
+    private readonly int[] swingVariants = new int[4];
+    private float lastSwingTime = -100f;
+    private readonly float[] lastCombatTimes = { -100f, -100f, -100f, -100f };
     private int lastUISoundFrame = -1;
     private UISoundId lastUISound;
     private AudioClip sequenceA;
@@ -47,6 +58,9 @@ public class AudioManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(transform.root.gameObject);
         uiLibrary = Resources.Load<UIAudioLibrary>("Audio/UIAudioLibrary");
+        bossDoorClip = Resources.Load<AudioClip>("Audio/World/BossDoorRattle");
+        for (int i = 0; i < worldClips.Length; i++)
+            worldClips[i] = Resources.Load<AudioClip>("Audio/World/" + (WorldSoundId)i);
         if (bgmSource == null) bgmSource = gameObject.AddComponent<AudioSource>();
         if (sfxSource == null) sfxSource = gameObject.AddComponent<AudioSource>();
         if (uiLibrary != null)
@@ -58,6 +72,25 @@ public class AudioManager : MonoBehaviour
         bgmSource.playOnAwake = sfxSource.playOnAwake = false;
         bgmSource.spatialBlend = sfxSource.spatialBlend = 0f;
         sfxSource.ignoreListenerPause = true;
+        combatSource = gameObject.AddComponent<AudioSource>();
+        combatSource.playOnAwake = false;
+        combatSource.spatialBlend = 0f;
+        combatSource.outputAudioMixerGroup = sfxSource.outputAudioMixerGroup;
+        for (int i = 0; i < combatClips.Length; i++)
+            combatClips[i] = Resources.Load<AudioClip>("Audio/Combat/" +
+                (i == (int)CombatSoundId.Hit ? "PlayerHurt_First" :
+                 i == (int)CombatSoundId.Critical ? "Critical_A" :
+                 i == (int)CombatSoundId.PlayerDeath ? "PlayerDeath_Original" :
+                 i == (int)CombatSoundId.PlayerHurt ? "Impacts/Stage3_Hit_01" : ((CombatSoundId)i).ToString()));
+        for (int stage = 0; stage < 5; stage++)
+            for (int type = 0; type < 2; type++)
+                for (int variant = 0; variant < 3; variant++)
+                    impactClips[stage, type, variant] = Resources.Load<AudioClip>(
+                        $"Audio/Combat/Impacts/Stage{stage + 1}_{(type == 0 ? "Hit" : "Critical")}_{variant + 1:00}");
+        string[] weapons = { "Sword", "Blunt", "Spear", "Scythe" };
+        for (int weapon = 0; weapon < weapons.Length; weapon++)
+            for (int variant = 0; variant < 3; variant++)
+                swingClips[weapon, variant] = Resources.Load<AudioClip>($"Audio/Combat/Swings/{weapons[weapon]}_{variant + 1:00}");
     }
 
     private void OnEnable()
@@ -167,6 +200,61 @@ public class AudioManager : MonoBehaviour
         lastUISoundFrame = Time.frameCount;
         lastUISound = id;
         sfxSource.PlayOneShot(entry.clip, entry.volume);
+    }
+
+    public void PlayCombat(CombatSoundId id, int stage = 1)
+    {
+        int index = (int)id;
+        if (index < 0 || index >= combatClips.Length || combatSource == null) return;
+        AudioClip clip = combatClips[index];
+        if (clip == null) return;
+        // One swing can hit several colliders. Keep its sound compact.
+        float cooldown = id == CombatSoundId.PlayerHurt ? 0.12f : 0.035f;
+        if (Time.unscaledTime - lastCombatTimes[index] < cooldown) return;
+        lastCombatTimes[index] = Time.unscaledTime;
+        float volume = id == CombatSoundId.Critical ? 0.82f : id == CombatSoundId.PlayerDeath ? 0.40f :
+            id == CombatSoundId.PlayerHurt ? 0.68f : 0.50f;
+        combatSource.PlayOneShot(clip, volume);
+    }
+
+    public void PlayWorldSound(WorldSoundId id)
+    {
+        int index = (int)id;
+        if (combatSource == null || index < 0 || index >= worldClips.Length || worldClips[index] == null) return;
+        float volume = id == WorldSoundId.BoxBreak || id == WorldSoundId.JarBreak ? 0.70f : 0.65f;
+        combatSource.PlayOneShot(worldClips[index], volume);
+    }
+
+    public void PlayStage2Rock(int index, int count)
+    {
+        int variant = count > 1 ? Mathf.RoundToInt(Mathf.Clamp01((float)index / (count - 1)) * 4f) : 4;
+        PlayWorldSound((WorldSoundId)((int)WorldSoundId.Stage2Rock1 + variant));
+    }
+
+    public void PlayBossDoor()
+    {
+        // Gameplay SFX respects listener pause and the existing SFX mixer.
+        if (combatSource != null && bossDoorClip != null)
+            combatSource.PlayOneShot(bossDoorClip, 0.75f);
+    }
+
+    public void PlayWeaponSwing(WeaponType weapon)
+    {
+        int index;
+        switch (weapon)
+        {
+            case WeaponType.Sword: index = 0; break;
+            case WeaponType.Blunt: index = 1; break;
+            case WeaponType.Dagger: index = 2; break; // Inventory Spear / Attack_SSword.
+            case WeaponType.Scythe: index = 3; break; // Attack_Sythe.
+            default: return;
+        }
+        if (combatSource == null || Time.unscaledTime - lastSwingTime < 0.025f) return;
+        AudioClip clip = swingClips[index, swingVariants[index] % 3];
+        if (clip == null) return;
+        lastSwingTime = Time.unscaledTime;
+        swingVariants[index]++;
+        combatSource.PlayOneShot(clip, 0.60f);
     }
 
     private void ApplyMusicVolume(AudioClip clip)
