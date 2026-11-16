@@ -57,15 +57,38 @@ public sealed class UIAudioLibrary : ScriptableObject
     public AudioClip titleBGM;
     public AudioClip tutorialBGM;
     public AudioClip townBGM;
-    public AudioClip stage1FieldBGM;
-    public AudioClip stage1MidBossBGM;
-    public AudioClip stage1MainBossBGM;
-    public AudioClip stage2FieldBGM;
-    public AudioClip stage2MidBossBGM;
-    public AudioClip stage2MainBossBGM;
-    public AudioClip stage3FieldBGM;
-    public AudioClip stage3MidBossBGM;
-    public AudioClip stage3MainBossBGM;
+    [System.Serializable]
+    public class StageMusic
+    {
+        public AudioClip fieldA;
+        public AudioClip fieldB;
+        public AudioClip midBossA;
+        public AudioClip midBossB;
+        public AudioClip mainBossA;
+        public AudioClip mainBossB;
+    }
+
+    // Index 0 is Stage 1. Boss tracks alternate A -> B -> A.
+    public StageMusic[] stageMusic = new StageMusic[5];
+    [System.Serializable]
+    public class MusicVolume
+    {
+        public AudioClip clip;
+        [Range(-24f, 12f)] public float gainDb;
+    }
+
+    [Tooltip("Per-track loudness correction, before the user's BGM mixer volume.")]
+    public MusicVolume[] musicVolumes;
+
+    public float GetMusicGainDb(AudioClip clip)
+    {
+        if (musicVolumes != null)
+            foreach (MusicVolume entry in musicVolumes)
+                if (entry != null && entry.clip == clip)
+                    return Mathf.Clamp(entry.gainDb, -24f, 12f);
+        return 0f;
+    }
+
     public AudioMixer mixer;
     public AudioMixerGroup bgmGroup;
     public AudioMixerGroup sfxGroup;
