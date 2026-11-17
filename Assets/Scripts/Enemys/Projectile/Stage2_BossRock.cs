@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 // 2스테이지 메인 보스 3스킬 전용 돌 파동.
@@ -8,11 +8,11 @@ public sealed class Stage2_BossRock : MonoBehaviour, IBossSpawnedSkillObject, IB
     [SerializeField, Tooltip("돌이 위로 솟는 거리")]
     private float riseHeight = 1.8f;
     [SerializeField, Tooltip("돌이 솟는 데 걸리는 시간")]
-    private float riseDuration = 0.18f;
+    private float riseDuration = 0.28f;
     [SerializeField, Tooltip("정점에서 머무는 시간")]
-    private float holdDuration = 0.22f;
+    private float holdDuration = 0.2f;
     [SerializeField, Tooltip("돌이 내려가는 데 걸리는 시간")]
-    private float fallDuration = 0.28f;
+    private float fallDuration = 0.32f;
 
     private float damage;
     private LayerMask playerLayer;

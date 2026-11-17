@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,6 +6,7 @@ public abstract class BossDataBase : ScriptableObject
 {
     [Header("기본 스탯")]
     [Tooltip("최대 체력")] public float maxHp;
+    [Min(0.1f), Tooltip("기본 공격 및 스킬 모션/판정 타이밍의 속도 배율")] public float attackSpeed = 1f;
     [Tooltip("플레이어 추적 속도")] public float chaseSpeed;
     [Tooltip("최초 인식 범위")] public float detectRange;
     [Tooltip("추적 유지 범위")] public float chaseRange;

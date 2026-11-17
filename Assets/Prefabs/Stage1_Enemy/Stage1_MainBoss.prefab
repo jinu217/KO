@@ -954,12 +954,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 732157c7194dbc64f950578df9e41efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Stage1_DesireSkill
-  cooldown: 30
-  preDelay: 0.8
-  postDelay: 0.5
-  mainBuffDuration: 15
-  attackSpeedMultiplier: 1.4
-  moveSpeedMultiplier: 1.25
+  enhancedDamageScale: 1.6
+  empoweredSkillCooldown: 9
+  enhancedBasicCooldown: 1.7
+  enhancedSkill1Cooldown: 6
+  enhancedSkill2Cooldown: 8
+  enhancedWaveDamage: 24
+  enhancedHitPreDelay: 0.24
+  enhancedHitPostDelay: 0.22
+  cooldown: 42
+  preDelay: 1
+  postDelay: 0.7
+  mainBuffDuration: 11
+  attackSpeedMultiplier: 1.18
+  moveSpeedMultiplier: 1.12
   enhancedBasicAttack:
     skillName: 
     skillType: 0
@@ -977,7 +985,7 @@ MonoBehaviour:
     buff:
       duration: 0
       effects: []
-  skillEnhanceDuration: 10
+  skillEnhanceDuration: 8
   enhancedSkill1:
     skillName: 
     skillType: 0
@@ -1041,11 +1049,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c5eedb97f8bef444872492dc8767078, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CoinReward
-  coinAmount: 70
+  coinAmount: 60
   coinPickupPrefab: {fileID: 5869267917340594888, guid: f40934c133f21cc4c81d7828381f7581, type: 3}
   valuePerPickup: 1
   maxPickupCount: 10
   spawnOffset: {x: 0, y: 0.3}
+  mergeCount: 10
+  bigCoinScale: 1.5
   popForceX: 2.5
   popForceYMin: 3
   popForceYMax: 5

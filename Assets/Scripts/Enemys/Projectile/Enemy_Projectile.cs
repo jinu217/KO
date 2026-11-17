@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // [원거리 발사체]
 // - 발사 시 목표 위치(플레이어 중앙)까지의 탄도 속도를 계산하여 포물선으로 날아감
@@ -7,15 +7,15 @@ public class Enemy_Projectile : MonoBehaviour
 {
     [Header("기본 설정")]
     [Tooltip("수평 기준 속도(비행 시간 = 수평거리 / speed). 클수록 화살이 빠르고 납작하게 날아감")]
-    [SerializeField] private float speed = 10f;
+    [SerializeField] private float speed = 8.5f;
     [Tooltip("자동 소멸 시간(초) — 실제 비행 시간보다 길게 설정됨")]
-    [SerializeField] private float lifeTime = 4f;
+    [SerializeField] private float lifeTime = 3.5f;
     [Tooltip("중력 배율 (클수록 포물선이 가파름, 0.4~0.8 권장)")]
     [SerializeField] private float gravityScale = 0.6f;
     [Tooltip("최소 비행 시간(초) — 매우 가까운 거리에서 화살이 너무 빠르지 않도록")]
-    [SerializeField] private float minFlightTime = 0.4f;
+    [SerializeField] private float minFlightTime = 0.55f;
     [Tooltip("최대 비행 시간(초) — 먼 거리에서 포물선이 너무 높아지지 않도록")]
-    [SerializeField] private float maxFlightTime = 2.0f;
+    [SerializeField] private float maxFlightTime = 1.8f;
 
     [Header("디버그")]
     [Tooltip("발사/적중 디버그 로그 출력")]

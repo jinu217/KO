@@ -4,19 +4,24 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class Stage4_MainBossDesireSkill : MonoBehaviour
 {
-    [SerializeField, Min(0), Tooltip("발동 순간부터 계산하는 욕망 지속시간입니다.")] private float duration = 20f;
-    [SerializeField, Min(0), Tooltip("발동 순간부터 계산하는 재사용 대기시간입니다.")] private float cooldown = 50f;
-    [SerializeField, Min(0), Tooltip("제자리에서 포효하는 준비 시간입니다.")] private float castDelay = .7f;
-    [SerializeField, Tooltip("욕망 유지 중 공격력 배율입니다.")] private float damageMultiplier = 1.15f;
-    [SerializeField, Tooltip("욕망 유지 중 공격속도 배율입니다.")] private float attackSpeedMultiplier = 1.2f;
-    [SerializeField, Tooltip("욕망 유지 중 추적 이동속도 배율입니다.")] private float moveMultiplier = 1.2f;
-    [SerializeField, Range(0, 1), Tooltip("종료 HP에서 시작 HP를 뺀 값이 최대 HP의 이 비율 미만이면 그로기입니다.")] private float requiredHpGain = .05f;
-    [SerializeField, Min(0), Tooltip("목표 HP 증가량을 달성하지 못했을 때 행동 불가 시간입니다.")] private float groggyDuration = 3f;
-    [SerializeField, Range(0, 1), Tooltip("기본 공격 한 패턴에서 최초 적중 시 회복하는 최대 HP 비율입니다.")] private float basicHeal = .01f;
-    [SerializeField, Range(0, 1), Tooltip("1스킬 한 패턴에서 최초 적중 시 회복하는 최대 HP 비율입니다.")] private float skill1Heal = .02f;
-    [SerializeField, Range(0, 1), Tooltip("2스킬 보디 블로 적중 시 회복하는 최대 HP 비율입니다.")] private float bodyHeal = .02f;
-    [SerializeField, Range(0, 1), Tooltip("2스킬 어퍼컷 적중 시 추가 회복하는 최대 HP 비율입니다.")] private float uppercutHeal = .02f;
-    [SerializeField, Range(0, 1), Tooltip("4스킬 한 패턴에서 최초 적중 시 회복하는 최대 HP 비율입니다.")] private float skill4Heal = .03f;
+    [Header("Combat tuning")]
+    [SerializeField, Min(0f)] private float extraBasicDamage = 27.0f;
+    [SerializeField, Min(0f)] private float extraAirDamage = 31.0f;
+    [SerializeField, Min(0f)] private float extraFinalDamage = 36.0f;
+
+    [SerializeField, Min(0), Tooltip("발동 순간부터 계산하는 욕망 지속시간입니다.")] private float duration = 15.0f;
+    [SerializeField, Min(0), Tooltip("발동 순간부터 계산하는 재사용 대기시간입니다.")] private float cooldown = 60.0f;
+    [SerializeField, Min(0), Tooltip("제자리에서 포효하는 준비 시간입니다.")] private float castDelay = 0.85f;
+    [SerializeField, Tooltip("욕망 유지 중 공격력 배율입니다.")] private float damageMultiplier = 1.1f;
+    [SerializeField, Tooltip("욕망 유지 중 공격속도 배율입니다.")] private float attackSpeedMultiplier = 1.12f;
+    [SerializeField, Tooltip("욕망 유지 중 추적 이동속도 배율입니다.")] private float moveMultiplier = 1.1f;
+    [SerializeField, Range(0, 1), Tooltip("종료 HP에서 시작 HP를 뺀 값이 최대 HP의 이 비율 미만이면 그로기입니다.")] private float requiredHpGain = 0.02f;
+    [SerializeField, Min(0), Tooltip("목표 HP 증가량을 달성하지 못했을 때 행동 불가 시간입니다.")] private float groggyDuration = 3.8f;
+    [SerializeField, Range(0, 1), Tooltip("기본 공격 한 패턴에서 최초 적중 시 회복하는 최대 HP 비율입니다.")] private float basicHeal = 0.004f;
+    [SerializeField, Range(0, 1), Tooltip("1스킬 한 패턴에서 최초 적중 시 회복하는 최대 HP 비율입니다.")] private float skill1Heal = 0.008f;
+    [SerializeField, Range(0, 1), Tooltip("2스킬 보디 블로 적중 시 회복하는 최대 HP 비율입니다.")] private float bodyHeal = 0.006f;
+    [SerializeField, Range(0, 1), Tooltip("2스킬 어퍼컷 적중 시 추가 회복하는 최대 HP 비율입니다.")] private float uppercutHeal = 0.006f;
+    [SerializeField, Range(0, 1), Tooltip("4스킬 한 패턴에서 최초 적중 시 회복하는 최대 HP 비율입니다.")] private float skill4Heal = 0.012f;
     [SerializeField, Tooltip("발동 시 주변 플레이어를 밀어내는 판정입니다. 피해는 0으로 유지할 수 있습니다.")]
     private BossAttackStepData roar = new BossAttackStepData { actionType = BossActionType.MeleeAttack, attackCount = 1, hitboxSize = new Vector2(6, 4), knockbackForce = new Vector2(3, 1), knockbackAwayFromCenter = true };
     private Stage4_MainBoss owner;
@@ -37,14 +42,16 @@ public sealed class Stage4_MainBossDesireSkill : MonoBehaviour
     {
         owner = boss;
         Basic = Enhance(owner.data.basicAttack);
-        Basic.active.attackSteps.Add(Stage4BossPatterns.Punch("4타 전진 스트레이트", 20, .16f, true));
+        var extraBasic = Stage4BossPatterns.Punch("4타 전진 스트레이트", extraBasicDamage, .28f, true);
+        extraBasic.postDelay = .45f;
+        Basic.active.attackSteps.Add(extraBasic);
         skills = new BossSkillData[owner.data.skills.Count];
         for (int i = 0; i < skills.Length; i++) skills[i] = Enhance(owner.data.skills[i]);
         if (skills.Length > 1)
         {
             skills[1].active.attackSteps.Add(new BossAttackStepData { stepName = "점프 스트레이트 도약", actionType = BossActionType.Jump, jumpForce = new Vector2(2, 7), duration = .18f });
-            var strike = Stage4BossPatterns.Punch("공중 스트레이트", 22, .18f);
-            strike.postDelay = .50f;
+            var strike = Stage4BossPatterns.Punch("공중 스트레이트", extraAirDamage, .30f);
+            strike.postDelay = .65f;
             strike.hitboxSize = new Vector2(2.4f, 3f);
             strike.hitboxOffset = new Vector2(1, .5f);
             strike.knockbackForce = new Vector2(2, -8);
@@ -52,9 +59,9 @@ public sealed class Stage4_MainBossDesireSkill : MonoBehaviour
         }
         if (skills.Length > 3)
         {
-            skills[3].active.attackSteps[4].postDelay = .10f;
-            var finish = Stage4BossPatterns.Punch("최종 스트레이트", 25, .08f, true);
-            finish.postDelay = .28f;
+            skills[3].active.attackSteps[4].postDelay = .18f;
+            var finish = Stage4BossPatterns.Punch("최종 스트레이트", extraFinalDamage, .22f, true);
+            finish.postDelay = .55f;
             finish.knockbackForce = new Vector2(12, 4);
             skills[3].active.attackSteps.Add(finish);
         }
@@ -64,7 +71,7 @@ public sealed class Stage4_MainBossDesireSkill : MonoBehaviour
         var clone = JsonUtility.FromJson<BossSkillData>(JsonUtility.ToJson(source));
         foreach (var step in clone.active.attackSteps)
         {
-            step.moveSpeed *= 1.2f;
+            step.moveSpeed *= 1.1f;
             step.maxMoveDistance *= 1.3f;
         }
         return clone;

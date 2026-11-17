@@ -13,23 +13,24 @@ MonoBehaviour:
   m_Name: Stage1_MidBoss
   m_EditorClassIdentifier: Assembly-CSharp::MidBossData
   maxHp: 300
-  chaseSpeed: 2.5
+  attackSpeed: 0.9
+  chaseSpeed: 2.8
   detectRange: 8
-  chaseRange: 30
-  positionUpdateDelay: 0.15
+  chaseRange: 22
+  positionUpdateDelay: 0.3
   wallCheckDistance: 0.5
   basicAttack:
     skillName: "\uAE30\uBCF8 \uACF5\uACA9 \uC138\uB85C \u2192 \uAC00\uB85C"
     skillType: 0
     executionOrder: 0
-    cooldown: 2
+    cooldown: 2.7
     excludeDistanceCooldownReduction: 0
     minimumPhase: 1
-    castRange: 2.8
+    castRange: 2.688
     forceCastMinDistance: 0
     forceCastRemainingCooldown: 0
     preDelay: 0
-    postDelay: 0
+    postDelay: 0.7
     active:
       attackSteps:
       - stepName: "\uC138\uB85C \uBCA0\uAE30 1"
@@ -39,10 +40,11 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 5
-        hitboxSize: {x: 1.65, y: 2.808}
+        damage: 8
+        hitboxSize: {x: 1.584, y: 2.696}
         hitboxOffset: {x: 1.225, y: -1.27}
-        knockbackForce: {x: 2, y: 0.8}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 1.84, y: 0.736}
         knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
@@ -63,15 +65,16 @@ MonoBehaviour:
         persistentFixedCadence: 0
       - stepName: "\uAC00\uB85C \uBCA0\uAE30"
         actionType: 2
-        preDelay: 0.62166665
+        preDelay: 0.62166667
         postDelay: 1.3100001
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 7
-        hitboxSize: {x: 3.08, y: 1.512}
+        damage: 12
+        hitboxSize: {x: 2.957, y: 1.452}
         hitboxOffset: {x: 1.59, y: -1.52}
-        knockbackForce: {x: 2.5, y: 1}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 2.3, y: 0.92}
         knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
@@ -97,18 +100,18 @@ MonoBehaviour:
   - skillName: "1\uC2A4\uD0AC \uC791\uC740 \uBA85\uC608"
     skillType: 1
     executionOrder: 0
-    cooldown: 18
+    cooldown: 22
     excludeDistanceCooldownReduction: 0
     minimumPhase: 1
     castRange: 0
     forceCastMinDistance: 0
     forceCastRemainingCooldown: 0
     preDelay: 0.8
-    postDelay: 0.3
+    postDelay: 0.75
     active:
       attackSteps: []
     buff:
-      duration: 8
+      duration: 6.5
       effects:
       - stat: 2
         valueMode: 1
@@ -119,14 +122,14 @@ MonoBehaviour:
   - skillName: "2\uC2A4\uD0AC \uC138\uB85C \u2192 \uC138\uB85C \u2192 \uAC00\uB85C"
     skillType: 0
     executionOrder: 0
-    cooldown: 8
+    cooldown: 11
     excludeDistanceCooldownReduction: 0
     minimumPhase: 1
-    castRange: 3.4
+    castRange: 3.264
     forceCastMinDistance: 0
     forceCastRemainingCooldown: 0
     preDelay: 0
-    postDelay: 0
+    postDelay: 0.75
     active:
       attackSteps:
       - stepName: "\uC138\uB85C \uBCA0\uAE30 1"
@@ -136,10 +139,11 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 6
-        hitboxSize: {x: 1.65, y: 2.7}
+        damage: 10
+        hitboxSize: {x: 1.584, y: 2.592}
         hitboxOffset: {x: 1.225, y: -1.32}
-        knockbackForce: {x: 2, y: 0.8}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 1.84, y: 0.736}
         knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
@@ -165,10 +169,11 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 6
-        hitboxSize: {x: 1.98, y: 2.916}
+        damage: 10
+        hitboxSize: {x: 1.901, y: 2.799}
         hitboxOffset: {x: 1.39, y: -1.37}
-        knockbackForce: {x: 2.5, y: 1}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 2.3, y: 0.92}
         knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
@@ -194,10 +199,11 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 10
-        hitboxSize: {x: 3.63, y: 1.728}
+        damage: 17
+        hitboxSize: {x: 3.485, y: 1.659}
         hitboxOffset: {x: 1.865, y: -1.52}
-        knockbackForce: {x: 9, y: 2.5}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 8, y: 2.3}
         knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
@@ -222,30 +228,31 @@ MonoBehaviour:
   - skillName: "3\uC2A4\uD0AC \uAE34 \uC900\uBE44 \uD6C4 \uC804\uBC29 \uB3CC\uC9C4"
     skillType: 0
     executionOrder: 0
-    cooldown: 10
+    cooldown: 14
     excludeDistanceCooldownReduction: 0
     minimumPhase: 1
-    castRange: 7
+    castRange: 6.72
     forceCastMinDistance: 0
     forceCastRemainingCooldown: 0
     preDelay: 0
-    postDelay: 0.7
+    postDelay: 0.75
     active:
       attackSteps:
       - stepName: "\uC804\uBC29 \uB3CC\uC9C4"
         actionType: 4
         preDelay: 1.1
         postDelay: 0
-        duration: 0.45
+        duration: 0.441
         interval: 0
         attackCount: 1
-        damage: 12
-        hitboxSize: {x: 1.98, y: 0.972}
+        damage: 20
+        hitboxSize: {x: 1.901, y: 0.933}
         hitboxOffset: {x: 1.24, y: -1.87}
-        knockbackForce: {x: 13, y: 4}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 8, y: 3.68}
         knockbackAwayFromCenter: 0
-        moveSpeed: 12
-        maxMoveDistance: 5
+        moveSpeed: 11.04
+        maxMoveDistance: 4.6
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
         stopAtWall: 1

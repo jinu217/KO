@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // [타일맵 함정]
 // - Tilemap Collider 2D / Composite Collider 2D와 함께 사용
@@ -8,8 +8,8 @@ using UnityEngine;
 public class TrapTilemap : MonoBehaviour
 {
     [Header("데미지 설정")]
-    [SerializeField] private float damage = 5f;
-    [SerializeField] private float tickInterval = 0.5f;
+    [SerializeField] private float damage = 6.0f;
+    [SerializeField] private float tickInterval = 1.0f;
 
     private IDamageable player;   // 피격 가능 대상(IDamageable 구현 오브젝트)
     private bool playerOnTrap;

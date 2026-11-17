@@ -12,23 +12,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc1de9a1302181b47afee22e64679a76, type: 3}
   m_Name: Stage3_MainBoss
   m_EditorClassIdentifier: Assembly-CSharp::MainBossData
-  maxHp: 1450
-  chaseSpeed: 2.8
-  detectRange: 12
-  chaseRange: 18
-  positionUpdateDelay: 0.12
+  maxHp: 2350
+  attackSpeed: 1
+  chaseSpeed: 3.1
+  detectRange: 11
+  chaseRange: 26
+  positionUpdateDelay: 0.24
   wallCheckDistance: 0.6
   basicAttack:
     skillName: "\uAE30\uBCF8 \uACF5\uACA9 2\uC5F0\uACA9"
     skillType: 0
     executionOrder: 0
-    cooldown: 2.3
+    cooldown: 2.75
+    excludeDistanceCooldownReduction: 0
     minimumPhase: 1
     castRange: 3.5
     forceCastMinDistance: 0
     forceCastRemainingCooldown: 0
     preDelay: 0
-    postDelay: 0
+    postDelay: 0.6
     active:
       attackSteps:
       - stepName: "1\uD0C0 \uC791\uC740 \uBC94\uC704"
@@ -38,16 +40,19 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 9
+        damage: 21
         hitboxSize: {x: 2.7, y: 2.925}
         hitboxOffset: {x: 1.55, y: -1.087}
-        knockbackForce: {x: 2, y: 1}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 1.84, y: 0.92}
+        knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
         stopAtWall: 0
         stopOnPlayerHit: 0
+        pullTargetOffset: {x: 0, y: 0}
         spawnPrefab: {fileID: 0}
         spawnCount: 0
         spawnOffset: {x: 0, y: 0}
@@ -57,6 +62,7 @@ MonoBehaviour:
         spawnScaleMultiplier: 0
         projectileSpeed: 0
         targetDistanceRatio: 0
+        persistentFixedCadence: 0
       - stepName: "2\uD0C0 \uD070 \uBC94\uC704"
         actionType: 2
         preDelay: 0.76
@@ -64,16 +70,19 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 13
+        damage: 30.5
         hitboxSize: {x: 5.13, y: 3.55}
         hitboxOffset: {x: 2.465, y: -0.775}
-        knockbackForce: {x: 5, y: 2}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 4.6, y: 1.84}
+        knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
         stopAtWall: 0
         stopOnPlayerHit: 0
+        pullTargetOffset: {x: 0, y: 0}
         spawnPrefab: {fileID: 0}
         spawnCount: 0
         spawnOffset: {x: 0, y: 0}
@@ -83,6 +92,7 @@ MonoBehaviour:
         spawnScaleMultiplier: 0
         projectileSpeed: 0
         targetDistanceRatio: 0
+        persistentFixedCadence: 0
     buff:
       duration: 0
       effects: []
@@ -90,13 +100,14 @@ MonoBehaviour:
   - skillName: "1\uC2A4\uD0AC \uBD80\uC2DD 2\uC5F0\uACA9"
     skillType: 0
     executionOrder: 0
-    cooldown: 9
+    cooldown: 12
+    excludeDistanceCooldownReduction: 0
     minimumPhase: 1
     castRange: 5
     forceCastMinDistance: 0
     forceCastRemainingCooldown: 0
     preDelay: 0
-    postDelay: 0.55
+    postDelay: 0.65
     active:
       attackSteps:
       - stepName: "1\uD0C0 \uC804\uBC29 \uD070 \uBC94\uC704"
@@ -106,16 +117,19 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 13
+        damage: 30.5
         hitboxSize: {x: 6.48, y: 3.55}
         hitboxOffset: {x: 3.24, y: -0.775}
-        knockbackForce: {x: 5, y: 2}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 4.6, y: 1.84}
+        knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
         stopAtWall: 0
         stopOnPlayerHit: 0
+        pullTargetOffset: {x: 0, y: 0}
         spawnPrefab: {fileID: 0}
         spawnCount: 0
         spawnOffset: {x: 0, y: 0}
@@ -125,23 +139,27 @@ MonoBehaviour:
         spawnScaleMultiplier: 0
         projectileSpeed: 0
         targetDistanceRatio: 0
+        persistentFixedCadence: 0
       - stepName: "2\uD0C0 \uC9C0\uC18D \uD53C\uD574 \uBC94\uC704"
         actionType: 8
         preDelay: 0
         postDelay: 0
         duration: 3
-        interval: 0.45
+        interval: 0.6
         attackCount: 5
-        damage: 4
+        damage: 6.5
         hitboxSize: {x: 4.32, y: 3.05}
         hitboxOffset: {x: 2.26, y: -1.025}
+        useAuthoredHitbox: 0
         knockbackForce: {x: 0, y: 0}
+        knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
         stopAtWall: 0
         stopOnPlayerHit: 0
+        pullTargetOffset: {x: 0, y: 0}
         spawnPrefab: {fileID: 0}
         spawnCount: 0
         spawnOffset: {x: 0, y: 0}
@@ -151,19 +169,21 @@ MonoBehaviour:
         spawnScaleMultiplier: 0
         projectileSpeed: 0
         targetDistanceRatio: 0
+        persistentFixedCadence: 0
     buff:
       duration: 0
       effects: []
   - skillName: "2\uC2A4\uD0AC 4\uC5F0\uACA9 \uB3CC\uC9C4"
     skillType: 0
     executionOrder: 0
-    cooldown: 11
+    cooldown: 15
+    excludeDistanceCooldownReduction: 0
     minimumPhase: 1
     castRange: 6
     forceCastMinDistance: 0
     forceCastRemainingCooldown: 0
     preDelay: 0
-    postDelay: 0
+    postDelay: 0.65
     active:
       attackSteps:
       - stepName: "1\uD0C0"
@@ -173,16 +193,19 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 5
+        damage: 11
         hitboxSize: {x: 3.375, y: 2.8}
         hitboxOffset: {x: 1.887, y: -1.15}
-        knockbackForce: {x: 1.5, y: 0.6}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 1.38, y: 0.552}
+        knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
         stopAtWall: 0
         stopOnPlayerHit: 0
+        pullTargetOffset: {x: 0, y: 0}
         spawnPrefab: {fileID: 0}
         spawnCount: 0
         spawnOffset: {x: 0, y: 0}
@@ -192,6 +215,7 @@ MonoBehaviour:
         spawnScaleMultiplier: 0
         projectileSpeed: 0
         targetDistanceRatio: 0
+        persistentFixedCadence: 0
       - stepName: "2\uD0C0"
         actionType: 2
         preDelay: 0.25
@@ -199,16 +223,19 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 5
+        damage: 11
         hitboxSize: {x: 3.51, y: 2.862}
         hitboxOffset: {x: 1.955, y: -1.119}
-        knockbackForce: {x: 1.5, y: 0.6}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 1.38, y: 0.552}
+        knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
         stopAtWall: 0
         stopOnPlayerHit: 0
+        pullTargetOffset: {x: 0, y: 0}
         spawnPrefab: {fileID: 0}
         spawnCount: 0
         spawnOffset: {x: 0, y: 0}
@@ -218,6 +245,7 @@ MonoBehaviour:
         spawnScaleMultiplier: 0
         projectileSpeed: 0
         targetDistanceRatio: 0
+        persistentFixedCadence: 0
       - stepName: "3\uD0C0"
         actionType: 2
         preDelay: 0.25
@@ -225,16 +253,19 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 6
+        damage: 14.5
         hitboxSize: {x: 3.78, y: 2.925}
         hitboxOffset: {x: 2.09, y: -1.087}
-        knockbackForce: {x: 2, y: 0.8}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 1.84, y: 0.736}
+        knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
         stopAtWall: 0
         stopOnPlayerHit: 0
+        pullTargetOffset: {x: 0, y: 0}
         spawnPrefab: {fileID: 0}
         spawnCount: 0
         spawnOffset: {x: 0, y: 0}
@@ -244,6 +275,7 @@ MonoBehaviour:
         spawnScaleMultiplier: 0
         projectileSpeed: 0
         targetDistanceRatio: 0
+        persistentFixedCadence: 0
       - stepName: "4\uD0C0"
         actionType: 2
         preDelay: 0.25
@@ -251,16 +283,19 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 7
+        damage: 16
         hitboxSize: {x: 4.05, y: 3.05}
         hitboxOffset: {x: 2.225, y: -1.025}
-        knockbackForce: {x: 2.5, y: 1}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 2.3, y: 0.92}
+        knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
         stopAtWall: 0
         stopOnPlayerHit: 0
+        pullTargetOffset: {x: 0, y: 0}
         spawnPrefab: {fileID: 0}
         spawnCount: 0
         spawnOffset: {x: 0, y: 0}
@@ -270,6 +305,7 @@ MonoBehaviour:
         spawnScaleMultiplier: 0
         projectileSpeed: 0
         targetDistanceRatio: 0
+        persistentFixedCadence: 0
       - stepName: "\uB9C8\uBB34\uB9AC \uB3CC\uC9C4"
         actionType: 4
         preDelay: 0.29
@@ -277,16 +313,19 @@ MonoBehaviour:
         duration: 0.5
         interval: 0
         attackCount: 1
-        damage: 15
+        damage: 35
         hitboxSize: {x: 3.645, y: 2.488}
         hitboxOffset: {x: 1.972, y: -1.306}
-        knockbackForce: {x: 11, y: 3}
-        moveSpeed: 15
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 9, y: 2.76}
+        knockbackAwayFromCenter: 0
+        moveSpeed: 14.7
         maxMoveDistance: 0
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
         stopAtWall: 1
         stopOnPlayerHit: 0
+        pullTargetOffset: {x: 0, y: 0}
         spawnPrefab: {fileID: 0}
         spawnCount: 0
         spawnOffset: {x: 0, y: 0}
@@ -296,34 +335,37 @@ MonoBehaviour:
         spawnScaleMultiplier: 0
         projectileSpeed: 0
         targetDistanceRatio: 0
+        persistentFixedCadence: 0
     buff:
       duration: 0
       effects: []
-  - skillName: "3스킬 집중"
+  - skillName: "3\uC2A4\uD0AC \uC9D1\uC911"
     skillType: 1
     executionOrder: 0
-    cooldown: 20
+    cooldown: 28
+    excludeDistanceCooldownReduction: 0
     minimumPhase: 1
     castRange: 0
     forceCastMinDistance: 0
     forceCastRemainingCooldown: 0
     preDelay: 0.8
-    postDelay: 0.3
+    postDelay: 0.65
     active:
       attackSteps: []
     buff:
-      duration: 10
+      duration: 8
       effects:
       - stat: 1
         valueMode: 1
-        value: 1.25
+        value: 1.17
       - stat: 4
         valueMode: 1
         value: 0.85
   - skillName: "4\uC2A4\uD0AC \uB3CC\uC9C4 \uD6C4\uC9C4 \uC9C0\uC18D \uACF5\uACA9"
     skillType: 0
     executionOrder: 0
-    cooldown: 13
+    cooldown: 17
+    excludeDistanceCooldownReduction: 0
     minimumPhase: 1
     castRange: 8
     forceCastMinDistance: 0
@@ -340,16 +382,19 @@ MonoBehaviour:
         duration: 0.5
         interval: 0
         attackCount: 1
-        damage: 14
+        damage: 32
         hitboxSize: {x: 3.51, y: 2.425}
         hitboxOffset: {x: 1.905, y: -1.337}
-        knockbackForce: {x: 10, y: 3}
-        moveSpeed: 16
-        maxMoveDistance: 12
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 9, y: 2.76}
+        knockbackAwayFromCenter: 0
+        moveSpeed: 15
+        maxMoveDistance: 11.52
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
         stopAtWall: 1
         stopOnPlayerHit: 1
+        pullTargetOffset: {x: 0, y: 0}
         spawnPrefab: {fileID: 0}
         spawnCount: 0
         spawnOffset: {x: 0, y: 0}
@@ -359,6 +404,7 @@ MonoBehaviour:
         spawnScaleMultiplier: 0
         projectileSpeed: 0
         targetDistanceRatio: 0
+        persistentFixedCadence: 0
       - stepName: "\uAC00\uBCCD\uAC8C \uD6C4\uBC29 \uC810\uD504"
         actionType: 5
         preDelay: 0.2
@@ -369,13 +415,16 @@ MonoBehaviour:
         damage: 0
         hitboxSize: {x: 0, y: 0}
         hitboxOffset: {x: 0, y: 0}
+        useAuthoredHitbox: 0
         knockbackForce: {x: 0, y: 0}
+        knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
-        jumpForce: {x: -3.5, y: 5}
+        jumpForce: {x: -3.29, y: 4.85}
         slamSpeed: 0
         stopAtWall: 0
         stopOnPlayerHit: 0
+        pullTargetOffset: {x: 0, y: 0}
         spawnPrefab: {fileID: 0}
         spawnCount: 0
         spawnOffset: {x: 0, y: 0}
@@ -385,23 +434,27 @@ MonoBehaviour:
         spawnScaleMultiplier: 0
         projectileSpeed: 0
         targetDistanceRatio: 0
+        persistentFixedCadence: 0
       - stepName: "\uC804\uBC29 \uC791\uC740 \uC9C0\uC18D \uD53C\uD574 \uBC94\uC704"
         actionType: 8
         preDelay: 0
         postDelay: 0
         duration: 0.66
-        interval: 0.132
+        interval: 0.6
         attackCount: 5
-        damage: 4.5
+        damage: 6.5
         hitboxSize: {x: 3.375, y: 2.675}
         hitboxOffset: {x: 1.837, y: -1.212}
+        useAuthoredHitbox: 0
         knockbackForce: {x: 0, y: 0}
+        knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
         stopAtWall: 0
         stopOnPlayerHit: 0
+        pullTargetOffset: {x: 0, y: 0}
         spawnPrefab: {fileID: 0}
         spawnCount: 0
         spawnOffset: {x: 0, y: 0}
@@ -411,32 +464,34 @@ MonoBehaviour:
         spawnScaleMultiplier: 0
         projectileSpeed: 0
         targetDistanceRatio: 0
+        persistentFixedCadence: 0
     buff:
       duration: 0
       effects: []
-  - skillName: "5스킬 한계 돌파"
+  - skillName: "5\uC2A4\uD0AC \uD55C\uACC4 \uB3CC\uD30C"
     skillType: 1
     executionOrder: 0
-    cooldown: 24
+    cooldown: 32
+    excludeDistanceCooldownReduction: 0
     minimumPhase: 2
     castRange: 0
     forceCastMinDistance: 0
     forceCastRemainingCooldown: 0
     preDelay: 0.8
-    postDelay: 0.3
+    postDelay: 0.65
     active:
       attackSteps: []
     buff:
-      duration: 10
+      duration: 8
       effects:
       - stat: 2
         valueMode: 1
         value: 1.15
       - stat: 1
         valueMode: 1
-        value: 1.2
+        value: 1.17
       - stat: 4
         valueMode: 1
-        value: 0.8
-  phase2HpPercent: 0.7
+        value: 0.85
+  phase2HpPercent: 0.65
   phase3HpPercent: 0.3

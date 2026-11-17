@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class CurrencyManager : MonoBehaviour
 {
@@ -68,10 +68,13 @@ public class CurrencyManager : MonoBehaviour
     {
         LoadSoul();
 
-        if (SaveData.Instance != null && !SaveData.Instance.run.initialized)
+        if (SaveData.Instance != null)
         {
-            coin = Mathf.Max(0, SaveData.Instance.persistent.startingCoinBonus);
-            SaveData.Instance.run.coin = coin;
+            RunData run = SaveData.Instance.run;
+            if (!run.initialized)
+                run.coin = Mathf.Max(0, SaveData.Instance.persistent.startingCoinBonus);
+            // Equipment/Player Start order must not erase the new-run coin bonus.
+            coin = Mathf.Max(0, run.coin);
         }
     }
 

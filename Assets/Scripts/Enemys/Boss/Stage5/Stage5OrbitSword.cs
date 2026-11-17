@@ -3,9 +3,13 @@ using UnityEngine;
 [DefaultExecutionOrder(500), DisallowMultipleComponent]
 public sealed class Stage5OrbitSword : MonoBehaviour
 {
+    [Header("Combat tuning")]
+    [SerializeField, Min(0f)] private float firstAttackDelay = 1.7f;
+    [SerializeField, Min(0f)] private float burstRecovery = 0.65f;
+
     [Min(.5f)] public float triggerDistance = 8f;
     [Min(.5f)] public float orbitRadius = 3.5f;
-    [Min(0)] public float damage = 8f;
+    [Min(0)] public float damage = 20.0f;
     // Assigned from the same native Sting sheet used by BossEffects.
     public MobEffects.Effect thrustEffect = new MobEffects.Effect();
     MobEffectInstance thrustVisual;
@@ -15,7 +19,7 @@ public sealed class Stage5OrbitSword : MonoBehaviour
     public bool EffectVisible => thrustRenderer != null && thrustRenderer.enabled;
     public int CurrentStrike { get; private set; } = -1;
     public bool Active { get; private set; }
-    const float Pause = .25f, Reposition = .12f, Thrust = .10f, Hold = .25f, Return = .4f;
+    const float Pause = .25f, Reposition = .16f, Thrust = .12f, Hold = .30f, Return = .48f;
     const float Beat = Reposition + Thrust, EndStrikes = Pause + 4 * Beat;
     const float EndHold = EndStrikes + Hold, EndSequence = EndHold + Return;
     static readonly float[] Angles = { 0, 100, 210, 300 };
@@ -46,7 +50,7 @@ public sealed class Stage5OrbitSword : MonoBehaviour
         animator = fx != null ? fx.motionAnimator : null;
         relay = animator != null ? animator.GetComponent<Stage5BossAnimationRelay>() : null;
         Active = art != null && animator != null;
-        nextAttack = 1.5f; attackStart = -100; lastStrike = -1; hit = false; entryCaptured = false;
+        nextAttack = firstAttackDelay; attackStart = -100; lastStrike = -1; hit = false; entryCaptured = false;
         strike = new BossAttackStepData { actionType = BossActionType.MeleeAttack, damage = damage, attackCount = 1, hitboxSize = Vector2.one };
     }
     public void Cancel()
@@ -85,7 +89,7 @@ public sealed class Stage5OrbitSword : MonoBehaviour
     public void SamplePreview(Animator motion,Transform weapon,Transform player,float time, MobEffects.Effect effect = null, float scale = 1)
     {
         if(Application.isPlaying)return;
-        if(previewTime<0 || time<previewTime){entryCaptured=false;nextAttack=1.5f;attackStart=-100;lastStrike=-1;}
+        if(previewTime<0 || time<previewTime){entryCaptured=false;nextAttack=firstAttackDelay;attackStart=-100;lastStrike=-1;}
         geometryScale=Mathf.Max(.01f,scale); if(effect!=null)thrustEffect=effect;
         previewTime=time;animator=motion;blade=weapon;target=player;art=weapon.GetComponent<SpriteRenderer>();
         relay=motion.GetComponent<Stage5BossAnimationRelay>();SamplePose(time,false);
@@ -126,7 +130,7 @@ public sealed class Stage5OrbitSword : MonoBehaviour
             var col = target.GetComponent<Collider2D>(); aim = col != null ? col.bounds.center : target.position;
             Vector2 direction = aim - launch;
             baseAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-            nextAttack = t + EndSequence + .35f; lastStrike = -1;
+            nextAttack = t + EndSequence + burstRecovery; lastStrike = -1;
         }
         float age = t - attackStart;
         if (age >= 0 && age < EndSequence)

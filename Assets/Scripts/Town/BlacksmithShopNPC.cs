@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -15,7 +15,7 @@ public class BlacksmithShopNPC : NPCShopBase
 
     [Header("Price")]
     [Tooltip("회차별 첫 무기 획득 가격")]
-    [SerializeField, Min(0)] private int basePrice = 50;
+    [SerializeField, Min(0)] private int basePrice = 30;
     [Tooltip("무기 획득 가격 텍스트")]
     [SerializeField] private TMP_Text priceText;
 
@@ -190,11 +190,8 @@ public class BlacksmithShopNPC : NPCShopBase
 
     private int CalculateCurrentPrice()
     {
-        int price = Mathf.Max(0, basePrice);
         int count = SaveData.Instance != null ? SaveData.Instance.run.blacksmithPurchaseCount : 0;
-        for (int i = 0; i < count; i++)
-            price += Mathf.FloorToInt(price * 0.1f + 0.5f);
-        return price;
+        return ShopPricing.UnitPrice(basePrice, count);
     }
 
     private void RefreshPrice()
@@ -232,16 +229,28 @@ public class BlacksmithShopNPC : NPCShopBase
 
     private ItemRarity RollRarity()
     {
-        int round = SaveData.Instance != null ? Mathf.Max(0, SaveData.Instance.persistent.deathCount) : 0;
-        float normal = Mathf.Max(0f, normalChance + normalChangePerRound * round);
-        float rare = Mathf.Max(0f, rareChance + rareChangePerRound * round);
-        float epic = Mathf.Max(0f, epicChance + epicChangePerRound * round);
-        float legendary = Mathf.Max(0f, legendaryChance + legendaryChangePerRound * round);
+        Vector4 weights = CalculateRarityWeights();
+        float normal = weights.x;
+        float rare = weights.y;
+        float epic = weights.z;
+        float legendary = weights.w;
         float roll = UnityEngine.Random.Range(0f, normal + rare + epic + legendary);
         if (roll < normal) return ItemRarity.Normal;
         if ((roll -= normal) < rare) return ItemRarity.Rare;
         if ((roll -= rare) < epic) return ItemRarity.Epic;
         return ItemRarity.Legendary;
+    }
+
+    private Vector4 CalculateRarityWeights()
+    {
+        int round = SaveData.Instance != null ? Mathf.Max(0, SaveData.Instance.persistent.deathCount) : 0;
+        int tier = ShopPricing.StageTier(gameObject.scene.name) - 1;
+        // Higher-tier smiths charge more, but their weapons also improve within the run.
+        return new Vector4(
+            Mathf.Max(0f, normalChance + normalChangePerRound * round - tier * 10f),
+            Mathf.Max(0f, rareChance + rareChangePerRound * round + tier * 4f),
+            Mathf.Max(0f, epicChance + epicChangePerRound * round + tier * 4f),
+            Mathf.Max(0f, legendaryChance + legendaryChangePerRound * round + tier * 2f));
     }
 
     private void CacheAcquireButtonScale()

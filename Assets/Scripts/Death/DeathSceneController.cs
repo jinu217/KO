@@ -207,20 +207,7 @@ public class DeathSceneController : MonoBehaviour
 
         //============== 보상 기준 ==============
 
-        int normalKillReward = 1;
-        int eliteReward = 20;
-        int midBossReward = 50;
-        int mainBossReward = 100;
-        int stageReward = 25;
-
-        int stageSoulReward = highestReachedStage * stageReward;
-
-        int rewardSoul =
-            killCount * normalKillReward
-            + eliteKillCount * eliteReward
-            + midBossKillCount * midBossReward
-            + mainBossKillCount * mainBossReward
-            + stageSoulReward;
+        int rewardSoul = RunSoulReward.Calculate(run);
 
 
         //============== 현재 보유 Soul ==============

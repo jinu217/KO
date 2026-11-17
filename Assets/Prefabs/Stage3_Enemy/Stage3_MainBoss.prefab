@@ -246,13 +246,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83ded51c6c7ea6b4ca213582dcdf046d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Stage3_MainBossDesireSkill
-  duration: 20
-  cooldown: 50
-  castDelay: 0.8
+  enhancedThirdHitDamage: 26
+  enhancedDashDamage: 34
+  duration: 16
+  cooldown: 58
+  castDelay: 0.95
   damageMultiplier: 1.1
-  attackSpeedMultiplier: 1.15
-  moveSpeedMultiplier: 1.15
-  achievedCooldownMultiplier: 0.9
+  attackSpeedMultiplier: 1.12
+  moveSpeedMultiplier: 1.1
+  achievedCooldownMultiplier: 0.88
   enhancedBasicAttack:
     skillName: 
     skillType: 0
@@ -287,13 +289,13 @@ MonoBehaviour:
     buff:
       duration: 0
       effects: []
-  finisherChargeDelay: 1.2
+  finisherChargeDelay: 1.35
   finisherJumpForce: 13
-  finisherSlamDamage: 25
-  followupTelegraphDelay: 0.5
-  followupDamage: 20
-  missedFinisherGroggy: 5
-  timeoutGroggy: 3
+  finisherSlamDamage: 42
+  followupTelegraphDelay: 0.75
+  followupDamage: 30
+  missedFinisherGroggy: 4.2
+  timeoutGroggy: 3.2
 --- !u!114 &-2247695187270596860
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -306,7 +308,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c5eedb97f8bef444872492dc8767078, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CoinReward
-  coinAmount: 100
+  coinAmount: 130
   coinPickupPrefab: {fileID: 5869267917340594888, guid: f40934c133f21cc4c81d7828381f7581, type: 3}
   valuePerPickup: 1
   maxPickupCount: 10

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // [함정 오브젝트]
 // - 플레이어가 범위에 닿는 순간 즉시 데미지 → 이후 tickInterval 쿨타임 시작
@@ -8,9 +8,9 @@ public class TrapPrefab : MonoBehaviour
 {
     [Header("데미지 설정")]
     [Tooltip("1회 피해량 (iFrame/넉백 없음)")]
-    [SerializeField] private float damage = 5f;
+    [SerializeField] private float damage = 6.0f;
     [Tooltip("공격 쿨타임(초). 플레이어가 없어도 타이머는 계속 진행")]
-    [SerializeField] private float tickInterval = 0.5f;
+    [SerializeField] private float tickInterval = 1.0f;
 
     [Header("감지 범위")]
     [Tooltip("데미지 판정 박스 크기")]
