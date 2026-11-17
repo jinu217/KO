@@ -34,6 +34,12 @@ public class MeleeEnemy : EnemyController
         yield return new WaitForSeconds(data.preAttackDelay);
 
         if (isDead || isHitStunned) { attackRoutine = null; yield break; }
+        switch (data.swingSound)
+        {
+            case EnemySwingSound.Sword: AudioManager.Instance?.PlayWorldSound(WorldSoundId.EnemySwordSwing); break;
+            case EnemySwingSound.Dagger: AudioManager.Instance?.PlayWorldSound(WorldSoundId.EnemyDaggerSwing); break;
+            case EnemySwingSound.Blunt: AudioManager.Instance?.PlayWorldSound(WorldSoundId.EnemyBluntSwing); break;
+        }
         CheckHit();
 
         if (showAttackLog)

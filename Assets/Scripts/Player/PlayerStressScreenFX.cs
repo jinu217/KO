@@ -190,8 +190,10 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
             red.a = equipmentOpacity * Mathf.Clamp01(settings.machineRedOpacity / .25f) * strength;
             machineRed.color = red;
         }
-        noise.color = new Color(.9f, .95f, 1,
-            Mathf.Clamp(settings.noiseOpacity, 0, .18f) * noiseLevel * strength);
+        // At the default opacity setting: equipment 1..5 gives 3%, 6%, 9%, 12%, 15%.
+        float noiseOpacity = Mathf.Clamp01(machineAmount) * .15f
+            * Mathf.Clamp(settings.noiseOpacity / .11f, 0, .18f / .11f);
+        noise.color = new Color(.9f, .95f, 1, noiseOpacity * strength);
         var style = testing ? testRoom.previewNoiseStyle : settings.noiseStyle;
         if (style == MachineNoiseStyle.Static || machineAmount < .001f || pulseCamera == null)
             StopDistortion();

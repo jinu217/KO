@@ -1,9 +1,13 @@
-﻿using UnityEngine;
+using UnityEngine;
+
+public enum EnemySwingSound { None, Sword, Dagger, Blunt }
 
 // [데이터 에셋] 적 AI/스탯/공격 설정을 프리셋으로 저장하는 ScriptableObject
 [CreateAssetMenu(fileName = "NewEnemyData", menuName = "ScriptableObjects/EnemyData")]
 public class EnemyData : ScriptableObject
 {
+    [Header("공격 효과음")]
+    public EnemySwingSound swingSound;
     [Header("기본 스탯")]
     [Tooltip("적 최대 체력")] public float maxHp = 28.0f;
     [Tooltip("플레이어에게 주는 피해량")] public float damage = 8.0f;
