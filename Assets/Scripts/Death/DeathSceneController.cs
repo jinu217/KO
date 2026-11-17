@@ -426,7 +426,7 @@ public class DeathSceneController : MonoBehaviour
         SaveData.Instance.persistent.soul += rewardSoul;
 
         if (rewardSoul > 0)
-            UISound.Play(UISoundId.SoulPickup);
+            UISound.Play(UISoundId.DeathCategoryComplete);
 
         Debug.Log($"획득 Soul : {rewardSoul}");
 
