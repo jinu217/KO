@@ -48,6 +48,7 @@ public sealed class BossClipEffects : MonoBehaviour
     readonly Dictionary<Cue, int> cueRenderers = new Dictionary<Cue, int>();
     readonly Dictionary<Cue, Vector3> contactPositions = new Dictionary<Cue, Vector3>();
     readonly Dictionary<Track, Track> motionTracks = new Dictionary<Track, Track>();
+    readonly HashSet<Cue> soundedCues = new HashSet<Cue>();
     AnimationClip contactClip;
     float contactTime;
     public int VisibleCount => renderers.FindAll(r => r != null && r.enabled && r.sprite != null).Count;
@@ -95,7 +96,7 @@ public sealed class BossClipEffects : MonoBehaviour
     {
         var slashTrail=GetComponent<BossWeaponSlashTrail>();
         if(!runtime && slashTrail!=null)slashTrail.Sample(clip,time);
-        if (clip != contactClip || time < contactTime) {contactPositions.Clear();foreach(var old in renderers)BossSlashSweepAnchor.Reset(old);}
+        if (clip != contactClip || time < contactTime) {soundedCues.Clear();contactPositions.Clear();foreach(var old in renderers)BossSlashSweepAnchor.Reset(old);}
         contactClip = clip; contactTime = time;
         if(runtime && clip.name.StartsWith("MainBoss5_skill1") && source!=null && source.GetComponent<Stage5_MainBoss>()?.OrbitSwordActive==true)
         { ClearVisuals(); return; }
@@ -125,6 +126,11 @@ public sealed class BossClipEffects : MonoBehaviour
             if (runtime && clip.name.StartsWith("MidBoss 1") && cue.style != Style.Buff && cue.style != Style.Sand) continue;
             if((cue.style==Style.Spin || cue.style==Style.Down || cue.style==Style.Up) && slashTrail!=null && slashTrail.CoversImpact(clip,cue.time))continue;
             float age = time - cue.time;
+            if(runtime && source != null && source.mainBoss && source.stage == 4
+                && clip.name.ToLowerInvariant().Contains("skill3") && time >= cue.time
+                && time < cue.time + cue.duration && cue.sheetOverride != null
+                && cue.sheetOverride.sheet != null && cue.sheetOverride.sheet.name.StartsWith("impact_03")
+                && soundedCues.Add(cue)) AudioManager.Instance?.PlayWorldSound(WorldSoundId.Boss4FistBump);
             if (age < -.0001f || age >= cue.duration) continue;
             MobEffects.Effect effect = cue.style == Style.Buff && cue.buffKind != BuffKind.Legacy
                 ? BuffEffect(cue.buffKind) : GetEffect(cue.style);

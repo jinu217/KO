@@ -9,6 +9,7 @@ public sealed class Stage4_MainBoss : MainBossController, IBossConditionalStepCo
     private bool enhancedAnimation;
     private string patternAction;
     private float patternStepStart, patternLength;
+    private float lastWeavingTime = -.001f;
     private bool bodyHit;
     private bool patternHealed, uppercutHealed;
     protected override string AnimationPrefix => "MainBoss4_";
@@ -42,6 +43,7 @@ public sealed class Stage4_MainBoss : MainBossController, IBossConditionalStepCo
     protected override void OnSkillExecutionStarted(BossSkillData skill, int index)
     {
         executing = skill;
+        lastWeavingTime = -.001f;
         enhancedAnimation = desireSkill.Active;
         bodyHit = patternHealed = uppercutHealed = false;
         base.OnSkillExecutionStarted(skill, index);
@@ -94,7 +96,7 @@ public sealed class Stage4_MainBoss : MainBossController, IBossConditionalStepCo
     }
     public void BeginDesirePose() { PlayDesireAnimation(); }
     public IEnumerator FinishDesirePose() { yield return WaitForDesireAnimation(); }
-    public void BeginGroggyPose() { isAttacking = true; PlayAction("Groggy", false); }
+    public void BeginGroggyPose() { AudioManager.Instance?.PlayWorldSound(WorldSoundId.Boss4Groggy); isAttacking = true; PlayAction("Groggy", false); }
     public void EndGroggyPose() { isAttacking = false; }
     public override void OnSkillAttackHit(BossAttackStepData step)
     {
@@ -157,6 +159,7 @@ public sealed class Stage4_MainBoss : MainBossController, IBossConditionalStepCo
                 if (!impactEffectPlayed && !isDead && !PunchWindowOpen(impact, 0f, start, extension))
                 {
                     impactEffectPlayed = true;
+                    AudioManager.Instance?.PlayWorldSound(step.stepName != null && step.stepName.Contains("잽") ? WorldSoundId.Boss4Jab : WorldSoundId.Boss4Punch);
                     fx?.PlayStep(step, current.center, LookDirection);
                 }
                 if (!hit)
@@ -189,6 +192,25 @@ public sealed class Stage4_MainBoss : MainBossController, IBossConditionalStepCo
                 return state.normalizedTime * patternLength < patternStepStart + impact + duration;
         }
         return Time.time - started < extension + duration;
+    }
+    protected override void LateUpdate()
+    {
+        base.LateUpdate();
+        if (isDead || !isAttacking || currentSkillIndex != 3 || Time.timeScale <= 0f
+            || executing?.active?.attackSteps == null || executing.active.attackSteps.Count == 0) return;
+        var animator = GetDeathAnimator();
+        if (animator == null || patternLength <= 0f) return;
+        var state = animator.GetCurrentAnimatorStateInfo(0);
+        if (state.shortNameHash != Animator.StringToHash("MainBoss4_" + patternAction)) return;
+        float time = state.normalizedTime * patternLength - executing.preDelay;
+        var step = executing.active.attackSteps[0];
+        // Authored weaving gait is .36s per cycle, alternating foot plants every .18s.
+        float end = AnimationStepLength(step) * .88f;
+        if (time < lastWeavingTime) lastWeavingTime = time;
+        for (float contact = .18f; contact < end; contact += .18f)
+            if (lastWeavingTime < contact && time >= contact)
+                AudioManager.Instance?.PlayWorldSound(WorldSoundId.Boss4WeavingStep);
+        lastWeavingTime = time;
     }
     public bool UsesTimedMovement(BossAttackStepData step)
         => currentSkillIndex == 3 && executing?.active.attackSteps.IndexOf(step) == 0;

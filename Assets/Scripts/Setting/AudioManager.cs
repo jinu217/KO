@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 // - 볼륨 적용 (AudioMixer 연동)
 // - 설정값 저장 / 로드
 
-public enum WorldSoundId { EnemyProjectileLaunch, BoxHit, BoxBreak, TrapHurt, PortalUse, JarHit, JarBreak, RumHit, PlayerDash, PlayerLand, PlayerJump, SwordWaveBreak, SwordWaveLaunch, Stage2Rock1, Stage2Rock2, Stage2Rock3, Stage2Rock4, Stage2Rock5, EnemySwordSwing, EnemyDaggerSwing, EnemyBluntSwing }
+public enum WorldSoundId { EnemyProjectileLaunch, BoxHit, BoxBreak, TrapHurt, PortalUse, JarHit, JarBreak, RumHit, PlayerDash, PlayerLand, PlayerJump, SwordWaveBreak, SwordWaveLaunch, Stage2Rock1, Stage2Rock2, Stage2Rock3, Stage2Rock4, Stage2Rock5, EnemySwordSwing, EnemyDaggerSwing, EnemyBluntSwing, Boss4Jab, Boss4Punch, Boss4FistBump, Boss4Groggy, Boss4WeavingStep }
 
 public class AudioManager : MonoBehaviour
 {

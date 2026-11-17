@@ -1881,7 +1881,8 @@ public class PlayerController : MonoBehaviour, IDamageable
         coyoteTimer = 0f;
         hasBurnedGroundJumpAfterCoyote = true;
         MovementFXJump?.Invoke(MovementFXDirection);
-        AudioManager.Instance?.PlayWorldSound(WorldSoundId.PlayerJump);
+        if (isExtraJump && stats.maxJumpCount >= 2)
+            AudioManager.Instance?.PlayWorldSound(WorldSoundId.PlayerJump);
 
         return true;
     }
