@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
 
@@ -25,12 +25,12 @@ public class AudioManager : MonoBehaviour
     private AudioSource combatSource;
     private AudioClip bossDoorClip;
     private readonly AudioClip[] worldClips = new AudioClip[18];
-    private readonly AudioClip[] combatClips = new AudioClip[4];
+    private readonly AudioClip[] combatClips = new AudioClip[5];
     private readonly AudioClip[,,] impactClips = new AudioClip[5, 2, 3];
     private readonly AudioClip[,] swingClips = new AudioClip[4, 3];
     private readonly int[] swingVariants = new int[4];
     private float lastSwingTime = -100f;
-    private readonly float[] lastCombatTimes = { -100f, -100f, -100f, -100f };
+    private readonly float[] lastCombatTimes = { -100f, -100f, -100f, -100f, -100f };
     private int lastUISoundFrame = -1;
     private UISoundId lastUISound;
     private AudioClip sequenceA;
@@ -81,7 +81,7 @@ public class AudioManager : MonoBehaviour
                 (i == (int)CombatSoundId.Hit ? "PlayerHurt_First" :
                  i == (int)CombatSoundId.Critical ? "Critical_A" :
                  i == (int)CombatSoundId.PlayerDeath ? "PlayerDeath_Original" :
-                 i == (int)CombatSoundId.PlayerHurt ? "Impacts/Stage3_Hit_01" : ((CombatSoundId)i).ToString()));
+                 i == (int)CombatSoundId.PlayerHurt ? "PlayerHurt_TrapOriginal" : ((CombatSoundId)i).ToString()));
         for (int stage = 0; stage < 5; stage++)
             for (int type = 0; type < 2; type++)
                 for (int variant = 0; variant < 3; variant++)
@@ -177,7 +177,7 @@ public class AudioManager : MonoBehaviour
     {
         // Pausing must not be mistaken for a track reaching its end.
         if (sequenceA == null || sequenceB == null || bgmSource == null ||
-            bgmPaused || AudioListener.pause || bgmSource.isPlaying) return;
+            bgmPaused || bgmFading || AudioListener.pause || bgmSource.isPlaying) return;
         if (bgmSource.clip == null ||
             bgmSource.clip.loadState != AudioDataLoadState.Loaded) return;
 
@@ -193,6 +193,8 @@ public class AudioManager : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
+    private float SoundGain(AudioClip clip) => uiLibrary != null ? uiLibrary.GetSoundGain(clip) : 1f;
+
     public void PlayUI(UISoundId id)
     {
         UIAudioLibrary.Entry entry = uiLibrary != null ? uiLibrary.Find(id) : null;
@@ -201,7 +203,7 @@ public class AudioManager : MonoBehaviour
         if (lastUISoundFrame == Time.frameCount && lastUISound == id) return;
         lastUISoundFrame = Time.frameCount;
         lastUISound = id;
-        sfxSource.PlayOneShot(entry.clip, entry.volume);
+        sfxSource.PlayOneShot(entry.clip, entry.volume * SoundGain(entry.clip));
     }
 
     public void PlayCombat(CombatSoundId id, int stage = 1)
@@ -215,8 +217,8 @@ public class AudioManager : MonoBehaviour
         if (Time.unscaledTime - lastCombatTimes[index] < cooldown) return;
         lastCombatTimes[index] = Time.unscaledTime;
         float volume = id == CombatSoundId.Critical ? 0.82f : id == CombatSoundId.PlayerDeath ? 0.40f :
-            id == CombatSoundId.PlayerHurt ? 0.68f : 0.50f;
-        combatSource.PlayOneShot(clip, volume);
+            id == CombatSoundId.PlayerHurt ? 0.68f : id == CombatSoundId.EnemyDeath ? 0.65f : 0.50f;
+        combatSource.PlayOneShot(clip, volume * SoundGain(clip));
     }
 
     public void PlayWorldSound(WorldSoundId id)
@@ -224,7 +226,7 @@ public class AudioManager : MonoBehaviour
         int index = (int)id;
         if (combatSource == null || index < 0 || index >= worldClips.Length || worldClips[index] == null) return;
         float volume = id == WorldSoundId.BoxBreak || id == WorldSoundId.JarBreak ? 0.70f : 0.65f;
-        combatSource.PlayOneShot(worldClips[index], volume);
+        combatSource.PlayOneShot(worldClips[index], volume * SoundGain(worldClips[index]));
     }
 
     public void PlayStage2Rock(int index, int count)
@@ -237,7 +239,7 @@ public class AudioManager : MonoBehaviour
     {
         // Gameplay SFX respects listener pause and the existing SFX mixer.
         if (combatSource != null && bossDoorClip != null)
-            combatSource.PlayOneShot(bossDoorClip, 0.75f);
+            combatSource.PlayOneShot(bossDoorClip, 0.75f * SoundGain(bossDoorClip));
     }
 
     public void PlayWeaponSwing(WeaponType weapon)
@@ -256,7 +258,7 @@ public class AudioManager : MonoBehaviour
         if (clip == null) return;
         lastSwingTime = Time.unscaledTime;
         swingVariants[index]++;
-        combatSource.PlayOneShot(clip, 0.60f);
+        combatSource.PlayOneShot(clip, 0.60f * SoundGain(clip));
     }
 
     private void ApplyMusicVolume(AudioClip clip)
@@ -278,6 +280,9 @@ public class AudioManager : MonoBehaviour
     {
         if (clip == null || bgmSource == null) return;
 
+        if (bgmFadeRoutine != null) StopCoroutine(bgmFadeRoutine);
+        bgmFadeRoutine = null;
+        bgmFading = false;
         sequenceA = sequenceB = null;
         sceneBGMActive = false;
         bgmSource.loop = loop;
@@ -302,12 +307,14 @@ public class AudioManager : MonoBehaviour
 
     // ===== 페이드 아웃 =====
     private Coroutine bgmFadeRoutine;
+    private bool bgmFading;
     private Coroutine sfxFadeRoutine;
 
     // BGM만 서서히 줄인 뒤 정지 (끝나면 사용자 볼륨으로 복구)
     public void FadeOutBGM(float duration)
     {
         if (bgmFadeRoutine != null) StopCoroutine(bgmFadeRoutine);
+        bgmFading = true;
         bgmFadeRoutine = StartCoroutine(FadeOutRoutine("BGMVolume", duration, true));
     }
 
@@ -322,7 +329,12 @@ public class AudioManager : MonoBehaviour
     {
         if (audioMixer == null || duration <= 0f)
         {
-            if (isBGM) StopBGM(); else StopSFX();
+            if (isBGM)
+            {
+                bgmFading = false;
+                StopBGM();
+            }
+            else StopSFX();
             yield break;
         }
 
@@ -340,6 +352,7 @@ public class AudioManager : MonoBehaviour
 
         if (isBGM)
         {
+            bgmFading = false;
             StopBGM();
             SetBGMVolume(GetBGMVolume());   // 다음 씬을 위해 복구
             bgmFadeRoutine = null;
@@ -369,13 +382,14 @@ public class AudioManager : MonoBehaviour
     {
         if (clip == null) return;
 
-        sfxSource.PlayOneShot(clip);
+        sfxSource.PlayOneShot(clip, SoundGain(clip));
     }
 
     // SFX 즉시 정지 (PlayOneShot으로 재생 중인 소리 포함)
     public void StopSFX()
     {
         if (sfxSource != null) sfxSource.Stop();
+        if (combatSource != null) combatSource.Stop();
     }
 
     // VOLUME CONTROL

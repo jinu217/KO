@@ -26,6 +26,8 @@ public sealed class PlayerMovementEffects : MonoBehaviour
     [Min(0)] public float additionalWalkStartDelay = .15f;
     float movingTime;
     PlayerController player;
+    Rigidbody2D body;
+    float previousPhysicsX, actualHorizontalSpeed;
     Sprite[] walkFrames;
     readonly List<Particle> particles = new List<Particle>();
     Particle walking;
@@ -58,6 +60,9 @@ public sealed class PlayerMovementEffects : MonoBehaviour
     void OnEnable()
     {
         if (player == null) player = GetComponent<PlayerController>();
+        body = GetComponent<Rigidbody2D>();
+        previousPhysicsX = body != null ? body.position.x : transform.position.x;
+        actualHorizontalSpeed = 0f;
         player.MovementFXJump += Jump;
         player.MovementFXDash += Dash;
     }
@@ -89,6 +94,10 @@ public sealed class PlayerMovementEffects : MonoBehaviour
         if (frames == null || frames.Length == 0) return;
         p.frames = frames; p.fps = Mathf.Max(1, fps); p.age = 0; p.active = true; p.fading = false; p.fadeAge = 0;
         p.renderer.color = Color.white;
+        // Movement dust stays just behind the grouped player, above enemy visuals.
+        var group = GetComponentInParent<UnityEngine.Rendering.SortingGroup>();
+        p.renderer.sortingLayerID = group != null ? group.sortingLayerID : SortingLayer.NameToID(sortingLayer);
+        p.renderer.sortingOrder = group != null ? Mathf.Max(-32768, group.sortingOrder - 1) : sortingOrder;
         p.obj.transform.position = Origin() + new Vector3(offset.x * direction, offset.y, 0);
         p.obj.transform.localScale = Vector3.one * Mathf.Max(.01f, scale) * 1.5f;
         p.renderer.flipX = flip; p.renderer.sprite = frames[0]; p.obj.SetActive(true);
@@ -123,10 +132,18 @@ public sealed class PlayerMovementEffects : MonoBehaviour
         }
         walking.active = false; walking.obj.SetActive(false);
     }
+    void FixedUpdate()
+    {
+        // Sample completed physics movement, not input or the velocity requested against a wall.
+        float x = body != null ? body.position.x : transform.position.x;
+        actualHorizontalSpeed = (x - previousPhysicsX) / Time.fixedDeltaTime;
+        previousPhysicsX = x;
+    }
     void LateUpdate()
     {
-        bool move = player.enabled && player.MovementFXWalking;
         float direction = player.MovementFXDirection;
+        bool move = player.enabled && player.MovementFXWalking
+            && actualHorizontalSpeed * direction > .02f;
         movingTime = move ? movingTime + Time.deltaTime : 0f;
         if (move && movingTime >= walkStartDelay + additionalWalkStartDelay && !walking.active) StartParticle(walking, walkFrames, walkFPS, walkScale, Behind(walkOffset), direction, walkArtFacesRight ? direction < 0 : direction > 0);
         if (!move) StopWalking();

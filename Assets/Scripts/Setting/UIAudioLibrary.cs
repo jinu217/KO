@@ -97,6 +97,25 @@ public sealed class UIAudioLibrary : ScriptableObject
         return 0f;
     }
 
+    [System.Serializable]
+    public class SoundVolume
+    {
+        public AudioClip clip;
+        [Range(-24f, 12f)] public float gainDb;
+    }
+
+    [Tooltip("Per-clip SFX loudness correction, before user volume and event volume.")]
+    public SoundVolume[] soundVolumes;
+
+    public float GetSoundGain(AudioClip clip)
+    {
+        if (soundVolumes != null)
+            foreach (SoundVolume entry in soundVolumes)
+                if (entry != null && entry.clip == clip)
+                    return Mathf.Pow(10f, Mathf.Clamp(entry.gainDb, -24f, 12f) / 20f);
+        return 1f;
+    }
+
     public AudioMixer mixer;
     public AudioMixerGroup bgmGroup;
     public AudioMixerGroup sfxGroup;
