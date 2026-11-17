@@ -42,11 +42,11 @@ public sealed class Stage3_MainBossDesireSkill : MonoBehaviour
     [SerializeField, InspectorName("도약 높이"), Min(0f), Tooltip("자아의 완성 도약에 사용하는 위쪽 속도입니다.")]
     private float finisherJumpForce = 12.2f;
     [SerializeField, InspectorName("내려찍기 피해"), Min(0f), Tooltip("자아의 완성 내려찍기가 주는 피해입니다.")]
-    private float finisherSlamDamage = 42.0f;
+    private float finisherSlamDamage = 32.0f;
     [SerializeField, InspectorName("돌진 예고시간"), Min(0f), Tooltip("내려찍기 적중 후 플레이어에게 돌진하기 전 대기시간입니다.")]
     private float followupTelegraphDelay = 0.75f;
     [SerializeField, InspectorName("마무리 넉백 공격 피해"), Min(0f), Tooltip("후속 돌진 뒤 전방 넉백 공격이 주는 피해입니다.")]
-    private float followupDamage = 30.0f;
+    private float followupDamage = 22.0f;
     [SerializeField, InspectorName("회피 시 그로기 시간"), Min(0f), Tooltip("플레이어가 내려찍기를 피했을 때 보스가 행동하지 못하는 시간입니다.")]
     private float missedFinisherGroggy = 4.2f;
     [SerializeField, InspectorName("시간초과 그로기 시간"), Min(0f), Tooltip("지속시간 안에 성취 3개를 얻지 못했을 때 보스가 행동하지 못하는 시간입니다.")]

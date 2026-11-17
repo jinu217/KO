@@ -164,6 +164,9 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private bool persistentUpgradesApplied;
 
+    // 샤먼 '속도' 강화 1회량에 곱해 이동속도 증가량을 만든다. (0.05 → 공속 +0.05, 이속 +0.25)
+    private const float SpeedUpgradeMoveSpeedScale = 5f;
+
     private void ApplyPersistentUpgrades()
     {
         if (SaveData.Instance == null || persistentUpgradesApplied)
@@ -201,12 +204,14 @@ public class PlayerController : MonoBehaviour, IDamageable
                 if (persistent != null) persistent.bonusMaxHp += amount;
                 break;
             case ShamanUpgradeType.Speed:
+                // 공격속도(기준 1)와 이동속도(기준 약 5)를 같은 비율로 올린다.
+                float moveSpeedAmount = amount * SpeedUpgradeMoveSpeedScale;
                 baseStats.attackSpeed += amount;
-                baseStats.moveSpeed += amount;
+                baseStats.moveSpeed += moveSpeedAmount;
                 if (persistent != null)
                 {
                     persistent.bonusAttackSpeed += amount;
-                    persistent.bonusMoveSpeed += amount;
+                    persistent.bonusMoveSpeed += moveSpeedAmount;
                 }
                 break;
             case ShamanUpgradeType.DashCount:
