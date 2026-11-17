@@ -29,10 +29,39 @@ public static class BossTrailerCapture
         new Shot{stage=5,main=true,clip="MainBoss5_Attack",seconds=3.0f,label="KNIGHT ONLY"}
     };
     static void Set(object e,string n,object v)=>e.GetType().GetField(n,F).SetValue(e,v);
+    static float Travel(MidBossController boss,AnimationClip clip,float time)
+    {
+        if(boss is Stage5_MainBoss)return 0; // the authored path component supplies this motion.
+        var match=System.Text.RegularExpressions.Regex.Match(clip.name.ToLowerInvariant(),@"skill([1-9])");
+        int index=match.Success?int.Parse(match.Groups[1].Value)-1:-1;
+        var fx=boss.GetComponent<BossEffects>();index=BossEffects.ClipSkillIndex(fx.stage,fx.mainBoss,clip.name,index);
+        var skill=index<0?boss.data.basicAttack:index<boss.data.skills.Count?boss.data.skills[index]:null;
+        if(skill?.active?.attackSteps==null)return 0;
+        float clock=skill.preDelay,travel=0;
+        foreach(var step in skill.active.attackSteps)
+        {
+            clock+=step.preDelay;
+            float begin=clock,end=clock+step.duration;
+            bool authored=BossEffects.TryMovementWindow(clip,step.actionType,out float a,out float b);
+            if(authored){begin=a;end=b;}
+            if(step.actionType==BossActionType.MoveForward||step.actionType==BossActionType.DashAttack)
+            {
+                float distance=Mathf.Max(0,Mathf.Min(time,end)-begin)*step.moveSpeed;
+                if(step.maxMoveDistance>0)distance=Mathf.Sign(distance)*Mathf.Min(Mathf.Abs(distance),step.maxMoveDistance);
+                travel-=distance; // world-left is the same look direction as the production fight.
+            }
+            clock=(authored?end:clock+(step.actionType==BossActionType.MeleeAttack?Mathf.Max(0,step.attackCount-1)*step.interval:step.duration))+step.postDelay;
+        }
+        return travel;
+    }
     [MenuItem("Tools/Bosses/Capture Trailer and FX Audit")]
     public static void Run()
     {
-        Directory.CreateDirectory(W+"/footage");BossAudioSetup.Run();
+        if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Stop Play Mode before capturing.");
+        if(Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))
+            throw new InvalidOperationException("Save the open scene before starting a capture.");
+        Directory.CreateDirectory(W+"/footage");
+        File.WriteAllText(W+"/boss-direction-audit.tsv","clip\tframe\tfacingScale\tworldX\n");
         var manifest=new Manifest();var log=new System.Text.StringBuilder();
         int i=0;foreach(var shot in Shots)
         {
@@ -53,8 +82,9 @@ public static class BossTrailerCapture
         foreach(var mob in UnityEngine.Object.FindObjectsByType<EnemyController>(FindObjectsInactive.Include,FindObjectsSortMode.None))mob.gameObject.SetActive(false);
         foreach(var camera in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))camera.enabled=false;
         var placement=new GameObject("Trailer actor placement").transform;placement.position=origin;
+        placement.localScale=new Vector3(-1,1,1);
         var art=PrefabUtility.InstantiatePrefab(BossAnimationPreviewAssets.Load(shot.stage,shot.main)) as GameObject;
-        art.transform.SetParent(placement,true);
+        art.transform.SetParent(placement,false);
         art.transform.position=origin;var animator=art.GetComponentInChildren<Animator>(true);animator.fireEvents=false;
         var clips=animator.runtimeAnimatorController.animationClips.Distinct().ToArray();
         var clip=clips.FirstOrDefault(c=>c.name==shot.clip)??clips.FirstOrDefault(c=>c.name.Equals(shot.clip,StringComparison.OrdinalIgnoreCase));
@@ -74,10 +104,12 @@ public static class BossTrailerCapture
         var gallery=ScriptableObject.CreateInstance<BossAnimationGallery>();var entryType=typeof(BossAnimationGallery).GetNestedType("Entry",BindingFlags.NonPublic);var entry=Activator.CreateInstance(entryType,true);
         Set(entry,"stage",shot.stage);Set(entry,"main",shot.main);Set(entry,"actorRoot",art.transform);Set(entry,"animator",animator);Set(entry,"clips",new[]{clip});Set(entry,"displayScale",art.transform.localScale);
         var source=AssetDatabase.LoadAssetAtPath<GameObject>(BossAnimationPreviewAssets.SourcePath(shot.stage,shot.main));
+        var template=source.GetComponent<MidBossController>();
         var audio=source.GetComponent<BossAudio>();
-        var result=new Result{name="shot"+number.ToString("D2"),clip=clip.name,seconds=shot.seconds,label=shot.label,frames=Mathf.RoundToInt(shot.seconds*30)};
+        float seconds=Mathf.Min(shot.seconds,clip.length-shot.offset+.12f);
+        var result=new Result{name="shot"+number.ToString("D2"),clip=clip.name,seconds=seconds,label=shot.label,frames=Mathf.RoundToInt(seconds*30)};
         string dir=W+"/footage/"+result.name;Directory.CreateDirectory(dir);
-        for(float loop=0;loop<shot.seconds;loop+=clip.length)
+        for(float loop=0;loop<.001f;loop+=clip.length)
             foreach(var track in audio.tracks)if(track.clip==clip)foreach(var cue in track.cues)
                 if(loop+cue.time>=shot.offset&&loop+cue.time<shot.seconds+shot.offset)
                     result.sounds.Add(new Sound{sound=cue.sound,time=loop+cue.time-shot.offset,duration=cue.duration,volume=cue.volume});
@@ -102,12 +134,14 @@ public static class BossTrailerCapture
             clip.SampleAnimation(animator.gameObject,0);
             var feet=renderers.Where(r=>r.name.StartsWith("Foot")).ToArray();
             if(feet.Length>0)placement.position+=Vector3.up*(floorY-feet.Min(r=>BossEffects.VisibleBounds(r).min.y)+.015f);
+            Vector3 placementHome=placement.position;
             // Frame using a short bounds pass over the actual motion, including weapon reach.
             bool found=false;Bounds motion=new Bounds();
             for(int f=0;f<=24;f++)
-            {clip.SampleAnimation(animator.gameObject,clip.length*f/24);foreach(var sr in renderers)if(sr.sprite!=null){var b=BossEffects.VisibleBounds(sr);if(!found){motion=b;found=true;}else motion.Encapsulate(b);}}
+            {float t=Mathf.Min(shot.offset+seconds*f/24,clip.length);placement.position=placementHome+Vector3.right*Travel(template,clip,t);clip.SampleAnimation(animator.gameObject,t);foreach(var sr in renderers)if(sr.sprite!=null){var b=BossEffects.VisibleBounds(sr);if(!found){motion=b;found=true;}else motion.Encapsulate(b);}}
+            placement.position=placementHome;
             size=Mathf.Clamp(Mathf.Max(motion.size.y*.76f,motion.size.x/1.777f*.67f),3.4f,8);
-            cameraBase=new Vector3(origin.x, motion.center.y+size*.04f,-100);
+            cameraBase=new Vector3(motion.center.x-.3f, motion.center.y+size*.04f,-100);
             var player=GameObject.FindGameObjectWithTag("Player");var playerAnim=player!=null?player.GetComponentInChildren<Animator>(true):null;
             AnimationClip playerClip=null;
             if(playerAnim!=null)playerClip=playerAnim.runtimeAnimatorController.animationClips.FirstOrDefault(c=>c.name.ToLowerInvariant().Contains("idle"));
@@ -123,7 +157,8 @@ public static class BossTrailerCapture
             int previousStrike=-1;
             for(int f=0;f<result.frames;f++)
             {
-                float time=shot.offset+f/30f;float local=Mathf.Repeat(time,clip.length);
+                float time=shot.offset+f/30f;float local=Mathf.Min(time,clip.length);
+                placement.position=placementHome+Vector3.right*Travel(template,clip,local);
                 clip.SampleAnimation(animator.gameObject,local);
                 animator.GetComponent<Stage5MainBossPathPreview>()?.SampleForGallery();
                 Set(entry,"time",local);
@@ -132,6 +167,7 @@ public static class BossTrailerCapture
                 int strike=orbit!=null?orbit.CurrentStrike:-1;
                 if(strike>=0&&strike!=previousStrike)result.sounds.Add(new Sound{sound="Thrust",time=f/30f,duration=.3f,volume=.65f});
                 previousStrike=strike;
+                if(f==0||f==result.frames-1)File.AppendAllText(W+"/boss-direction-audit.tsv",$"{clip.name}\t{f}\t{art.transform.lossyScale.x:F3}\t{art.transform.position.x:F3}\n");
                 foreach(var v in Resources.FindObjectsOfTypeAll<BossSlashSweepVisual>())if(v!=null&&v.gameObject.scene==scene)typeof(BossSlashSweepVisual).GetMethod("LateUpdate",F).Invoke(v,null);
                 if(playerAnim!=null&&playerClip!=null)playerClip.SampleAnimation(playerAnim.gameObject,Mathf.Repeat(time,playerClip.length));
                 cam.orthographicSize=size;cam.transform.position=cameraBase+new Vector3(Mathf.Sin(f/(float)result.frames*Mathf.PI)*.12f,0,0);
