@@ -371,23 +371,25 @@ public class PrologueManager : MonoBehaviour
 
     private void OpenSkipConfirm()
     {
+        UISound.Play(UISoundId.DialogOpen);
         skipConfirmPanel.SetActive(true);
     }
 
     private void CancelSkip()
     {
+        UISound.Play(UISoundId.Cancel);
         skipConfirmPanel.SetActive(false);
     }
 
     public void SkipPrologue()
     {
+        UISound.Play(UISoundId.CommonSelect);
         StartCoroutine(SkipCoroutine());
     }
 
     private IEnumerator SkipCoroutine()
     {
-        yield return StartCoroutine(fadeManager.FadeOut());
-        SceneManager.LoadScene("Tutorial_0");
+        yield return StartCoroutine(FadeOutAndLoadNextScene());
     }
 
 
@@ -659,6 +661,12 @@ public class PrologueManager : MonoBehaviour
     {
         isFlashing = true;
 
+        //============== 사운드 (번개 효과음 / BGM 전환) ==============
+        // 컷씬1 다음 첫 Flash : 프롤로그 BGM 페이드 아웃 + 번개 -> 프롤 컷씬 BGM
+        if (PrologueAudio.Instance != null)
+            PrologueAudio.Instance.OnFlash();
+
+        //============== Flash 연출 (기존 그대로) ==============
         // 화면 흰색
         flashImage.gameObject.SetActive(true);
 
@@ -785,8 +793,27 @@ public class PrologueManager : MonoBehaviour
 
     private IEnumerator EndPrologueCoroutine()
     {
+        yield return StartCoroutine(FadeOutAndLoadNextScene());
+    }
+
+    //============== 화면 + 사운드 페이드 아웃 후 다음 씬 이동 ==============
+    private IEnumerator FadeOutAndLoadNextScene()
+    {
+        float startTime = Time.unscaledTime;
+        float bgmFadeDuration = 0f;
+
+        // BGM 페이드 아웃 시작 (화면 FadeOut과 동시에 진행) -> 페이드 시간을 돌려받음
+        if (PrologueAudio.Instance != null)
+            bgmFadeDuration = PrologueAudio.Instance.FadeOutForSceneChange();
+
         // 화면을 검게 페이드 아웃
         yield return StartCoroutine(fadeManager.FadeOut());
+
+        // BGM 페이드가 화면 페이드보다 길면 남은 시간만큼 대기
+        float remain = bgmFadeDuration - (Time.unscaledTime - startTime);
+        if (remain > 0f)
+            yield return new WaitForSecondsRealtime(remain);
+
         // 다음 씬으로 이동
         SceneManager.LoadScene("Tutorial_0");
     }
