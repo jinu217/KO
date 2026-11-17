@@ -6,10 +6,17 @@ using System.Collections;
 // - BPM 단계(A~D)에 따라 심장 박동 소리의 볼륨/피치를 조절
 // - BPM 단계가 높아질수록 BGM/SFX 그룹에 로우패스를 걸어 주변 소리를 먹먹하게 만듦
 // - HeartBeatUI가 박동할 때 PlayBeat()를 호출해서 소리를 냄
+// - 기계장비가 machineHeartCount개 이상이면 기계 심장 소리를 직접 반복 재생
 public class HeartbeatAudio : MonoBehaviour
 {
     public static HeartbeatAudio Instance { get; private set; }
 
+    //============== 추가: 기계 심장 박동 알림 ==============
+    // 기계 심장이 박동할 때마다 호출됩니다. (false=첫 번째 박동, true=두 번째 박동)
+    // MachineHeartShake가 이 알림을 받아서 박동에 맞춰 흔들립니다.
+    public static event System.Action<bool> OnMachineBeat;
+    //======================================================
+    
     //============== 단계별 설정 ==============
     [System.Serializable]
     public class RankSetting
@@ -20,6 +27,17 @@ public class HeartbeatAudio : MonoBehaviour
         [Range(200f, 22000f)] public float lowpassHz = 22000f;
     }
     //========================================
+
+    //============== 추가: 기계 심장 단계별 설정 ==============
+    [System.Serializable]
+    public class MachineRankSetting
+    {
+        [Range(0f, 1f)] public float volume = 0.6f;
+        [Range(0.5f, 2f)] public float pitch = 1f;
+        [Tooltip("두근두근 한 쌍이 끝난 뒤 다음 박동까지 쉬는 시간(초). 작을수록 빠르게 뜁니다.")]
+        public float delay = 0.85f;
+    }
+    //========================================================
 
     //============== 연결 ==============
     [Header("연결")]
@@ -37,23 +55,23 @@ public class HeartbeatAudio : MonoBehaviour
     [Tooltip("두 번째 박동 소리 (쿵-쿵의 두 번째). 비워두면 첫 번째 소리 파일을 재사용합니다.")]
     public AudioClip secondBeatClip;
 
-    [Range(0f, 1f)] public float secondBeatVolumeRatio = 0.7f;
-    [Range(0.5f, 1.5f)] public float secondBeatPitchRatio = 0.95f;
+    [Range(0f, 1f)] public float secondBeatVolumeRatio = 0.2f;
+    [Range(0.5f, 1.5f)] public float secondBeatPitchRatio = 0.5f;
     //===================================
 
-    //============== 추가: 재생 구간 (파일에 박동이 여러 번 들어있을 때) ==============
+    //============== 재생 구간 (파일에 박동이 여러 번 들어있을 때) ==============
     [Header("재생 구간 (파일에 박동이 여러 번 들어있을 때)")]
     [Tooltip("첫 번째 박동이 시작되는 시간(초)")]
     public float beatStartTime = 0f;
 
     [Tooltip("첫 번째 박동 재생 길이(초). 0이면 구간 설정 없이 파일 전체를 재생합니다.")]
-    public float beatLength = 0f;
+    public float beatLength = 0.7f;
 
     [Tooltip("두 번째 박동이 시작되는 시간(초). 두 번째 길이가 0보다 클 때만 사용됩니다.")]
-    public float secondBeatStartTime = 0f;
+    public float secondBeatStartTime = 1f;
 
     [Tooltip("두 번째 박동 재생 길이(초). 0이면 첫 번째 구간을 그대로 재사용합니다.")]
-    public float secondBeatLength = 0f;
+    public float secondBeatLength = 1.7f;
 
     [Tooltip("구간 끝에서 소리가 뚝 끊기지 않도록 줄이는 시간(초)")]
     public float segmentFadeOut = 0.03f;
@@ -82,18 +100,49 @@ public class HeartbeatAudio : MonoBehaviour
     public float muffleSpeed = 3f;
     //===================================
 
-    //============== 기계 심장 (다음 작업 자리) ==============
+    //============== 기계 심장 ==============
     [Header("기계 심장")]
-    [Tooltip("기계장비가 이 개수 이상이면 먹먹함을 해제합니다. (기계 심장 소리는 다음 작업에서 추가)")]
+    [Tooltip("기계장비가 이 개수 이상이면 기계 심장 소리로 바뀌고 먹먹함이 해제됩니다.")]
     public int machineHeartCount = 5;
-    //========================================================
+    //========================================
+
+    //============== 추가: 기계 심장 소리 ==============
+    [Header("기계 심장 소리")]
+    [Tooltip("기계 심장 첫 번째 박동 소리")]
+    public AudioClip machineBeatClip;
+
+    [Tooltip("기계 심장 두 번째 박동 소리. 비워두면 첫 번째 소리를 재사용합니다.")]
+    public AudioClip machineSecondBeatClip;
+
+    [Range(0f, 1f)] public float machineSecondBeatVolumeRatio = 0.7f;
+    [Range(0.5f, 1.5f)] public float machineSecondBeatPitchRatio = 0.95f;
+
+    [Tooltip("첫 번째 박동 후 두 번째 박동까지의 간격(초). 기존 HeartBeatUI 박동과 비슷한 값입니다.")]
+    public float machineSecondBeatDelay = 0.16f;
+
+    [Header("기계 심장 재생 구간 (파일에 박동이 여러 번 들어있을 때, 0이면 전체 재생)")]
+    public float machineBeatStartTime = 0f;
+    public float machineBeatLength = 0f;
+    public float machineSecondBeatStartTime = 0f;
+    public float machineSecondBeatLength = 0f;
+
+    [Header("기계 심장 단계별 설정 (0=A, 1=B, 2=C, 3=D) - 전부 같게 하면 일정한 박동")]
+    public MachineRankSetting[] machineRanks = new MachineRankSetting[]
+    {
+        new MachineRankSetting { volume = 0.45f, pitch = 0.95f, delay = 0.85f }, // A
+        new MachineRankSetting { volume = 0.65f, pitch = 1.00f, delay = 0.55f }, // B
+        new MachineRankSetting { volume = 0.85f, pitch = 1.10f, delay = 0.32f }, // C
+        new MachineRankSetting { volume = 1.00f, pitch = 1.20f, delay = 0.16f }, // D
+    };
+    //=================================================
 
     private const float NormalHz = 22000f;
 
     private AudioSource sourceA;
     private AudioSource sourceB;
-    private Coroutine segmentRoutineA;   // 추가
-    private Coroutine segmentRoutineB;   // 추가
+    private Coroutine segmentRoutineA;
+    private Coroutine segmentRoutineB;
+    private Coroutine machineRoutine;   // 추가
     private AudioMixer mixer;
     private float currentLog;
     private float lastAppliedHz = -1f;
@@ -118,26 +167,41 @@ public class HeartbeatAudio : MonoBehaviour
             Debug.LogWarning("HeartbeatAudio: PlayerStatus를 찾지 못했습니다.");
     }
 
+    //============== 추가: 기계 심장 상태 확인 ==============
+    bool IsMachineHeart()
+    {
+        return EndingManager.Instance != null &&
+               EndingManager.Instance.MachineEquipmentCount >= machineHeartCount;
+    }
+    //======================================================
+
+    //============== 추가: 설정창 효과음 볼륨 ==============
+    // 심장 소리는 먹먹함의 영향을 안 받으려고 SFX 그룹이 아닌 Heartbeat 그룹으로 나가기 때문에
+    // 설정창의 효과음 볼륨(AudioManager.GetSFXVolume)을 직접 곱해줍니다.
+    float GetSfxVolume()
+    {
+        return AudioManager.Instance != null
+            ? AudioManager.Instance.GetSFXVolume()
+            : 1f;
+    }
+    //=====================================================
+
     //============== 박동 소리 재생 (HeartBeatUI에서 호출) ==============
     // second=false : 첫 번째 박동, second=true : 두 번째 박동
     public void PlayBeat(string rank, bool second)
     {
         if (beatClip == null || ranks == null || ranks.Length == 0) return;
 
+        //============== 추가: 기계 심장일 때는 일반 박동 소리를 내지 않음 ==============
+        if (IsMachineHeart()) return;
+        //==============================================================================
+
         RankSetting s = ranks[Mathf.Clamp(RankToIndex(rank), 0, ranks.Length - 1)];
 
-        //============== 효과음 볼륨 슬라이더 반영 ==============
-        // 심장 소리는 먹먹함의 영향을 안 받으려고 SFX 그룹이 아닌 Heartbeat 그룹으로 나가기 때문에
-        // 설정창의 효과음 볼륨(AudioManager.GetSFXVolume)을 직접 곱해줍니다.
-        float sfxVolume = AudioManager.Instance != null
-            ? AudioManager.Instance.GetSFXVolume()
-            : 1f;
-        //======================================================
-
-        float volume = s.volume * (second ? secondBeatVolumeRatio : 1f) * sfxVolume;
+        float volume = s.volume * (second ? secondBeatVolumeRatio : 1f) * GetSfxVolume();
         float pitch = s.pitch * (second ? secondBeatPitchRatio : 1f);
 
-        //============== 추가: 이번 박동에 쓸 파일과 구간 정하기 ==============
+        // 이번 박동에 쓸 파일과 구간 정하기
         AudioClip clip;
         float start;
         float length;
@@ -172,35 +236,51 @@ public class HeartbeatAudio : MonoBehaviour
             start = beatStartTime;
             length = beatLength;
         }
-        //====================================================================
 
+        PlayClip(clip, start, length, volume, pitch, second);   // 추가: 공통 재생 함수 사용
+    }
+    //==================================================================
+
+    //============== 추가: 공통 재생 (구간 설정이 없으면 전체 재생) ==============
+    void PlayClip(AudioClip clip, float start, float length, float volume, float pitch, bool second)
+    {
         AudioSource src = second ? sourceB : sourceA;
 
-        //============== 추가: 구간 설정이 없으면 기존처럼 전체 재생 ==============
+        // 구간 설정이 없으면 기존처럼 전체 재생
         if (length <= 0f && start <= 0f)
         {
+            // 이전 구간 정지 루틴이 남아 있으면 정리하고 볼륨을 복구
+            CancelSegment(second);
+
+            src.volume = 1f;
             src.pitch = pitch;
             src.PlayOneShot(clip, volume);
             return;
         }
-        //========================================================================
 
         PlaySegment(src, clip, start, length, volume, pitch, second);
     }
-    //==================================================================
 
-    //============== 추가: 파일의 일부 구간만 재생 ==============
-    void PlaySegment(AudioSource src, AudioClip clip, float start, float length, float volume, float pitch, bool second)
+    void CancelSegment(bool second)
     {
-        // 이 소스에서 재생 중이던 구간 정지 루틴이 있으면 정리 (다음 박동을 끊지 않도록)
         if (second)
         {
             if (segmentRoutineB != null) StopCoroutine(segmentRoutineB);
+            segmentRoutineB = null;
         }
         else
         {
             if (segmentRoutineA != null) StopCoroutine(segmentRoutineA);
+            segmentRoutineA = null;
         }
+    }
+    //========================================================================
+
+    //============== 파일의 일부 구간만 재생 ==============
+    void PlaySegment(AudioSource src, AudioClip clip, float start, float length, float volume, float pitch, bool second)
+    {
+        // 이 소스에서 재생 중이던 구간 정지 루틴이 있으면 정리 (다음 박동을 끊지 않도록)
+        CancelSegment(second);
 
         start = Mathf.Clamp(start, 0f, Mathf.Max(0f, clip.length - 0.01f));
 
@@ -248,7 +328,95 @@ public class HeartbeatAudio : MonoBehaviour
     void Update()
     {
         UpdateMuffle();
+        UpdateMachineHeart();   // 추가
     }
+
+    //============== 추가: 기계 심장 시작/중지 ==============
+    // 기계장비가 machineHeartCount개 이상이 되면 두근두근 루프를 시작하고,
+    // 그 아래로 내려가면 멈춥니다.
+    // 타이틀/엔딩처럼 PlayerStatus가 없는 씬에서는 소리를 내지 않습니다.
+    void UpdateMachineHeart()
+    {
+        bool machine = IsMachineHeart() && playerStatus != null;
+
+        if (machine && machineRoutine == null)
+        {
+            machineRoutine = StartCoroutine(MachineHeartLoop());
+        }
+        else if (!machine && machineRoutine != null)
+        {
+            StopCoroutine(machineRoutine);
+            machineRoutine = null;
+        }
+    }
+
+    IEnumerator MachineHeartLoop()
+    {
+        while (true)
+        {
+            // 기계 심장은 항상 A단계 사운드 설정 사용
+            MachineRankSetting s = null;
+
+            if (machineRanks != null && machineRanks.Length > 0)
+                s = machineRanks[0];
+
+            if (s == null) s = new MachineRankSetting();
+
+            // 첫 번째 박동
+            PlayMachineBeat(s, false);
+
+            yield return new WaitForSeconds(machineSecondBeatDelay);
+
+            // 두 번째 박동
+            PlayMachineBeat(s, true);
+
+            yield return new WaitForSeconds(Mathf.Max(0.05f, s.delay));
+        }
+    }
+
+    void PlayMachineBeat(MachineRankSetting s, bool second)
+    {
+        OnMachineBeat?.Invoke(second);
+        AudioClip clip;
+        float start;
+        float length;
+
+        if (second)
+        {
+            if (machineSecondBeatClip != null)
+            {
+                clip = machineSecondBeatClip;
+                start = machineSecondBeatStartTime;
+                length = machineSecondBeatLength;
+            }
+            else if (machineSecondBeatLength > 0f)
+            {
+                clip = machineBeatClip;
+                start = machineSecondBeatStartTime;
+                length = machineSecondBeatLength;
+            }
+            else
+            {
+                clip = machineBeatClip;
+                start = machineBeatStartTime;
+                length = machineBeatLength;
+            }
+        }
+        else
+        {
+            clip = machineBeatClip;
+            start = machineBeatStartTime;
+            length = machineBeatLength;
+        }
+
+        if (clip == null) return;
+
+        float volume = s.volume * (second ? machineSecondBeatVolumeRatio : 1f) * GetSfxVolume();
+        float pitch = s.pitch * (second ? machineSecondBeatPitchRatio : 1f);
+
+        PlayClip(clip, start, length, volume, pitch, second);
+    }
+    //======================================================
 
     //============== 먹먹함 갱신 ==============
     void UpdateMuffle()
@@ -262,11 +430,8 @@ public class HeartbeatAudio : MonoBehaviour
 
         float targetHz = NormalHz;
 
-        bool machineHeart =
-            EndingManager.Instance != null &&
-            EndingManager.Instance.MachineEquipmentCount >= machineHeartCount;
-
-        if (!machineHeart && playerStatus != null && ranks != null && ranks.Length > 0)
+        // 기계 심장이면 먹먹함 해제
+        if (!IsMachineHeart() && playerStatus != null && ranks != null && ranks.Length > 0)
         {
             int idx = Mathf.Clamp(RankToIndex(playerStatus.GetBPMRank()), 0, ranks.Length - 1);
             targetHz = ranks[idx].lowpassHz;
@@ -303,6 +468,11 @@ public class HeartbeatAudio : MonoBehaviour
     // AudioMixer는 씬이 바뀌어도 값이 유지되므로 반드시 원래대로 돌려놓아야 합니다.
     void OnDisable()
     {
+        // 추가: 오브젝트가 꺼지면 코루틴이 멈추므로 참조도 비워서 다시 켜졌을 때 재시작되게 함
+        machineRoutine = null;
+        segmentRoutineA = null;
+        segmentRoutineB = null;
+
         ResetLowpass();
     }
 
