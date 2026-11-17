@@ -21,6 +21,7 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
     Material machineRedMaterial, pulseMaterial;
     float redAmount;
     public float CurrentMechanizationRed => redAmount;
+    public float CurrentNoiseLevel { get; private set; }
     Texture2D[] grain;
     Texture2D vignette;
     float nextFind, nextNoise, phase, zoomPhase, machineAmount, tension;
@@ -45,6 +46,7 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
         var go = new GameObject("Player Stress Screen FX");
         instance = go.AddComponent<PlayerStressScreenFX>();
         instance.settings = config;
+        go.AddComponent<MachineNoiseAudio>();
         DontDestroyOnLoad(go);
     }
 
@@ -105,6 +107,7 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
     void Update()
     {
         zoomAmount = 0;
+        CurrentNoiseLevel = 0; 
 
         //============== 대상(플레이어/장비/카메라) 탐색 ==============
         if (Time.unscaledTime >= nextFind)
@@ -122,11 +125,10 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
         bool testing = testRoom != null && testRoom.isActiveAndEnabled;
         pulseCamera = testing ? testRoom.TestCamera : Camera.main;
 
-        //============== [수정] 효과 표시 조건 ==============
-        // 기존: && Time.timeScale > .001f && (testing || inventory == null || !inventory.IsOpen)
-        // → 정지패널/인벤토리를 열면 효과가 꺼지던 원인이라 제거
+                //============== [수정] 사망 후에도 씬 이동 전까지 효과 유지 ==============
+        // 기존: player.currentHp > 0 조건 제거 (죽으면 효과가 꺼지던 원인)
         bool visible = settings != null && settings.effectsEnabled && settings.intensity > 0
-            && (testing ? testRoom.previewScreenEffects : player != null && player.isActiveAndEnabled && player.currentHp > 0);
+            && (testing ? testRoom.previewScreenEffects : player != null && player.isActiveAndEnabled);
         if (!visible)
         {
             StopDistortion();
@@ -175,6 +177,7 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
             frame = (frame + 1) % (grain.Length * 7);
         }
         float strength = Mathf.Clamp01(settings.intensity);
+        CurrentNoiseLevel = noiseLevel * strength;
         if(machineRedMaterial != null)
         {
             machineRedMaterial.SetFloat("_Progress", Mathf.Pow(redAmount, 1.35f));
