@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class Stage1_DesireSkill : MonoBehaviour
 {
     [Header("Combat tuning")]
-    [SerializeField, Min(0f)] private float enhancedDamageScale = 1.6f;
+    [SerializeField, Min(0f)] private float enhancedDamageScale = 1.0f;
     [SerializeField, Min(0f)] private float empoweredSkillCooldown = 9.0f;
     [SerializeField, Min(0f)] private float enhancedBasicCooldown = 1.7f;
     [SerializeField, Min(0f)] private float enhancedSkill1Cooldown = 6.0f;

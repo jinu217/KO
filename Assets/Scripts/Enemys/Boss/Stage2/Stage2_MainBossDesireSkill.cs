@@ -25,9 +25,9 @@ public sealed class Stage2_MainBossDesireSkill : MonoBehaviour
     [SerializeField, InspectorName("필드 생성 Y 오프셋"), Tooltip("필드 이미지 아래쪽을 지면에 맞춘 뒤 더할 높이입니다. 0이면 지면에 닿습니다.")]
     private float fieldSpawnYOffset;
     [SerializeField, Min(0f), Tooltip("욕망 스킬 발동 시 플레이어를 밀어내는 원형 범위입니다.")]
-    private float activationKnockbackRadius = 4.5f;
+    private float activationKnockbackRadius = 4f;
     [SerializeField, Tooltip("발동 넉백의 X/Y 힘입니다. X는 필드 중심에서 바깥 방향으로 적용됩니다.")]
-    private Vector2 activationKnockbackForce = new Vector2(14f, 5f);
+    private Vector2 activationKnockbackForce = new Vector2(9f, 4f);
 
     [Header("필드 내부 효과")]
     [SerializeField, InspectorName("기본 피해 감소율"), Range(0f, 1f), Tooltip("욕망 효과 중 항상 적용되는 받는 피해 감소율입니다. 0.25는 25% 감소입니다.")]
