@@ -49,10 +49,10 @@ public class ItemTooltipUI : MonoBehaviour
             text += "공격속도 +" + item.attackSpeed + "\n";
 
         if (item.criticalChance != 0)
-            text += "크리확률 +" + item.criticalChance + "%\n";
+            text += $"크리확률 +{item.criticalChance * 100f:0.##}%\n";
 
         if (item.criticalDamage != 0)
-            text += "크리데미지 +" + item.criticalDamage + "%\n";
+            text += $"크리데미지 +{item.criticalDamage * 100f:0.##}%\n";
 
         if (item.moveSpeed != 0)
             text += "이동속도 +" + item.moveSpeed + "\n";

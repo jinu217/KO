@@ -1367,6 +1367,15 @@ public class PlayerController : MonoBehaviour, IDamageable
         isKeyboardControlPaused = false;
         isAutoMovingForward = false;
         moveInput = Vector2.zero;
+        // A held direction does not emit another performed event after dialogue.
+        var input = GetComponent<PlayerInput>();
+        var moveAction = input != null ? input.actions?.FindAction("Move", false) : null;
+        if (moveAction != null && moveAction.enabled)
+        {
+            moveInput = moveAction.ReadValue<Vector2>();
+            if (moveAction.activeControl?.device is Keyboard)
+                moveInput.x = Mathf.Abs(moveInput.x) > 0.01f ? Mathf.Sign(moveInput.x) : 0f;
+        }
     }
 
     public void StartAutoMoveForward(float speed)
@@ -1713,7 +1722,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         switch (currentWeapon)
         {
             case WeaponType.Sword: return new Vector2(1.95f, 1.2f);
-            case WeaponType.Blunt: return new Vector2(1.4f, 1.9f);
+            case WeaponType.Blunt: return new Vector2(1.55f, 1.9f);
             case WeaponType.Dagger: return new Vector2(1.45f, 1.0f);
             case WeaponType.Axe: return new Vector2(1.85f, 1.75f);
             case WeaponType.Scythe: return new Vector2(2.4f, 1.45f);
@@ -1727,7 +1736,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         switch (currentWeapon)
         {
             case WeaponType.Sword: return 0.9f;
-            case WeaponType.Blunt: return 0.7f;
+            case WeaponType.Blunt: return 0.75f;
             case WeaponType.Dagger: return 0.7f;
             case WeaponType.Axe: return 0.85f;
             case WeaponType.Scythe: return 1.15f;
@@ -1744,7 +1753,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             case WeaponType.Blunt: return 8.5f;
             case WeaponType.Dagger: return 2.6f;
             case WeaponType.Axe: return 7f;
-            case WeaponType.Scythe: return 5.5f;
+            case WeaponType.Scythe: return 4f;
             default: return 5f;
         }
     }

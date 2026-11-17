@@ -7,8 +7,8 @@ public sealed class Stage5OrbitSword : MonoBehaviour
     [SerializeField, Min(0f)] private float firstAttackDelay = 1.7f;
     [SerializeField, Min(0f)] private float burstRecovery = 0.65f;
 
-    [Min(.5f)] public float triggerDistance = 8f;
-    [Min(.5f)] public float orbitRadius = 3.5f;
+    [Min(.5f)] public float triggerDistance = 7.5f;
+    [Min(.5f)] public float orbitRadius = 3.2f;
     [Min(0)] public float damage = 20.0f;
     // Assigned from the same native Sting sheet used by BossEffects.
     public MobEffects.Effect thrustEffect = new MobEffects.Effect();
@@ -19,7 +19,7 @@ public sealed class Stage5OrbitSword : MonoBehaviour
     public bool EffectVisible => thrustRenderer != null && thrustRenderer.enabled;
     public int CurrentStrike { get; private set; } = -1;
     public bool Active { get; private set; }
-    const float Pause = .25f, Reposition = .16f, Thrust = .12f, Hold = .30f, Return = .48f;
+    const float Pause = .30f, Reposition = .17f, Thrust = .13f, Hold = .24f, Return = .44f;
     const float Beat = Reposition + Thrust, EndStrikes = Pause + 4 * Beat;
     const float EndHold = EndStrikes + Hold, EndSequence = EndHold + Return;
     static readonly float[] Angles = { 0, 100, 210, 300 };

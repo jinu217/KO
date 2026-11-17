@@ -24,7 +24,7 @@ public sealed class Stage5_MainBossDesireSkill : MonoBehaviour
 
     [Header("거리와 스택")]
     [SerializeField, Min(0f), Tooltip("플레이어가 이 거리 안에 있으면 스택이 증가합니다. 보스 중심부터 측정합니다.")]
-    private float nearDistance = 5f;
+    private float nearDistance = 4.5f;
     [SerializeField, Min(0f), Tooltip("플레이어가 거리 안에 있을 때 초당 증가하는 스택입니다.")]
     private float gainPerSecond = 0.8f;
     [SerializeField, Min(0f), Tooltip("플레이어가 거리 밖에 있을 때 초당 감소하는 스택입니다. 0 아래로 내려가지 않습니다.")]
