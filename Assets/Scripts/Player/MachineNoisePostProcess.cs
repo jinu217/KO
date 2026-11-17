@@ -6,6 +6,7 @@ using UnityEngine;
 public sealed class MachineNoisePostProcess : MonoBehaviour
 {
     Material material;
+    public float Strength { get; private set; } //사운드 스크립트가 읽는 현재 노이즈 강도 
     public bool Configure(MachineNoiseStyle style, float strength, float rate)
     {
         if (material == null)
@@ -17,6 +18,7 @@ public sealed class MachineNoisePostProcess : MonoBehaviour
         material.SetFloat("_Style", (float)style);
         material.SetFloat("_Strength", Mathf.Clamp(strength, 0, 1.64f));
         material.SetFloat("_Tick", Mathf.Floor(Time.unscaledTime * rate) % 4096);
+        Strength = Mathf.Clamp(strength, 0, 1.64f); // 강도 저장
         enabled = strength > .001f;
         return enabled;
     }

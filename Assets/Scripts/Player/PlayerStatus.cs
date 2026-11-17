@@ -123,11 +123,19 @@ public class PlayerStatus : MonoBehaviour
             playerController = GetComponent<PlayerController>();
     }
 
+    //============== 기계 심장 상태 확인 ==============
+    private bool IsMachineHeart()
+    {
+        return EndingManager.Instance != null &&
+            EndingManager.Instance.MachineEquipmentCount >= 5;
+    }
+    //================================================
+
     public BpmRank CurrentBpmRank
     {
         get
         {
-            if (isExhausted || currentBpm > BpmRankCUpper)
+            if (isExhausted || (!IsMachineHeart() && currentBpm > BpmRankCUpper))
                 return BpmRank.D;
 
             if (currentBpm <= BpmRankAUpper)
@@ -297,17 +305,22 @@ public class PlayerStatus : MonoBehaviour
         RecoverSPInstant(hitCount >= 2 ? attackSpGainMultiple : attackSpGainSingle);
     }
 
+    //============== BPM 증가 ==============
     public void AddBPM(float amount)
     {
         if (isExhausted)
             return;
 
-        currentBpm += amount;
+        // 기계장비 개수에 따라 BPM 증가량 감소
+        float multiplier = GetBpmIncreaseMultiplier();
+
+        currentBpm += amount * multiplier;
 
         if (currentBpm > 220f)
             currentBpm = 220f;
 
-        if (currentBpm > BpmRankCUpper)
+        // 기계 심장이 아닐 때만 탈진 발생
+        if (!IsMachineHeart() && currentBpm > BpmRankCUpper)
             StartExhaustion();
     }
 
@@ -422,15 +435,33 @@ public class PlayerStatus : MonoBehaviour
         Debug.Log("HP: " + currentHp);
     }
 
+    //============== 탈진 시작 ==============
     private void StartExhaustion()
     {
+        // 기계 심장 상태에서는 탈진하지 않음
+        if (IsMachineHeart())
+            return;
+
         isExhausted = true;
         exhaustedTimer = 0f;
         bpmLocked = false;
     }
 
+    //============== 탈진 처리 ==============
     private void HandleExhaustion()
     {
+        // 기계장비 5개가 되면 기존 탈진도 즉시 해제
+        if (IsMachineHeart())
+        {
+            if (isExhausted)
+            {
+                isExhausted = false;
+                exhaustedTimer = 0f;
+            }
+
+            return;
+        }
+
         if (!isExhausted)
             return;
 
@@ -441,6 +472,26 @@ public class PlayerStatus : MonoBehaviour
             currentBpm = MinBpm;
             isExhausted = false;
             exhaustedTimer = 0f;
+        }
+    }
+
+    //============== 기계장비 BPM 증가량 감소 ==============
+    private float GetBpmIncreaseMultiplier()
+    {
+        if (IsMachineHeart())
+            return 1f;
+
+        int machineCount = EndingManager.Instance != null
+            ? EndingManager.Instance.MachineEquipmentCount
+            : 0;
+
+        switch (machineCount)
+        {
+            case 1: return 0.95f;
+            case 2: return 0.85f;
+            case 3: return 0.70f;
+            case 4: return 0.50f;
+            default: return 1f;
         }
     }
 }

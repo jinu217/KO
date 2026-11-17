@@ -1,6 +1,7 @@
+
 using UnityEngine;
 
-// DamageTextManager
+//============== DamageTextManager ==============
 // - 데미지 텍스트 생성 관리
 // - 월드 좌표를 UI 좌표로 변환
 // - 데미지 텍스트 프리팹 생성
@@ -9,7 +10,11 @@ using UnityEngine;
 public class DamageTextManager : MonoBehaviour
 {
     public static DamageTextManager Instance;
+
+    [Header("Damage Text")]
     public GameObject damagePrefab;
+
+    [Header("Damage Canvas")]
     public Canvas canvas;
 
     void Awake()
@@ -17,19 +22,39 @@ public class DamageTextManager : MonoBehaviour
         Instance = this;
     }
 
-    /// 데미지 텍스트 생성
-    public void ShowDamage(int damage, Vector3 worldPos, bool critical = false)
+    //============== 데미지 텍스트 생성 ==============
+
+    public void ShowDamage(
+        int damage,
+        Vector3 worldPos,
+        bool critical = false)
     {
-        // 월드 좌표를 화면 좌표로 변환
-        Vector3 screenPos = Camera.main.WorldToScreenPoint(worldPos);
+        if (canvas == null || damagePrefab == null)
+            return;
+
+        // 월드 좌표 -> 화면 좌표
+        Vector3 screenPos =
+            Camera.main.WorldToScreenPoint(worldPos);
+
+        // 카메라 뒤에 있는 경우 생성하지 않음
+        if (screenPos.z < 0)
+            return;
 
         // 데미지 텍스트 생성
-        GameObject obj = Instantiate(damagePrefab, canvas.transform);
+        GameObject obj = Instantiate(
+            damagePrefab,
+            canvas.transform
+        );
 
-        // 생성 위치 설정
+        // 위치 설정
         obj.transform.position = screenPos;
 
-        // 데미지 및 크리티컬 정보 전달
-        obj.GetComponent<DamageText>().SetDamage(damage, critical);
+        // 데미지 및 크리티컬 전달
+        DamageText text = obj.GetComponent<DamageText>();
+
+        if (text != null)
+        {
+            text.SetDamage(damage, critical);
+        }
     }
 }

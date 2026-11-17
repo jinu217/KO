@@ -8,6 +8,10 @@ public static class ShopInteractionState
     public static bool IsOpen { get; set; }
     public static int LastClosedFrame { get; set; } = -1;
     public static bool BlockPauseThisFrame => IsOpen || Time.frameCount <= LastClosedFrame + 1;
+
+    public static bool IsPauseMenuOpen { get; set; }
+    public static int LastPauseClosedFrame { get; set; } = -1;
+    public static bool BlockShopThisFrame => IsPauseMenuOpen || Time.frameCount <= LastPauseClosedFrame + 1;
 }
 
 public class PauseManager : MonoBehaviour
@@ -135,6 +139,7 @@ public class PauseManager : MonoBehaviour
     public void Pause()
     {
         IsPaused = true;
+        ShopInteractionState.IsPauseMenuOpen = true;
 
         if (pausePanel != null)
             pausePanel.SetActive(true);
@@ -154,6 +159,7 @@ public class PauseManager : MonoBehaviour
     public void Resume()
     {
         IsPaused = false;
+        ShopInteractionState.IsPauseMenuOpen = false;
 
         if (pausePanel != null)
             pausePanel.SetActive(false);

@@ -1,11 +1,12 @@
+
 using TMPro;
 using UnityEngine;
 
-// - 데미지 텍스트 표시
-// - 숫자 설정
+//============== 데미지 텍스트 표시 ==============
+// - 데미지 수치 표시
+// - 일반 / 크리티컬 색상 구분
 // - 랜덤 위치에서 생성
 // - 위로 이동
-// - 크리티컬 색상/크기 적용
 // - 생성 시 확대 후 원래 크기로 복귀
 // - 시간에 따라 투명해진 후 자동 삭제
 
@@ -23,56 +24,72 @@ public class DamageText : MonoBehaviour
     [SerializeField] float startScale = 1.3f;
     [SerializeField] float scaleSpeed = 10f;
 
+    //============== Damage Color ==============
+
+    [Header("Damage Color")]
+    [SerializeField] Color normalDamageColor = Color.white;
+    [SerializeField] Color criticalDamageColor =
+        new Color(1f, 0.7f, 0.28f);
+
+    //============== Damage Size ==============
+
+    [Header("Damage Font Size")]
+    [SerializeField] float normalFontSize = 40f;
+    [SerializeField] float criticalFontSize = 60f;
+
     Color color;
 
-    /// 데미지 수치 및 크리티컬 여부 설정
+    //============== 데미지 설정 ==============
+
     public void SetDamage(int damage, bool critical = false)
     {
-        // 데미지 표시
         damageText.text = damage.ToString();
 
-        // 크리티컬 여부에 따라 색상/크기 변경
+        // 크리티컬 여부에 따른 색상 / 크기
         if (critical)
         {
-            damageText.color = Color.yellow;
-            damageText.fontSize = 60;
+            color = criticalDamageColor;
+            damageText.fontSize = criticalFontSize;
         }
         else
         {
-            damageText.color = Color.white;
-            damageText.fontSize = 40;
+            color = normalDamageColor;
+            damageText.fontSize = normalFontSize;
         }
 
-        // 현재 색상 저장
-        color = damageText.color;
+        damageText.color = color;
 
-        // 생성 위치를 약간 랜덤하게 변경
+        // 랜덤 위치
         transform.position += new Vector3(
             Random.Range(-20f, 20f),
             Random.Range(-5f, 10f),
-            0f);
+            0f
+        );
 
-        // 생성 시 살짝 크게 시작
+        // 생성 시 확대
         transform.localScale = Vector3.one * startScale;
     }
 
+    //============== Update ==============
 
     void Update()
     {
         // 위로 이동
-        transform.position += Vector3.up * moveSpeed * Time.deltaTime;
+        transform.position +=
+            Vector3.up * moveSpeed * Time.deltaTime;
 
-        // 원래 크기로 자연스럽게 복귀
+        // 크기 복귀
         transform.localScale = Vector3.Lerp(
             transform.localScale,
             Vector3.one,
-            scaleSpeed * Time.deltaTime);
+            scaleSpeed * Time.deltaTime
+        );
 
-        // 점점 투명하게 만들기
+        // 투명도 감소
         color.a -= Time.deltaTime / lifeTime;
         damageText.color = color;
 
-        // 완전히 투명해지면 삭제
+        // 자동 삭제
         if (color.a <= 0f)
         {
             Destroy(gameObject);
