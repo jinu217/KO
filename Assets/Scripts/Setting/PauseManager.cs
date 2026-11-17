@@ -41,6 +41,8 @@ public class PauseManager : MonoBehaviour
 
     // 현재 확인 중인 작업
     private ConfirmType currentConfirmType;
+    // 확인 패널이 열린 프레임 (같은 프레임의 F 입력이 바로 '확인'으로 처리되는 것 방지)
+    private int confirmOpenedFrame = -1;
 
     private enum ConfirmType
     {
@@ -68,6 +70,9 @@ public class PauseManager : MonoBehaviour
         ShopInteractionState.IsPauseMenuOpen = false;
         ShopInteractionState.LastPauseClosedFrame = Time.frameCount;
         currentConfirmType = ConfirmType.None;
+
+        //============== 이전 씬에서 남은 정지 상태 초기화 ==============
+        ShopInteractionState.IsPauseMenuOpen = false;
     }
 
     private void Update()
@@ -108,9 +113,15 @@ public class PauseManager : MonoBehaviour
 
             // 정지 / 재개
             if (IsPaused)
+            {
+                //============== 사운드: ESC로 정지 패널 닫기 ==============
+                UISound.Play(UISoundId.Cancel);
                 Resume();
+            }
             else
+            {
                 Pause();
+            }
         }
     }
 
@@ -121,6 +132,10 @@ public class PauseManager : MonoBehaviour
     // =========================
     private void HandleConfirmInput()
     {
+        //============== 확인창을 연 같은 프레임의 입력은 무시 ==============
+        if (Time.frameCount == confirmOpenedFrame)
+            return;
+
         // F = 확인
         if (Input.GetKeyDown(KeyCode.F))
         {
@@ -143,6 +158,9 @@ public class PauseManager : MonoBehaviour
         IsPaused = true;
         ShopInteractionState.IsPauseMenuOpen = true;
 
+        //============== 사운드: 정지 패널 열기 ==============
+        UISound.Play(UISoundId.DialogOpen);
+
         if (pausePanel != null)
             pausePanel.SetActive(true);
 
@@ -162,8 +180,9 @@ public class PauseManager : MonoBehaviour
     {
         IsPaused = false;
         ShopInteractionState.IsPauseMenuOpen = false;
+
+        //============== 정지를 닫은 프레임 기록 (같은 프레임 F 입력 상호작용 방지) ==============
         ShopInteractionState.LastPauseClosedFrame = Time.frameCount;
-        ShopInteractionState.IsPauseMenuOpen = false;
 
         if (pausePanel != null)
             pausePanel.SetActive(false);
@@ -221,6 +240,7 @@ public class PauseManager : MonoBehaviour
     public void OpenTitleConfirm()
     {
         currentConfirmType = ConfirmType.Title;
+        confirmOpenedFrame = Time.frameCount;
 
         if (confirmText != null)
         {
@@ -241,6 +261,7 @@ public class PauseManager : MonoBehaviour
     public void OpenQuitConfirm()
     {
         currentConfirmType = ConfirmType.Quit;
+        confirmOpenedFrame = Time.frameCount;
 
         if (confirmText != null)
         {
@@ -260,6 +281,9 @@ public class PauseManager : MonoBehaviour
     // =========================
     private void CancelConfirm()
     {
+        //============== 사운드: 확인창 취소 ==============
+        UISound.Play(UISoundId.Cancel);
+
         if (confirmPanel != null)
             confirmPanel.SetActive(false);
 

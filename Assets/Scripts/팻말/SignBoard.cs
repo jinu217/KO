@@ -69,8 +69,11 @@ public class SignBoard : MonoBehaviour
         }
 
         //============== 닫혀 있을 때: 키 표시 + F키로 열기 ==============
-        // 인벤토리가 열려 있거나 다른 상점이 열려 있으면 상호작용 차단 (NPC와 동일)
-        bool blocked = playerController.IsInventoryOpen || ShopInteractionState.IsOpen;
+        // 인벤토리/상점이 열려 있거나, 정지 메뉴가 열려 있거나 방금 닫혔으면 상호작용 차단
+        // (정지 메뉴에서 누른 F가 같은 프레임에 팻말을 여는 문제 방지)
+        bool blocked = playerController.IsInventoryOpen
+                       || ShopInteractionState.IsOpen
+                       || ShopInteractionState.BlockShopThisFrame;
         SetPromptVisible(!blocked);
 
         if (!blocked && Pressed(interactAction))
@@ -92,9 +95,14 @@ public class SignBoard : MonoBehaviour
     private void OpenSign()
     {
         isOpen = true;
-        ShopInteractionState.IsOpen = true;   // 설정창 등 다른 ESC 처리가 상점과 똑같이 막히게 함
+        ShopInteractionState.IsOpen = true;
 
-        if (signPanel != null) signPanel.SetActive(true);
+        if (signPanel != null)
+            signPanel.SetActive(true);
+
+        // 표지판 열기 효과음
+        UISound.Play(UISoundId.SignOpen);
+
         playerController?.PauseKeyboardControl();
     }
 
@@ -106,7 +114,12 @@ public class SignBoard : MonoBehaviour
         ShopInteractionState.IsOpen = false;
         ShopInteractionState.LastClosedFrame = Time.frameCount;
 
-        if (signPanel != null) signPanel.SetActive(false);
+        if (signPanel != null)
+            signPanel.SetActive(false);
+
+        // 표지판 닫기 효과음
+        UISound.Play(UISoundId.SignClose);
+
         playerController?.ResumeKeyboardControl();
     }
 

@@ -47,7 +47,10 @@ public enum UISoundId
     DeathCategoryComplete,
     DeathStageReveal,
     DeathContinueConfirm,
-    DeathAttemptReveal
+    DeathAttemptReveal,
+    //표지판
+    SignOpen,
+    SignClose
 }
 
 [CreateAssetMenu(menuName = "Audio/UI Audio Library")]

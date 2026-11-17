@@ -94,6 +94,12 @@ public class TreasureChest : MonoBehaviour
         if (TutorialBookUI.IsAnyOpen) return;
         if (playerTransform == null || interactAction == null) return;
 
+        //============== 정지 메뉴 / 인벤토리 상태에서는 상호작용 차단 ==============
+        // 정지 메뉴가 열려 있거나 방금 닫혔을 때
+        if (ShopInteractionState.BlockShopThisFrame) return;
+        // 인벤토리가 열려 있을 때 (인벤토리에서 누른 F가 상자를 여는 문제 방지)
+        if (inventoryUI != null && inventoryUI.IsOpen) return;
+
         float distance = Vector2.Distance(transform.position, playerTransform.position);
 
         if (distance <= interactRange && interactAction.WasPressedThisFrame())

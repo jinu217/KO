@@ -1080,6 +1080,58 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 970464690}
   m_CullTransparentMesh: 1
+--- !u!1 &1017577183
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1017577185}
+  - component: {fileID: 1017577184}
+  m_Layer: 0
+  m_Name: PrologueAudio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1017577184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1017577183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c767ea9a8e52064c8ceadb02d678791, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PrologueAudio
+  prologueBGM: {fileID: 8300000, guid: 68d42327e422abe45a20267c4a4d2017, type: 3}
+  cutsceneBGM: {fileID: 8300000, guid: 79cfe5a06dfb58e41b89e1aa0b1b7417, type: 3}
+  lightningSFX: {fileID: 8300000, guid: a4eb2281b7b164f4585f5087b610bf39, type: 3}
+  lightningVolume: 1
+  bgmFadeOutDuration: 1
+  silenceGap: 0.3
+  lightningDelay: 0
+  lightningOnEveryFlash: 0
+--- !u!4 &1017577185
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1017577183}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 222.75293, y: 92.62315, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1076020971
 GameObject:
   m_ObjectHideFlags: 0
@@ -1212,6 +1264,13 @@ MonoBehaviour:
   skipConfirmPanel: {fileID: 970464690}
   typeSpeed: 0.02
   cutsceneTypeSpeed: 0.1
+  keywordColors:
+  - keyword: "\uB098\uC774\uD2B8\uD14C\uD06C"
+    color: {r: 0.9098039, g: 0.72156864, b: 0.2901961, a: 1}
+  - keyword: "\uBE14\uB799\uC6B0\uB4DC"
+    color: {r: 0.8509804, g: 0.2901961, b: 0.2901961, a: 1}
+  - keyword: "\uC5F0\uAD6C\uC77C\uC9C0"
+    color: {r: 0.30980393, g: 0.7647059, b: 0.8509804, a: 1}
   flashDuration: 0.05
   flashIntervalIncrease: 0.15
   csvFileName: Prologue/PrologueDialogue
@@ -1819,3 +1878,4 @@ SceneRoots:
   - {fileID: 2060364294}
   - {fileID: 1143654129}
   - {fileID: 191361811}
+  - {fileID: 1017577185}

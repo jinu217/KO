@@ -39,6 +39,9 @@ public class AudioManager : MonoBehaviour
     private bool bgmPaused;
     private bool sceneBGMActive;
     private float musicGainDb;
+    //프롤로그
+    private Coroutine bgmSwapRoutine;
+    private int sceneLoadVersion;
 
     //============== PlayerPrefs Key ==============
     private const string MASTER_KEY = "MasterVolume";
@@ -111,7 +114,18 @@ public class AudioManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (mode == LoadSceneMode.Single) ApplySceneBGM(scene.name);
+        if (mode == LoadSceneMode.Single)
+        {
+            sceneLoadVersion++;   // 진행 중이던 BGM 교체 취소
+            if (bgmSwapRoutine != null)
+            {
+                StopCoroutine(bgmSwapRoutine);
+                bgmSwapRoutine = null;
+                bgmFading = false;
+                SetBGMVolume(GetBGMVolume());
+            }
+            ApplySceneBGM(scene.name);
+        }
     }
 
     private void ApplySceneBGM(string sceneName)
@@ -315,6 +329,8 @@ public class AudioManager : MonoBehaviour
     {
         if (bgmFadeRoutine != null) StopCoroutine(bgmFadeRoutine);
         bgmFading = true;
+        // 진행 중인 BGM 교체(FadeOutBGMThenPlay)가 있으면 취소
+        if (bgmSwapRoutine != null) { StopCoroutine(bgmSwapRoutine); bgmSwapRoutine = null; }
         bgmFadeRoutine = StartCoroutine(FadeOutRoutine("BGMVolume", duration, true));
     }
 
@@ -323,6 +339,76 @@ public class AudioManager : MonoBehaviour
     {
         if (sfxFadeRoutine != null) StopCoroutine(sfxFadeRoutine);
         sfxFadeRoutine = StartCoroutine(FadeOutRoutine("SFXVolume", duration, false));
+    }
+
+    //============== 페이드 아웃 후 다음 BGM 재생 ==============
+    // 현재 BGM을 fadeDuration 동안 줄이고 -> gap 만큼 무음 -> next를 재생
+    // 중간에 씬이 바뀌면 교체를 취소하고 볼륨만 복구 (다음 씬 BGM을 덮어쓰지 않음)
+    public void FadeOutBGMThenPlay(AudioClip next, float fadeDuration, float gap = 0f, bool loop = true)
+    {
+        if (next == null) return;
+        if (bgmFadeRoutine != null) { StopCoroutine(bgmFadeRoutine); bgmFadeRoutine = null; }
+        if (bgmSwapRoutine != null) StopCoroutine(bgmSwapRoutine);
+        bgmSwapRoutine = StartCoroutine(FadeOutThenPlayRoutine(next, fadeDuration, gap, loop));
+    }
+
+    private System.Collections.IEnumerator FadeOutThenPlayRoutine(AudioClip next, float fadeDuration, float gap, bool loop)
+    {
+        int version = sceneLoadVersion;
+        bgmFading = true;
+
+        //============== 페이드 아웃 ==============
+        if (audioMixer != null && fadeDuration > 0f && bgmSource != null && bgmSource.isPlaying)
+        {
+            audioMixer.GetFloat("BGMVolume", out float startDb);
+            float t = 0f;
+            while (t < fadeDuration)
+            {
+                if (version != sceneLoadVersion)
+                {
+                    SetBGMVolume(GetBGMVolume());
+                    bgmSwapRoutine = null;
+                    yield break;
+                }
+                t += Time.unscaledDeltaTime;
+                float vol = 1f - Mathf.Clamp01(t / fadeDuration);
+                float db = vol <= 0.0001f ? -80f : Mathf.Log10(vol) * 20f;
+                audioMixer.SetFloat("BGMVolume", Mathf.Max(-80f, startDb + db));
+                yield return null;
+            }
+        }
+        StopBGM();
+
+        //============== 무음 구간 ==============
+        float g = 0f;
+        while (g < gap)
+        {
+            if (version != sceneLoadVersion)
+            {
+                SetBGMVolume(GetBGMVolume());
+                bgmSwapRoutine = null;
+                yield break;
+            }
+            g += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        //============== 다음 BGM 재생 ==============
+        if (version != sceneLoadVersion)
+        {
+            SetBGMVolume(GetBGMVolume());
+            bgmSwapRoutine = null;
+            yield break;
+        }
+        PlayBGM(next, loop);   // ApplyMusicVolume이 믹서 볼륨을 곡 기준으로 복구
+        bgmSwapRoutine = null;
+    }
+
+    // 볼륨을 지정해서 재생하는 SFX (번개 소리 등)
+    public void PlaySFX(AudioClip clip, float volume)
+    {
+        if (clip == null || sfxSource == null) return;
+        sfxSource.PlayOneShot(clip, Mathf.Clamp01(volume));
     }
 
     private System.Collections.IEnumerator FadeOutRoutine(string param, float duration, bool isBGM)
