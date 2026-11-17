@@ -1054,6 +1054,7 @@ GameObject:
   - component: {fileID: -2043235980803666767}
   - component: {fileID: 6265538956451586346}
   - component: {fileID: -4130771815683341648}
+  - component: {fileID: 5485144443301828673}
   m_Layer: 9
   m_Name: Stage4_MidBoss
   m_TagString: MIdBoss
@@ -1350,6 +1351,70 @@ MonoBehaviour:
   hitStopDuration: 0.04
   animator: {fileID: 0}
   spriteRenderers: []
+--- !u!114 &5485144443301828673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4196881363146405425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be1cae6e677dae748aeee2ca801966fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BossAudio
+  animator: {fileID: 55145063793375073}
+  tracks:
+  - clip: {fileID: 7400000, guid: 8d1e430d9d6de9b40a54816caad10272, type: 2}
+    cues:
+    - time: 0.6
+      duration: 0
+      sound: SwingHeavy
+      volume: 0.65
+    - time: 1.3
+      duration: 0
+      sound: SwingHeavy
+      volume: 0.65
+    - time: 2.25
+      duration: 0
+      sound: Thrust
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: c0249bf1e3611fa40a34f9e5164d28d8, type: 2}
+    cues:
+    - time: 0.85
+      duration: 0
+      sound: Spin
+      volume: 0.65
+    - time: 2.5
+      duration: 0
+      sound: SwingHeavy
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 46ebf4aaf908a9049baae29cd89fd8be, type: 2}
+    cues:
+    - time: 0.55
+      duration: 0.19
+      sound: Spin
+      volume: 0.65
+    - time: 0.55
+      duration: 0
+      sound: ScytheGrab
+      volume: 0.65
+    - time: 1.35
+      duration: 0.14999998
+      sound: Spin
+      volume: 0.65
+    - time: 2.25
+      duration: 0.1500001
+      sound: Spin
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: fde72785a61ce9644a998a74955d0e6e, type: 2}
+    cues:
+    - time: 1.48
+      duration: 0.7
+      sound: Buff
+      volume: 0.65
+  stage: 4
+  mainBoss: 0
 --- !u!1 &4883258853890533247
 GameObject:
   m_ObjectHideFlags: 0

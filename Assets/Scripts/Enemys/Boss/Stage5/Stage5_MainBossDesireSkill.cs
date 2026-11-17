@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 // 시전 직전의 체력으로 되돌아가려는 5스테이지 메인보스의 욕망을 관리한다.
 [DisallowMultipleComponent]
@@ -98,6 +98,7 @@ public sealed class Stage5_MainBossDesireSkill : MonoBehaviour
     {
         active = false;
         owner.DesireInterrupt();
+        owner.GetComponent<BossAudio>()?.Play("ReverseBuff");
         owner.DesireRestoreHp(savedHp);
         nextUseTime = Time.time + rewindCooldown;
         owner.DesireLog($"욕망 성공: 시전 전 체력 복원, 재사용 대기시간 {rewindCooldown:0.#}초");

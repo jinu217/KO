@@ -328,9 +328,16 @@ public class AudioManager : MonoBehaviour
     public void FadeOutBGM(float duration)
     {
         if (bgmFadeRoutine != null) StopCoroutine(bgmFadeRoutine);
-        bgmFading = true;
+
         // 진행 중인 BGM 교체(FadeOutBGMThenPlay)가 있으면 취소
-        if (bgmSwapRoutine != null) { StopCoroutine(bgmSwapRoutine); bgmSwapRoutine = null; }
+        if (bgmSwapRoutine != null)
+        {
+            StopCoroutine(bgmSwapRoutine);
+            bgmSwapRoutine = null;
+        }
+
+        bgmFading = true;
+
         bgmFadeRoutine = StartCoroutine(FadeOutRoutine("BGMVolume", duration, true));
     }
 

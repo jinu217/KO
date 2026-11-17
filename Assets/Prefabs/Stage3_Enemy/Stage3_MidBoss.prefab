@@ -47,6 +47,7 @@ GameObject:
   - component: {fileID: 7684500972580315856}
   - component: {fileID: 1267625239392050785}
   - component: {fileID: 7757911806874555026}
+  - component: {fileID: 6833654743820375849}
   m_Layer: 9
   m_Name: Stage3_MidBoss
   m_TagString: MIdBoss
@@ -400,6 +401,50 @@ MonoBehaviour:
   hitStopDuration: 0.04
   animator: {fileID: 0}
   spriteRenderers: []
+--- !u!114 &6833654743820375849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4196881363146405425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be1cae6e677dae748aeee2ca801966fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BossAudio
+  animator: {fileID: 7429564417627782058}
+  tracks:
+  - clip: {fileID: 7400000, guid: a8f43cf71cbd1834db1c0f73d4f4db42, type: 2}
+    cues:
+    - time: 0.7
+      duration: 0
+      sound: HeavySlash
+      volume: 0.65
+    - time: 1.42
+      duration: 0
+      sound: LightSlash
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 4872ab89f07751a40a5b50decb4fdf1a, type: 2}
+    cues:
+    - time: 0.9
+      duration: 0.7
+      sound: Buff
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 5f6b079b20e9ab443b6e3355d54a7c47, type: 2}
+    cues:
+    - time: 1.08
+      duration: 0.9999999
+      sound: Dash2x
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 803a4c34dd62bc844b6692d947a3bb38, type: 2}
+    cues:
+    - time: 1.6
+      duration: 0.28
+      sound: HeavySlash
+      volume: 0.65
+  stage: 3
+  mainBoss: 0
 --- !u!1 &7738030062326856143
 GameObject:
   m_ObjectHideFlags: 0

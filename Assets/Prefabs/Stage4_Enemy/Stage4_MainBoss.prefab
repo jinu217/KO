@@ -796,6 +796,7 @@ GameObject:
   - component: {fileID: 8856304299561217895}
   - component: {fileID: 8036290203008865889}
   - component: {fileID: 2072106009453191902}
+  - component: {fileID: 2980231637387592647}
   m_Layer: 11
   m_Name: Stage4_MainBoss
   m_TagString: MainBoss
@@ -1154,6 +1155,68 @@ MonoBehaviour:
   hitStopDuration: 0.04
   animator: {fileID: 0}
   spriteRenderers: []
+--- !u!114 &2980231637387592647
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4196881363146405425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be1cae6e677dae748aeee2ca801966fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BossAudio
+  animator: {fileID: 8468525061130006363}
+  tracks:
+  - clip: {fileID: 7400000, guid: 309988b11de102b46a95dee1c81a02d1, type: 2}
+    cues:
+    - time: 0.05
+      duration: 0
+      sound: Buff
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: a9b2d839f755a954ba30e9530e3b375b, type: 2}
+    cues:
+    - time: 0.59000003
+      duration: 0.12
+      sound: Dash2x
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: cdcfd2b873a8c4446b5151b560b5dbd3, type: 2}
+    cues:
+    - time: 0.25
+      duration: 0.12
+      sound: Dash2x
+      volume: 0.65
+    - time: 0.51
+      duration: 0.12
+      sound: Dash2x
+      volume: 0.65
+    - time: 0.98
+      duration: 0.12
+      sound: Dash2x
+      volume: 0.65
+    - time: 1.4200001
+      duration: 0.12
+      sound: Dash2x
+      volume: 0.65
+    - time: 2.02
+      duration: 0.12
+      sound: Dash2x
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 775d9eb124ed0bd40b1670c3b080ee61, type: 2}
+    cues:
+    - time: 0.55
+      duration: 0
+      sound: Buff
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: b0cce2bf239fc1e4b9f1484cdc7949e3, type: 2}
+    cues:
+    - time: 0.59000003
+      duration: 0.12
+      sound: Dash2x
+      volume: 0.65
+  stage: 4
+  mainBoss: 1
 --- !u!1 &6649460349011525290
 GameObject:
   m_ObjectHideFlags: 0

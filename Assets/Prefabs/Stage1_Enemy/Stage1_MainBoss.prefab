@@ -813,6 +813,7 @@ GameObject:
   - component: {fileID: 4779578397157041746}
   - component: {fileID: 241986031425394755}
   - component: {fileID: 1000597033375049428}
+  - component: {fileID: 4996937386661533512}
   m_Layer: 11
   m_Name: Stage1_MainBoss
   m_TagString: MainBoss
@@ -1209,6 +1210,126 @@ MonoBehaviour:
   hitStopDuration: 0.04
   animator: {fileID: 0}
   spriteRenderers: []
+--- !u!114 &4996937386661533512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4196881363146405425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be1cae6e677dae748aeee2ca801966fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BossAudio
+  animator: {fileID: 8439065007387918996}
+  tracks:
+  - clip: {fileID: 7400000, guid: 648ceae6455da474c83c68be48f02622, type: 2}
+    cues:
+    - time: 0.6666667
+      duration: 0
+      sound: LightSlash
+      volume: 0.65
+    - time: 1.5833334
+      duration: 0
+      sound: HeavySlash
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 3eeb48a85bbc7da4d95e98f0530ed509, type: 2}
+    cues:
+    - time: 0.25
+      duration: 0
+      sound: HeavySlash
+      volume: 0.65
+    - time: 1
+      duration: 0
+      sound: HeavySlash
+      volume: 0.65
+    - time: 2
+      duration: 0
+      sound: LightSlash
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 271cfd16b53489c439ba498154f51c79, type: 2}
+    cues:
+    - time: 0.58000004
+      duration: 0.7
+      sound: Buff
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: d968ba95372d8024c91c5c4c02771799, type: 2}
+    cues:
+    - time: 0.75
+      duration: 0.8
+      sound: Dash2x
+      volume: 0.65
+    - time: 0.75
+      duration: 0
+      sound: DashSlash
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: ab7422d2f89894845b064e8a7c2f5b17, type: 2}
+    cues:
+    - time: 0.58000004
+      duration: 0.7
+      sound: Buff
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 9c6634cc5bd951d4aad89c75e9e5977f, type: 2}
+    cues:
+    - time: 0.3
+      duration: 0.7
+      sound: Buff
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 81b2199ae33c7e940ab494bc002c85ae, type: 2}
+    cues:
+    - time: 0.6666667
+      duration: 0
+      sound: LightSlash
+      volume: 0.65
+    - time: 1.5833334
+      duration: 0
+      sound: HeavySlash
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 245359fe20726d741bc19b04ad3d7c25, type: 2}
+    cues:
+    - time: 0.25
+      duration: 0
+      sound: HeavySlash
+      volume: 0.65
+    - time: 1
+      duration: 0
+      sound: HeavySlash
+      volume: 0.65
+    - time: 2
+      duration: 0
+      sound: LightSlash
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 0ddb897e140eb5d4490ef3365f9fd183, type: 2}
+    cues:
+    - time: 0.58000004
+      duration: 0.7
+      sound: Buff
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: fdfe55819fd29a64eacad425bf42e3f4, type: 2}
+    cues:
+    - time: 0.75
+      duration: 0.8
+      sound: Dash2x
+      volume: 0.65
+    - time: 0.75
+      duration: 0
+      sound: DashSlash
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 4548a6b5c7dcfeb47af2617ab11d29b5, type: 2}
+    cues:
+    - time: 0.58000004
+      duration: 0.7
+      sound: Buff
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 78c12af8bd37b7e409f733dee808c0f9, type: 2}
+    cues:
+    - time: 0.3
+      duration: 0.7
+      sound: Buff
+      volume: 0.65
+  stage: 1
+  mainBoss: 1
 --- !u!1 &6319042723519057792
 GameObject:
   m_ObjectHideFlags: 0

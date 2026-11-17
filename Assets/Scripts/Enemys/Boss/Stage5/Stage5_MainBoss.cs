@@ -77,8 +77,10 @@ public sealed class Stage5_MainBoss : MainBossController, IBossTimedMovementCont
     public void BeginGroggyPose(float seconds) { StartSpecial(GroggyPose(seconds)); }
     private IEnumerator GroggyPose(float seconds)
     {
+        GetComponent<BossAudio>()?.PlayGroggy(seconds);
         specialAnimation = true; isAttacking = true; Play("Groggy", true);
         yield return new WaitForSeconds(Mathf.Max(0, seconds - 12f / 12f));
+        GetComponent<BossAudio>()?.EndGroggy();
         if (!isDead) { Play("GroggyEnd", true); if (Relay != null) yield return Relay.WaitForEnd(); }
         specialAnimation = false; isAttacking = false;
     }

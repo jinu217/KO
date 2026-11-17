@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 // 2스테이지 메인보스의 안전 욕구 전용 상태와 행동을 모두 소유한다.
@@ -229,6 +229,7 @@ public sealed class Stage2_MainBossDesireSkill : MonoBehaviour
             yield break;
         }
 
+        owner.GetComponent<BossAudio>()?.Play("SafeFieldCreate");
         if (slowRevealDuration + fastRevealDuration > 0f)
         {
             fieldVisual.PrepareReveal();

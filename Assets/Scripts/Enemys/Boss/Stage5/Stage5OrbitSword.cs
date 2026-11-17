@@ -177,6 +177,7 @@ public sealed class Stage5OrbitSword : MonoBehaviour
         {
             if (lastStrike != damagingStrike)
             {
+                owner.GetComponent<BossAudio>()?.Play("Thrust");
                 lastStrike = damagingStrike; hit = false;
                 strike.stepName = "부유 이기어검 " + (damagingStrike + 1) + "번째 찌르기";
                 // Start the sweep at this stroke's launch, never at the previous angle.

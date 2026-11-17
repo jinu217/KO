@@ -1,0 +1,150 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// Manually invoked CLI capture. Uses production maps and the reviewed gameplay FX sampler.
+public static class BossTrailerCapture
+{
+    const BindingFlags F=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+    static string W=>BossAudioSetup.Output;
+    [Serializable] class Shot {public int stage;public bool main;public string clip;public float seconds;public float offset;public string label;}
+    [Serializable] class Sound {public string sound;public float time,duration,volume;}
+    [Serializable] class Result {public string name,clip,label;public int frames;public float seconds;public List<Sound> sounds=new List<Sound>();}
+    [Serializable] class Manifest {public List<Result> shots=new List<Result>();}
+    static Shot[] Shots=new[] {
+        new Shot{stage=1,main=true,clip="MainBoss1_Prepared_Attack",seconds=2.7f,label="PATTERN"},
+        new Shot{stage=1,main=true,clip="MainBoss1_Prepared_skill1",seconds=3.2f,label="READ. DODGE. STRIKE."},
+        new Shot{stage=2,main=true,clip="MainBoss2_Skill1",seconds=3.5f,label="WEIGHT"},
+        new Shot{stage=3,main=true,clip="MainBoss3_Skill2",seconds=3.0f,label="SPEED"},
+        new Shot{stage=4,main=false,clip="MidBoss4_Skill1",seconds=3.4f,label="PRESSURE"},
+        new Shot{stage=4,main=true,clip="MainBoss4_skill4",seconds=4.5f,label="INSTINCT"},
+        new Shot{stage=5,main=false,clip="MidBoss5_skill2",seconds=3.5f,label="DESIRE"},
+        new Shot{stage=5,main=true,clip="MainBoss5_skill1",seconds=7.5f,label="CONTROL"},
+        new Shot{stage=5,main=true,clip="MainBoss5_Attack",seconds=3.0f,label="KNIGHT ONLY"}
+    };
+    static void Set(object e,string n,object v)=>e.GetType().GetField(n,F).SetValue(e,v);
+    [MenuItem("Tools/Bosses/Capture Trailer and FX Audit")]
+    public static void Run()
+    {
+        Directory.CreateDirectory(W+"/footage");BossAudioSetup.Run();
+        var manifest=new Manifest();var log=new System.Text.StringBuilder();
+        int i=0;foreach(var shot in Shots)
+        {
+            File.WriteAllText(W+"/capture-progress.txt",$"shot {i+1}/{Shots.Length}: {shot.clip}");
+            manifest.shots.Add(Capture(shot,i++));File.WriteAllText(W+"/trailer-manifest.json",JsonUtility.ToJson(manifest,true));
+        }
+        File.WriteAllText(W+"/capture-progress.txt","COMPLETE");Debug.Log("TRAILER_CAPTURE_COMPLETE");
+    }
+    static Result Capture(Shot shot,int number)
+    {
+        string scenePath=$"Assets/Scenes/Stage{shot.stage}/Stage{shot.stage}-{(shot.main?6:3)}.unity";
+        var scene=EditorSceneManager.OpenScene(scenePath);
+        var placed=UnityEngine.Object.FindObjectsByType<MidBossController>(FindObjectsInactive.Include,FindObjectsSortMode.None)
+            .FirstOrDefault(b=>b.gameObject.scene==scene);
+        Vector3 origin=placed!=null?placed.transform.position:Vector3.zero;
+        foreach(var cv in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include,FindObjectsSortMode.None))cv.gameObject.SetActive(false);
+        foreach(var boss in UnityEngine.Object.FindObjectsByType<MidBossController>(FindObjectsInactive.Include,FindObjectsSortMode.None))boss.gameObject.SetActive(false);
+        foreach(var mob in UnityEngine.Object.FindObjectsByType<EnemyController>(FindObjectsInactive.Include,FindObjectsSortMode.None))mob.gameObject.SetActive(false);
+        foreach(var camera in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))camera.enabled=false;
+        var placement=new GameObject("Trailer actor placement").transform;placement.position=origin;
+        var art=PrefabUtility.InstantiatePrefab(BossAnimationPreviewAssets.Load(shot.stage,shot.main)) as GameObject;
+        art.transform.SetParent(placement,true);
+        art.transform.position=origin;var animator=art.GetComponentInChildren<Animator>(true);animator.fireEvents=false;
+        var clips=animator.runtimeAnimatorController.animationClips.Distinct().ToArray();
+        var clip=clips.FirstOrDefault(c=>c.name==shot.clip)??clips.FirstOrDefault(c=>c.name.Equals(shot.clip,StringComparison.OrdinalIgnoreCase));
+        if(clip==null)throw new Exception("Trailer clip missing: "+shot.clip);
+        var renderers=art.GetComponentsInChildren<SpriteRenderer>(true).Where(s=>s.sprite!=null).ToArray();
+        Bounds bounds=renderers[0].bounds;foreach(var sr in renderers)bounds.Encapsulate(BossEffects.VisibleBounds(sr));
+        // Match the production actor's apparent size; preserve the actual pixel-art proportions.
+        if(placed!=null)
+        {
+            var existing=placed.GetComponentsInChildren<SpriteRenderer>(true).Where(s=>s.sprite!=null).ToArray();
+            if(existing.Length>0){Bounds b=existing[0].bounds;foreach(var sr in existing)b.Encapsulate(BossEffects.VisibleBounds(sr));
+                if(b.size.y>.1f&&bounds.size.y>.1f)art.transform.localScale*=Mathf.Clamp(b.size.y/bounds.size.y,.2f,5f);}
+        }
+        var cam=new GameObject("Trailer Camera").AddComponent<Camera>();cam.orthographic=true;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.07f,.08f,.09f);cam.farClipPlane=500;
+        cam.transform.position=origin+new Vector3(0,0,-100);cam.aspect=16f/9;
+        var rt=new RenderTexture(1280,720,24);cam.targetTexture=rt;var pixels=new Texture2D(1280,720,TextureFormat.RGB24,false);
+        var gallery=ScriptableObject.CreateInstance<BossAnimationGallery>();var entryType=typeof(BossAnimationGallery).GetNestedType("Entry",BindingFlags.NonPublic);var entry=Activator.CreateInstance(entryType,true);
+        Set(entry,"stage",shot.stage);Set(entry,"main",shot.main);Set(entry,"actorRoot",art.transform);Set(entry,"animator",animator);Set(entry,"clips",new[]{clip});Set(entry,"displayScale",art.transform.localScale);
+        var source=AssetDatabase.LoadAssetAtPath<GameObject>(BossAnimationPreviewAssets.SourcePath(shot.stage,shot.main));
+        var audio=source.GetComponent<BossAudio>();
+        var result=new Result{name="shot"+number.ToString("D2"),clip=clip.name,seconds=shot.seconds,label=shot.label,frames=Mathf.RoundToInt(shot.seconds*30)};
+        string dir=W+"/footage/"+result.name;Directory.CreateDirectory(dir);
+        for(float loop=0;loop<shot.seconds;loop+=clip.length)
+            foreach(var track in audio.tracks)if(track.clip==clip)foreach(var cue in track.cues)
+                if(loop+cue.time>=shot.offset&&loop+cue.time<shot.seconds+shot.offset)
+                    result.sounds.Add(new Sound{sound=cue.sound,time=loop+cue.time-shot.offset,duration=cue.duration,volume=cue.volume});
+        // Existing boxing/orbit sounds are triggered by runtime contact code, not duplicate audio tracks.
+        if(shot.stage==4&&shot.main)
+        {
+            var data=source.GetComponent<MidBossController>().data;float t=data.skills[3].preDelay;
+            foreach(var step in data.skills[3].active.attackSteps)
+            {t+=step.preDelay;if(step.damage>0)result.sounds.Add(new Sound{sound="@Boss4Punch",time=t,duration=.5f,volume=.65f});t+=step.duration+step.postDelay;}
+            for(float step=.18f;step<.88f*(data.skills[3].active.attackSteps[0].preDelay+data.skills[3].active.attackSteps[0].duration);step+=.18f)
+                result.sounds.Add(new Sound{sound="@Boss4WeavingStep",time=data.skills[3].preDelay+step,duration=.4f,volume=.65f});
+        }
+        AnimationMode.StartAnimationMode();CombatFXScenePreview.ExternalClockActive=true;Stage5MainBossPathPreview.ExternalClockActive=true;
+        Vector3 cameraBase=origin;float size=5;
+        try
+        {
+            Physics2D.SyncTransforms();
+            var ground=Physics2D.RaycastAll(new Vector2(origin.x,origin.y+12),Vector2.down,40)
+                .Where(h=>h.collider!=null && (h.collider is UnityEngine.Tilemaps.TilemapCollider2D || h.collider is CompositeCollider2D) && h.point.y<=origin.y+1f)
+                .OrderByDescending(h=>h.point.y).ToArray();
+            float floorY=ground.Length>0?ground[0].point.y:origin.y;
+            clip.SampleAnimation(animator.gameObject,0);
+            var feet=renderers.Where(r=>r.name.StartsWith("Foot")).ToArray();
+            if(feet.Length>0)placement.position+=Vector3.up*(floorY-feet.Min(r=>BossEffects.VisibleBounds(r).min.y)+.015f);
+            // Frame using a short bounds pass over the actual motion, including weapon reach.
+            bool found=false;Bounds motion=new Bounds();
+            for(int f=0;f<=24;f++)
+            {clip.SampleAnimation(animator.gameObject,clip.length*f/24);foreach(var sr in renderers)if(sr.sprite!=null){var b=BossEffects.VisibleBounds(sr);if(!found){motion=b;found=true;}else motion.Encapsulate(b);}}
+            size=Mathf.Clamp(Mathf.Max(motion.size.y*.76f,motion.size.x/1.777f*.67f),3.4f,8);
+            cameraBase=new Vector3(origin.x, motion.center.y+size*.04f,-100);
+            var player=GameObject.FindGameObjectWithTag("Player");var playerAnim=player!=null?player.GetComponentInChildren<Animator>(true):null;
+            AnimationClip playerClip=null;
+            if(playerAnim!=null)playerClip=playerAnim.runtimeAnimatorController.animationClips.FirstOrDefault(c=>c.name.ToLowerInvariant().Contains("idle"));
+            if(player!=null)
+            {
+                player.transform.position=new Vector3(origin.x-3.8f,0,0);
+                if(playerAnim!=null&&playerClip!=null)playerClip.SampleAnimation(playerAnim.gameObject,0);
+                var pf=player.GetComponentsInChildren<SpriteRenderer>(true).Where(r=>r.name.StartsWith("Foot")&&r.sprite!=null).ToArray();
+                var all=player.GetComponentsInChildren<SpriteRenderer>(true).Where(r=>r.sprite!=null).ToArray();
+                if(pf.Length==0)pf=all;
+                if(pf.Length>0)player.transform.position+=Vector3.up*(floorY-pf.Min(r=>BossEffects.VisibleBounds(r).min.y)+.015f);
+            }
+            int previousStrike=-1;
+            for(int f=0;f<result.frames;f++)
+            {
+                float time=shot.offset+f/30f;float local=Mathf.Repeat(time,clip.length);
+                clip.SampleAnimation(animator.gameObject,local);
+                animator.GetComponent<Stage5MainBossPathPreview>()?.SampleForGallery();
+                Set(entry,"time",local);
+                typeof(BossAnimationGallery).GetMethod(shot.stage==5&&shot.main&&shot.clip.Contains("skill1")?"SampleOrbit":"SampleEffects",F).Invoke(gallery,new[]{entry});
+                var orbit=entryType.GetField("orbit",F).GetValue(entry) as Stage5OrbitSword;
+                int strike=orbit!=null?orbit.CurrentStrike:-1;
+                if(strike>=0&&strike!=previousStrike)result.sounds.Add(new Sound{sound="Thrust",time=f/30f,duration=.3f,volume=.65f});
+                previousStrike=strike;
+                foreach(var v in Resources.FindObjectsOfTypeAll<BossSlashSweepVisual>())if(v!=null&&v.gameObject.scene==scene)typeof(BossSlashSweepVisual).GetMethod("LateUpdate",F).Invoke(v,null);
+                if(playerAnim!=null&&playerClip!=null)playerClip.SampleAnimation(playerAnim.gameObject,Mathf.Repeat(time,playerClip.length));
+                cam.orthographicSize=size;cam.transform.position=cameraBase+new Vector3(Mathf.Sin(f/(float)result.frames*Mathf.PI)*.12f,0,0);
+                cam.Render();RenderTexture.active=rt;pixels.ReadPixels(new Rect(0,0,1280,720),0,0);pixels.Apply();RenderTexture.active=null;
+                File.WriteAllBytes(dir+"/"+f.ToString("D4")+".png",pixels.EncodeToPNG());
+            }
+        }
+        finally
+        {
+            foreach(string n in new[]{"ClearEffects","ClearOrbit"})typeof(BossAnimationGallery).GetMethod(n,BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new[]{entry});
+            if(AnimationMode.InAnimationMode())AnimationMode.StopAnimationMode();CombatFXScenePreview.ExternalClockActive=false;Stage5MainBossPathPreview.ExternalClockActive=false;
+            UnityEngine.Object.DestroyImmediate(gallery);cam.targetTexture=null;rt.Release();UnityEngine.Object.DestroyImmediate(rt);UnityEngine.Object.DestroyImmediate(pixels);
+        }
+        return result;
+    }
+}

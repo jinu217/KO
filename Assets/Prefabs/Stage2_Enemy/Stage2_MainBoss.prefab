@@ -997,6 +997,7 @@ GameObject:
   - component: {fileID: 2298027376883066074}
   - component: {fileID: -9196883771550717386}
   - component: {fileID: -8738742150327258126}
+  - component: {fileID: 2632635674315570107}
   m_Layer: 11
   m_Name: Stage2_MainBoss
   m_TagString: MainBoss
@@ -1298,6 +1299,80 @@ MonoBehaviour:
   popForceX: 2.5
   popForceYMin: 3
   popForceYMax: 5
+--- !u!114 &2632635674315570107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4196881363146405425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be1cae6e677dae748aeee2ca801966fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BossAudio
+  animator: {fileID: 8761727147311871195}
+  tracks:
+  - clip: {fileID: 7400000, guid: cd988ac8323a68b4e8732f3753e2f6a1, type: 2}
+    cues:
+    - time: 1.3333334
+      duration: 0
+      sound: SwingNormal
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: fbc3325f8add7b54b8242b281a7b35d4, type: 2}
+    cues:
+    - time: 0.75
+      duration: 0.5
+      sound: GroundSlam
+      volume: 0.65
+    - time: 0.75
+      duration: 0
+      sound: SwingHeavy
+      volume: 0.65
+    - time: 1.9166666
+      duration: 0.5
+      sound: GroundSlam
+      volume: 0.65
+    - time: 1.9166666
+      duration: 0
+      sound: SwingHeavy
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 3aabafca407dc064195dbef1fd865ed2, type: 2}
+    cues:
+    - time: 0.35
+      duration: 0.42
+      sound: Dash2x
+      volume: 0.65
+    - time: 1.1666666
+      duration: 0
+      sound: SwingNormal
+      volume: 0.65
+    - time: 2
+      duration: 0.5
+      sound: GroundSlam
+      volume: 0.65
+    - time: 2
+      duration: 0
+      sound: SwingHeavy
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 5f29867d741a7b546a29cf3aedb659e7, type: 2}
+    cues:
+    - time: 1.5833334
+      duration: 0.5
+      sound: GroundSlam
+      volume: 0.65
+    - time: 2.2213202
+      duration: 0.28
+      sound: SwingHeavy
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 2c93df258a67d8540a7c97c8fad9ca4f, type: 2}
+    cues:
+    - time: 0.58000004
+      duration: 0.7
+      sound: Buff
+      volume: 0.65
+  stage: 2
+  mainBoss: 1
 --- !u!1 &4271964733970405053
 GameObject:
   m_ObjectHideFlags: 0

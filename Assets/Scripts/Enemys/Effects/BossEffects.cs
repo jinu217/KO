@@ -88,7 +88,7 @@ public sealed class BossEffects : MonoBehaviour
     public void BeginSkill(BossSkillData skill, int index)
     { EndSkill(); executing = skill; skillIndex = index; pulses.Clear(); }
     public void BeginStep(BossAttackStepData step) { currentStep = step; }
-    public void EndStep() { currentStep = null; ClearDash(); }
+    public void EndStep() { currentStep = null; ClearDash(); GetComponent<BossAudio>()?.StopMovement(); }
     public void EndSkill() { executing = null; EndStep(); }
     void ClearDash() { if (dashInstance != null) Destroy(dashInstance.gameObject); dashInstance = null; }
     BossClipEffects clipEffects;

@@ -873,6 +873,7 @@ GameObject:
   - component: {fileID: 21448168035504157}
   - component: {fileID: 8254259045791646590}
   - component: {fileID: 1384073694642640193}
+  - component: {fileID: 1884995004239795965}
   m_Layer: 11
   m_Name: Stage5_MainBoss
   m_TagString: MainBoss
@@ -1227,6 +1228,190 @@ MonoBehaviour:
   popForceX: 2.5
   popForceYMin: 3
   popForceYMax: 5
+--- !u!114 &1884995004239795965
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4196881363146405425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be1cae6e677dae748aeee2ca801966fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BossAudio
+  animator: {fileID: 1656042304010697407}
+  tracks:
+  - clip: {fileID: 7400000, guid: 0d00206d7eabd3745b0ea908847a6fd7, type: 2}
+    cues:
+    - time: 0.41666666
+      duration: 0
+      sound: HeavySlash
+      volume: 0.65
+    - time: 0.41666666
+      duration: 0
+      sound: Spin
+      volume: 0.65
+    - time: 1.2199167
+      duration: 0
+      sound: Spin
+      volume: 0.65
+    - time: 1.8366666
+      duration: 0.58299994
+      sound: Dash2x
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 26bf1ef989072914c94713facca7c0a3, type: 2}
+    cues:
+    - time: 0.78
+      duration: 0.7
+      sound: TimeBuff
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 957827805fb15e54280a92ea4fea2b06, type: 2}
+    cues:
+    - time: 0.8333333
+      duration: 0.22999996
+      sound: Spin
+      volume: 0.65
+    - time: 0.8333333
+      duration: 0.9166667
+      sound: Dash2x
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 3b32d898e32f0a041ba6b52878b0e277, type: 2}
+    cues:
+    - time: 0
+      duration: 0.46
+      sound: Spin
+      volume: 0.65
+    - time: 0.8333333
+      duration: 0.917
+      sound: Dash2x
+      volume: 0.65
+    - time: 0.92
+      duration: 0.16000003
+      sound: HeavySlash
+      volume: 0.65
+    - time: 1.7503333
+      duration: 0.083000064
+      sound: Dash2x
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: c4cdef8324b4da348a94d9746962d909, type: 2}
+    cues:
+    - time: 1.5
+      duration: 0.7
+      sound: TimeBuff
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 584857599fa9b8b408f59281ef30a8d2, type: 2}
+    cues:
+    - time: 0
+      duration: 0
+      sound: SwordPower
+      volume: 0.65
+    - time: 0.6666667
+      duration: 0.6666667
+      sound: Dash2x
+      volume: 0.65
+    - time: 0.6666667
+      duration: 0.20833333
+      sound: Thrust
+      volume: 0.65
+    - time: 0.8333333
+      duration: 0.3333333
+      sound: Spin
+      volume: 0.65
+    - time: 1.8333334
+      duration: 0.6666666
+      sound: Dash2x
+      volume: 0.65
+    - time: 1.8333334
+      duration: 0.24999988
+      sound: Spin
+      volume: 0.65
+    - time: 3
+      duration: 0.66666675
+      sound: Dash2x
+      volume: 0.65
+    - time: 3
+      duration: 0.20833333
+      sound: Thrust
+      volume: 0.65
+    - time: 3.1666667
+      duration: 0.33333325
+      sound: Spin
+      volume: 0.65
+    - time: 4.1666665
+      duration: 0.666667
+      sound: Dash2x
+      volume: 0.65
+    - time: 4.1666665
+      duration: 0.41666666
+      sound: Thrust
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 02cbac71e4d98d74d80b13b38c3e0603, type: 2}
+    cues:
+    - time: 0.05
+      duration: 0
+      sound: TimeBuff
+      volume: 0.65
+    - time: 0.6666666
+      duration: 0
+      sound: Spin
+      volume: 0.65
+    - time: 1.4699166
+      duration: 0
+      sound: Spin
+      volume: 0.65
+    - time: 1.8366666
+      duration: 0.58299994
+      sound: Dash2x
+      volume: 0.65
+    - time: 2.3333333
+      duration: 0.25
+      sound: Spin
+      volume: 0.65
+    - time: 3.3333333
+      duration: 0.25
+      sound: Spin
+      volume: 0.65
+  - clip: {fileID: 7400000, guid: 9d40467dc4dd2c84bae56d9c3e5188f6, type: 2}
+    cues:
+    - time: 0.05
+      duration: 0
+      sound: TimeBuff
+      volume: 0.65
+    - time: 0.6666666
+      duration: 0
+      sound: Spin
+      volume: 0.65
+    - time: 1.3333334
+      duration: 0.16666667
+      sound: Thrust
+      volume: 0.65
+    - time: 1.4699166
+      duration: 0
+      sound: Spin
+      volume: 0.65
+    - time: 1.8366666
+      duration: 0.58299994
+      sound: Dash2x
+      volume: 0.65
+    - time: 2.0833333
+      duration: 0.16666667
+      sound: Thrust
+      volume: 0.65
+    - time: 2.5833333
+      duration: 0.16666667
+      sound: Thrust
+      volume: 0.65
+    - time: 3.0833333
+      duration: 0.16666667
+      sound: Thrust
+      volume: 0.65
+    - time: 3.5833333
+      duration: 0.16666667
+      sound: Thrust
+      volume: 0.65
+  stage: 5
+  mainBoss: 1
 --- !u!1 &4465803487982600841
 GameObject:
   m_ObjectHideFlags: 0

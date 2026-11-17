@@ -158,6 +158,7 @@ public sealed class Stage3_MainBossDesireSkill : MonoBehaviour
         StopAllCoroutines();
         EndDesire();
         finisherRunning = false;
+        owner.GetComponent<BossAudio>()?.EndGroggy();
         groggy = false;
         if (owner != null) owner.DesireFinishMotion();
     }
@@ -216,6 +217,7 @@ public sealed class Stage3_MainBossDesireSkill : MonoBehaviour
     {
         groggy = true;
         owner.DesireStop();
+        owner.GetComponent<BossAudio>()?.PlayGroggy(seconds);
         owner.DesirePlayGroggy();
         if (seconds > 0f) yield return new WaitForSeconds(seconds);
         groggy = false;

@@ -51,6 +51,10 @@ public class EndingSceneController : MonoBehaviour
     [SerializeField] private float continueBlinkSpeed = 1f;
     private Coroutine continueBlinkCoroutine;
 
+    //============== 엔딩 BGM 페이드 아웃 ==============
+    [Header("엔딩 BGM")]
+    [SerializeField] private float bgmFadeOutDuration = 1.5f;
+
     //============== 엔딩 테스트 모드 ==============
     [Header("테스트 모드")]
     [SerializeField] private bool useTestMode = false;
@@ -95,8 +99,23 @@ public class EndingSceneController : MonoBehaviour
         isReturningToTitle = true;
         canReturnToTitle = false;
 
+        //============== 엔딩 BGM 페이드 아웃 시작 ==============
+        float bgmFade = Mathf.Max(0f, bgmFadeOutDuration);
+
+        if (bgmFade > 0f && AudioManager.Instance != null)
+            AudioManager.Instance.FadeOutBGM(bgmFade);
+
+        float startTime = Time.unscaledTime;
+
+        //============== 화면 페이드 아웃 ==============
         if (fadeManager != null)
             yield return StartCoroutine(fadeManager.FadeOut());
+
+        //============== 화면 페이드가 먼저 끝났다면 BGM 페이드가 끝날 때까지 대기 ==============
+        float remaining = bgmFade - (Time.unscaledTime - startTime);
+
+        if (remaining > 0f)
+            yield return new WaitForSecondsRealtime(remaining);
 
         SceneManager.LoadScene(titleSceneName);
     }
