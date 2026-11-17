@@ -88,11 +88,21 @@ public class HeartBeatUI : MonoBehaviour
                 break;
         }
 
+        //============== 추가: 첫 박동 소리 ==============
+        if (HeartbeatAudio.Instance != null)
+            HeartbeatAudio.Instance.PlayBeat(playerStatus.GetBPMRank(), false);
+        //================================================
+
         // 강한 첫 박동
         yield return Beat(power, 0.05f);
 
         // 짧은 텀
         yield return new WaitForSeconds(0.03f);
+
+        //============== 추가: 두 번째 박동 소리 ==============
+        if (HeartbeatAudio.Instance != null)
+            HeartbeatAudio.Instance.PlayBeat(playerStatus.GetBPMRank(), true);
+        //=====================================================
 
         // 두 번째 박동
         yield return Beat(power * 0.7f, 0.04f);
@@ -103,6 +113,11 @@ public class HeartBeatUI : MonoBehaviour
             if (Random.value > 0.5f)
             {
                 yield return new WaitForSeconds(0.02f);
+
+                //============== 추가: 불규칙 박동 소리 ==============
+                if (HeartbeatAudio.Instance != null)
+                    HeartbeatAudio.Instance.PlayBeat("D", true);
+                //====================================================
 
                 yield return Beat(power * 0.9f, 0.03f);
             }

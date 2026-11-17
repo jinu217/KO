@@ -135,6 +135,9 @@ public abstract class NPCShopBase : MonoBehaviour
             if (IsPlayerInventoryOpen())
                 return;
 
+            if (ShopInteractionState.BlockShopThisFrame)
+                return;
+
             if (activeShop == null && Pressed(interactAction))
             {
                 OpenShop();

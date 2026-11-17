@@ -15,6 +15,7 @@ AudioMixerGroupController:
   m_Send: 00000000000000000000000000000000
   m_Effects:
   - {fileID: -3703949477829691202}
+  - {fileID: 7736388740919332398}
   m_UserColorIndex: 0
   m_Mute: 0
   m_Solo: 0
@@ -33,6 +34,39 @@ AudioMixerEffectController:
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
   m_Bypass: 0
+--- !u!244 &-4793797238228072715
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: ac5713d0b9868d2419d8ec0a22da46ba
+  m_EffectName: Attenuation
+  m_MixLevel: 63f29f584a278cb4e82e2e0346c5d9d4
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!243 &-4086860494407488313
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Heartbeat
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: 96cc6619ad07bd94db824b0f939a56a0
+  m_Children: []
+  m_Volume: 704e4c91afc99d3479a8a9111aea4fe8
+  m_Pitch: 29188b4f886db6940abfc3031652d588
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: -4793797238228072715}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
 --- !u!244 &-3703949477829691202
 AudioMixerEffectController:
   m_ObjectHideFlags: 3
@@ -62,10 +96,27 @@ AudioMixerGroupController:
   m_Send: 00000000000000000000000000000000
   m_Effects:
   - {fileID: -7741714875284352451}
+  - {fileID: -1844305253669595666}
   m_UserColorIndex: 0
   m_Mute: 0
   m_Solo: 0
   m_BypassEffects: 0
+--- !u!244 &-1844305253669595666
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: e05a7ad93a052f946b0c3baefbd8f87b
+  m_EffectName: Lowpass Simple
+  m_MixLevel: cd8bb6f1972067643badca33f0fd822d
+  m_Parameters:
+  - m_ParameterName: Cutoff freq
+    m_GUID: 5d3478c829bd82d46b7bc2c73a03d7d3
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
 --- !u!241 &24100000
 AudioMixerController:
   m_ObjectHideFlags: 0
@@ -82,17 +133,22 @@ AudioMixerController:
   m_EnableSuspend: 1
   m_UpdateMode: 0
   m_ExposedParameters:
-  - guid: cc0ff63c0131ab14fa7c593e7a2f7f5d
-    name: MasterVolume
   - guid: 80811426a6ad0d448aa26f72296b7160
     name: BGMVolume
+  - guid: 07f7ad3a577dbc34db389d13431d73c3
+    name: BGMLowpass
+  - guid: cc0ff63c0131ab14fa7c593e7a2f7f5d
+    name: MasterVolume
   - guid: c423b6ffeac84f14b94a62b20fdb4dd8
     name: SFXVolume
+  - guid: 5d3478c829bd82d46b7bc2c73a03d7d3
+    name: SFXLowpass
   m_AudioMixerGroupViews:
   - guids:
     - e6d178c5cb7512e47a5d8acbf1a6ebfd
     - f200b3ce808ca594cb20ad4ded8a78cd
     - e8553a00863d88a4ca221e6452718a48
+    - 96cc6619ad07bd94db824b0f939a56a0
     name: View
   m_CurrentViewIndex: 0
   m_TargetSnapshot: {fileID: 24500006}
@@ -108,6 +164,7 @@ AudioMixerGroupController:
   m_Children:
   - {fileID: -8795195668289041208}
   - {fileID: -2940828615768669240}
+  - {fileID: -4086860494407488313}
   m_Volume: cc0ff63c0131ab14fa7c593e7a2f7f5d
   m_Pitch: fa3fb3e037d74194ea22ed049b3855d4
   m_Send: 00000000000000000000000000000000
@@ -141,5 +198,22 @@ AudioMixerSnapshotController:
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: 1c3f977d4ec3a2b4c8dc8f8ec46ef4ed
   m_FloatValues:
+    704e4c91afc99d3479a8a9111aea4fe8: 4
     cc0ff63c0131ab14fa7c593e7a2f7f5d: 0
   m_TransitionOverrides: {}
+--- !u!244 &7736388740919332398
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 70094656b6b14f049a02a8f87d131192
+  m_EffectName: Lowpass Simple
+  m_MixLevel: 1eb6dd7e4dbc6304896e0517490b870a
+  m_Parameters:
+  - m_ParameterName: Cutoff freq
+    m_GUID: 07f7ad3a577dbc34db389d13431d73c3
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
