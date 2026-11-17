@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum CombatSoundId { Hit, Critical, PlayerHurt, PlayerDeath }
+public enum CombatSoundId { Hit, Critical, PlayerHurt, PlayerDeath, EnemyDeath }
 
 public static class CombatSound
 {

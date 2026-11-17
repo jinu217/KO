@@ -302,6 +302,7 @@ public abstract class EnemyController : MonoBehaviour, IDamageable
         //============== 처치 횟수 기록 ==============
         if (dummy == null)
         {
+            CombatSound.Play(CombatSoundId.EnemyDeath);
             StageClearManager.NotifyEnemyDefeated(this);
 
             if (SaveData.Instance != null)
@@ -358,6 +359,7 @@ public abstract class EnemyController : MonoBehaviour, IDamageable
     // 컴포넌트 초기화 + 시작 방향 랜덤 설정
     protected virtual void Awake()
     {
+        EnemyVisualSorting.Install(gameObject);
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         animator = GetComponentInChildren<Animator>();

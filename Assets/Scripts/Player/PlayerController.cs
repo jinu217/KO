@@ -598,6 +598,13 @@ public class PlayerController : MonoBehaviour, IDamageable
     // 컴포넌트 초기화
     void Awake()
     {
+        // Keep the whole player above enemy/boss parts without changing internal limb/weapon sorting.
+        var playerSortingGroup = GetComponent<UnityEngine.Rendering.SortingGroup>();
+        if (playerSortingGroup == null)
+            playerSortingGroup = gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
+        playerSortingGroup.sortingLayerName = "Front";
+        playerSortingGroup.sortingOrder = 1000;
+
         stats.CopyFrom(baseStats);
         ApplyPersistentUpgrades();
         rb = GetComponent<Rigidbody2D>();
@@ -1420,7 +1427,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         // 실제 타격 이벤트 위치에서 무기 타입에 맞는 공격 이펙트를 재생합니다.
         if (combatEffects == null)
             combatEffects = GetComponent<PlayerCombatEffects>();
-        combatEffects?.PlayAttackEffect(currentWeapon, pos, dir);
+        combatEffects?.PlayAttackEffect(currentWeapon, pos, dir, attackSize: size);
         CombatSound.PlaySwing(currentWeapon);
 
         // IDamageable 구현 오브젝트에 데미지 전달 (적/보스 통합)

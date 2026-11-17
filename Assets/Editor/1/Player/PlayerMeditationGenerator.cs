@@ -10,7 +10,7 @@ using UnityEngine;
 public static class PlayerMeditationGenerator
 {
     public const string Folder = "Assets/Animations/1/Player/";
-    public const float EnterDuration = .8f, LoopDuration = 3f, ExitDuration = .35f;
+    public const float EnterDuration = .6f, LoopDuration = 3f, ExitDuration = .28f;
     [MenuItem("Tools/Player/Meditation/Generate And Setup %#&F8")]
     public static void Generate()
     {
@@ -158,13 +158,14 @@ public static class PlayerMeditationGenerator
         var path = Folder + name + ".anim";
         var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
         if (clip == null) { clip = new AnimationClip(); AssetDatabase.CreateAsset(clip, path); }
-        clip.ClearCurves(); clip.name = name; clip.frameRate = 12;
+        clip.ClearCurves(); clip.name = name; clip.frameRate = loop ? 12 : 60;
         var curves = new AnimationCurve[rig.nodes.Length, 7];
         for (int i = 0; i < rig.nodes.Length; i++) for (int c = 0; c < 7; c++) curves[i,c] = new AnimationCurve();
-        int frames = Mathf.CeilToInt(duration * 12);
+        float sampleRate = clip.frameRate;
+        int frames = Mathf.CeilToInt(duration * sampleRate);
         for (int frame = 0; frame <= frames; frame++)
         {
-            float t = Mathf.Min(frame / 12f, duration); var p = pose(t); rig.Pose(p.weight, p.breath);
+            float t = Mathf.Min(frame / sampleRate, duration); var p = pose(t); rig.Pose(p.weight, p.breath);
             for (int i = 0; i < rig.nodes.Length; i++)
             {
                 var n = rig.nodes[i];
@@ -176,8 +177,8 @@ public static class PlayerMeditationGenerator
         {
             for (int k = 0; k < curves[i,c].length; k++)
             {
-                AnimationUtility.SetKeyLeftTangentMode(curves[i,c],k,AnimationUtility.TangentMode.Constant);
-                AnimationUtility.SetKeyRightTangentMode(curves[i,c],k,AnimationUtility.TangentMode.Constant);
+                AnimationUtility.SetKeyLeftTangentMode(curves[i,c],k,loop ? AnimationUtility.TangentMode.Constant : AnimationUtility.TangentMode.ClampedAuto);
+                AnimationUtility.SetKeyRightTangentMode(curves[i,c],k,loop ? AnimationUtility.TangentMode.Constant : AnimationUtility.TangentMode.ClampedAuto);
             }
             string prop = c < 3 ? "m_LocalPosition." + "xyz"[c] : c == 3 ? "localEulerAnglesRaw.z" : "m_LocalScale." + "xyz"[c-4];
             AnimationUtility.SetEditorCurve(clip,EditorCurveBinding.FloatCurve(AnimationUtility.CalculateTransformPath(rig.nodes[i],rig.root),typeof(Transform),prop),curves[i,c]);
