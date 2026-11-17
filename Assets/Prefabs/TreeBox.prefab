@@ -181,8 +181,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BreakableObject
   hitCountToBreak: 3
-  playBoxSounds: 1
   showDebugLog: 1
+  playBoxSounds: 1
+  useCustomSounds: 0
+  hitSound: 1
+  breakSound: 2
 --- !u!114 &6676313743725740275
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -200,6 +203,8 @@ MonoBehaviour:
   valuePerPickup: 1
   maxPickupCount: 10
   spawnOffset: {x: 0, y: 0.3}
+  mergeCount: 10
+  bigCoinScale: 1.5
   popForceX: 2.5
   popForceYMin: 3
   popForceYMax: 5
