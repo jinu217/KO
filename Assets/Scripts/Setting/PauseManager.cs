@@ -65,6 +65,8 @@ public class PauseManager : MonoBehaviour
 
         Time.timeScale = 1f;
         IsPaused = false;
+        ShopInteractionState.IsPauseMenuOpen = false;
+        ShopInteractionState.LastPauseClosedFrame = Time.frameCount;
         currentConfirmType = ConfirmType.None;
     }
 
@@ -159,6 +161,8 @@ public class PauseManager : MonoBehaviour
     public void Resume()
     {
         IsPaused = false;
+        ShopInteractionState.IsPauseMenuOpen = false;
+        ShopInteractionState.LastPauseClosedFrame = Time.frameCount;
         ShopInteractionState.IsPauseMenuOpen = false;
 
         if (pausePanel != null)
@@ -293,6 +297,8 @@ public class PauseManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         IsPaused = false;
+        ShopInteractionState.IsPauseMenuOpen = false;
+        ShopInteractionState.LastPauseClosedFrame = Time.frameCount;
 
         if (confirmPanel != null)
             confirmPanel.SetActive(false);

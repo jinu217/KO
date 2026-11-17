@@ -43762,6 +43762,7 @@ GameObject:
   - component: {fileID: 1988549909}
   - component: {fileID: 1988549908}
   - component: {fileID: 1988549907}
+  - component: {fileID: 9223372036854775808}
   m_Layer: 5
   m_Name: "\uAE30\uACC4\uD654 5\uB2E8\uACC4"
   m_TagString: Untagged
@@ -46378,3 +46379,34 @@ SceneRoots:
   - {fileID: 1356571784}
   - {fileID: 348851566}
   - {fileID: 2068210631}
+--- !u!114 &9223372036854775808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988549906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 882581e76503d034897bb53f00d57822, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MachineHeartShake
+  playerStatus: {fileID: 0}
+  startMachineCount: 5
+  secondBeatStrength: 0.7
+  beatDecay: 14
+  idleRatio: 0
+  shakeSettings:
+  - positionAmount: 2.5
+    rotationAmount: 1.5
+    speed: 30
+  - positionAmount: 3.5
+    rotationAmount: 2.5
+    speed: 36
+  - positionAmount: 5
+    rotationAmount: 3.5
+    speed: 42
+  - positionAmount: 6.5
+    rotationAmount: 5
+    speed: 50
+  changeSpeed: 6
