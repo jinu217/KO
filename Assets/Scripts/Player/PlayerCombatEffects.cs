@@ -38,12 +38,16 @@ public sealed class PlayerCombatEffects : MonoBehaviour
         public Sprite[] frames;
         public float elapsed;
         public float fps;
+        public SpriteRenderer scytheBlade;
+        public BossSlashSweepVisual.SweepPose scythePose;
+        public float facing;
+        public MobEffects.Effect scytheSheet;
     }
 
     private readonly Dictionary<Sprite, Sprite[]> frameCache = new Dictionary<Sprite, Sprite[]>();
     private readonly List<ActiveEffect> activeEffects = new List<ActiveEffect>();
 
-    public void PlayAttackEffect(WeaponType weapon, Vector2 position, float facing, float? daggerWeaponHeight = null)
+    public void PlayAttackEffect(WeaponType weapon, Vector2 position, float facing, float? daggerWeaponHeight = null, Vector2? attackSize = null)
     {
         Sprite sheet;
         bool flipY = false;
@@ -53,7 +57,7 @@ public sealed class PlayerCombatEffects : MonoBehaviour
                 sheet = sting;
                 break;
             case WeaponType.Scythe:
-                sheet = cutMedium;
+                sheet = sting;
                 break;
             case WeaponType.Sword:
                 sheet = slashBig;
@@ -81,7 +85,8 @@ public sealed class PlayerCombatEffects : MonoBehaviour
             if (daggerWeaponHeight.HasValue || anchor != null)
                 effectPosition.y = (daggerWeaponHeight ?? anchor.position.y) - 0.05f;
         }
-        Play(sheet, effectPosition, direction, flipY, 1.5f, weapon == WeaponType.Scythe ? 1.5f : 1f);
+        Play(sheet, effectPosition, direction, flipY, 1.5f, weapon == WeaponType.Blunt ? 1.3f : 1f,
+            weapon == WeaponType.Scythe ? DaggerEffectAnchor?.GetComponent<SpriteRenderer>() : null, attackSize);
     }
 
     public Transform DaggerEffectAnchor
@@ -100,7 +105,7 @@ public sealed class PlayerCombatEffects : MonoBehaviour
         Play(sheet, (Vector2)transform.position + damageOffset, 1f, false);
     }
 
-    private void Play(Sprite sheet, Vector2 position, float facing, bool flipY, float speedMultiplier = 1f, float sizeMultiplier = 1f)
+    private void Play(Sprite sheet, Vector2 position, float facing, bool flipY, float speedMultiplier = 1f, float sizeMultiplier = 1f, SpriteRenderer scytheBlade = null, Vector2? attackSize = null)
     {
         if (!isActiveAndEnabled || sheet == null)
             return;
@@ -127,16 +132,59 @@ public sealed class PlayerCombatEffects : MonoBehaviour
         renderer.sortingLayerID = layer;
         renderer.sortingOrder = order;
 
-        activeEffects.Add(new ActiveEffect
+        var active = new ActiveEffect
         {
             gameObject = effectObject,
             renderer = renderer,
             frames = frames,
-            fps = fps
-        });
+            fps = fps,
+            facing = facing
+        };
+        if (scytheBlade != null && scytheBlade.sprite != null)
+        {
+            active.scytheBlade = scytheBlade;
+            active.scytheSheet = new MobEffects.Effect { sheet = sheet.texture, columns = FrameCount };
+            // Attack_Sythe: wind-up finishes at .20s, hit at .25s, swing at .33s.
+            // The shoulder/forearm/hand sum advances ~63 degrees before the hit,
+            // then ~45 degrees to the finish. Keep this arc fixed through recovery.
+            Vector2 hitSize = attackSize ?? new Vector2(2.5f, 1.5f);
+            Vector2 hitCenter = position - new Vector2(facing * attackOffset.x, attackOffset.y);
+            Vector3 center = new Vector3(hitCenter.x - facing * hitSize.x * .5f,
+                hitCenter.y, transform.position.z);
+            float reach = Mathf.Max(.01f, hitSize.x);
+            active.scythePose = new BossSlashSweepVisual.SweepPose
+            {
+                center = center,
+                radius = reach,
+                aspect = hitSize.y * .5f / reach,
+                start = 63f,
+                end = -45f
+            };
+            DrawScythe(active);
+        }
+        activeEffects.Add(active);
         effectObject.SetActive(true);
         // Update가 중단되더라도 별도 GameObject가 영구히 남지 않도록 수명을 예약합니다.
         if (Application.isPlaying) Destroy(effectObject, (FrameCount + 1f) / fps);
+    }
+
+    private void DrawScythe(ActiveEffect effect)
+    {
+        if (effect.scytheBlade == null) return;
+        // Reveal only through the fast cutting interval; never follow the return pose.
+        float age = Mathf.Floor(effect.elapsed * effect.fps) / effect.fps;
+        float reveal = Mathf.Lerp(63f / 108f, 1f, Mathf.Clamp01(age / .0833f));
+        var visual = BossSlashSweepVisual.Draw(effect.renderer, effect.scytheBlade,
+            BossSlashSweepVisual.Plane.Down, effect.facing, pose: effect.scythePose,
+            reveal: reveal, sheetOverride: effect.scytheSheet, constrainToBlade: false,
+            fitStingHead: false, bandThickness: .65f);
+        if (visual != null && visual.View != null)
+        {
+            // Detached mesh sits behind the grouped player and ahead of enemy bodies.
+            ResolveSorting(out int layer, out int order);
+            visual.View.sortingLayerID = layer;
+            visual.View.sortingOrder = order - sortingOrderOffset - 1;
+        }
     }
 
     private Sprite[] GetFrames(Sprite sheet)
@@ -187,7 +235,9 @@ public sealed class PlayerCombatEffects : MonoBehaviour
         foreach (var effect in activeEffects)
         {
             int frame = Mathf.FloorToInt(age * effect.fps);
+            effect.elapsed = age;
             effect.renderer.sprite = frame < effect.frames.Length ? effect.frames[frame] : null;
+            if (effect.scytheBlade != null) DrawScythe(effect);
         }
     }
     public void ClearPreview()
@@ -215,7 +265,10 @@ public sealed class PlayerCombatEffects : MonoBehaviour
             if (frame >= effect.frames.Length)
                 RemoveEffect(i);
             else
+            {
                 effect.renderer.sprite = effect.frames[frame];
+                if (effect.scytheBlade != null) DrawScythe(effect);
+            }
         }
     }
 

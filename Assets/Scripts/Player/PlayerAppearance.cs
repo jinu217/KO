@@ -1,4 +1,4 @@
-﻿//플레이어 외형(장비) 변경 연결 
+//플레이어 외형(장비) 변경 연결
 using UnityEngine;
 
 public class PlayerAppearance : MonoBehaviour
@@ -43,6 +43,7 @@ public class PlayerAppearance : MonoBehaviour
     private void Awake()
     {
         FindWeaponRenderer();
+        EnsureVisualState();
     }
 
     private void FindWeaponRenderer()

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -98,9 +98,26 @@ public sealed class EquipmentVisualState
             if (r == null || r.transform.name != "Sword") continue;
             var item = ItemFor("Sword");
             if (item == null) continue;
-            var delta = Quaternion.Euler(0, 0, (item.previewSprite != null && (item.previewSprite.name == "나무 검" || item.previewSprite.name == "나무 단검" || item.previewSprite.name == "나무 창") ? 0f : WeaponRestAngle(item.weaponType)));
+            var delta = Quaternion.Euler(0, 0, (item.previewSprite != null && (item.previewSprite.name == "나무 검" || item.previewSprite.name == "나무 단검") ? 0f : WeaponRestAngle(item.weaponType)));
             r.transform.localRotation *= delta;
             appliedRotation[r.transform] = delta;
+        }
+        // Every equipped weapon stays behind all body parts, including rear hands.
+        foreach (var weapon in renderers)
+        {
+            if (weapon == null || weapon.transform.name != "Sword") continue;
+            int layer = SortingLayer.NameToID("Back"), order = 0;
+            bool found = false;
+            foreach (var part in renderers)
+            {
+                if (part == null || part == weapon || part.sprite == null || !part.enabled) continue;
+                int value = SortingLayer.GetLayerValueFromID(part.sortingLayerID);
+                int current = SortingLayer.GetLayerValueFromID(layer);
+                if (!found || value < current) { layer = part.sortingLayerID; order = part.sortingOrder; found = true; }
+                else if (value == current) order = Mathf.Min(order, part.sortingOrder);
+            }
+            weapon.sortingLayerID = layer;
+            weapon.sortingOrder = Mathf.Max(-32768, order - 1);
         }
     }
 }

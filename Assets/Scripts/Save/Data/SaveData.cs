@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // - 저장할 게임 데이터 관리
 
@@ -88,7 +88,10 @@ public class SaveData : MonoBehaviour
     public void ResetRun()
     {
         isLoaded = false;
-        run = new RunData();
+        run = new RunData
+        {
+            coin = Mathf.Max(0, persistent.startingCoinBonus)
+        };
         spawnPosition = Vector3.zero;
         potionCount = 0;
     }

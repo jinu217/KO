@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 // Basic Attack + Skills 데이터만 실행하는 중간보스 공통 컨트롤러
@@ -152,6 +152,7 @@ public class MidBossController : MonoBehaviour, IDamageable, IBossSkillContext
 
     protected virtual void Awake()
     {
+        EnemyVisualSorting.Install(gameObject);
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         bossCollider = GetComponent<Collider2D>();
@@ -673,7 +674,7 @@ public class MidBossController : MonoBehaviour, IDamageable, IBossSkillContext
     public float GetSkillDamage(float baseDamage)
         => Mathf.Max(0f, (baseDamage * damageMultiplier + damageAdd) * GetExternalDamageMultiplier());
     public float GetSkillDelay(float baseDelay)
-        => baseDelay / Mathf.Max(0.01f, (attackSpeedMultiplier + attackSpeedAdd) * GetExternalAttackSpeedMultiplier());
+        => baseDelay / Mathf.Max(0.01f, (data != null ? Mathf.Max(.1f, data.attackSpeed) : 1f) * (attackSpeedMultiplier + attackSpeedAdd) * GetExternalAttackSpeedMultiplier());
 
     public void ApplySkillBuff(BossBuffSkillData buff)
     {

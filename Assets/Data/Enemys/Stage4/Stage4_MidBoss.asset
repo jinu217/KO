@@ -12,25 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fdbe770d7a98b23418afef3471c5d301, type: 3}
   m_Name: Stage4_MidBoss
   m_EditorClassIdentifier: Assembly-CSharp::MidBossData
-  maxHp: 650
-  chaseSpeed: 2.8
-  detectRange: 10
-  chaseRange: 15
-  positionUpdateDelay: 0.12
+  maxHp: 620
+  attackSpeed: 1
+  chaseSpeed: 3.3
+  detectRange: 9.5
+  chaseRange: 22
+  positionUpdateDelay: 0.21
   wallCheckDistance: 0.55
   basicAttack:
     skillName: "\uAE30\uBCF8 \uACF5\uACA9: \uB0B4\uB824\uCC0D\uAE30 2\uD68C + \uC804\uBC29
       \uBC00\uC5B4\uBCA0\uAE30"
     skillType: 0
     executionOrder: 0
-    cooldown: 2.5
+    cooldown: 2.8
     excludeDistanceCooldownReduction: 0
     minimumPhase: 1
-    castRange: 3.4
+    castRange: 3.468
     forceCastMinDistance: 0
     forceCastRemainingCooldown: 0
     preDelay: 0
-    postDelay: 0
+    postDelay: 0.6
     active:
       attackSteps:
       - stepName: "1\uD0C0 \uC81C\uC790\uB9AC \uB0B4\uB824\uCC0D\uAE30"
@@ -40,10 +41,11 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 8
-        hitboxSize: {x: 2.4, y: 2.4}
+        damage: 15
+        hitboxSize: {x: 2.424, y: 2.424}
         hitboxOffset: {x: 1.35, y: -0.15}
-        knockbackForce: {x: 1.2, y: 0.5}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 1.104, y: 0.46}
         knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
@@ -69,10 +71,11 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 8
-        hitboxSize: {x: 2.4, y: 2.4}
+        damage: 15
+        hitboxSize: {x: 2.424, y: 2.424}
         hitboxOffset: {x: 1.35, y: -0.15}
-        knockbackForce: {x: 1.2, y: 0.5}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 1.104, y: 0.46}
         knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
@@ -98,13 +101,14 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 12
-        hitboxSize: {x: 2.9, y: 1.55}
+        damage: 22
+        hitboxSize: {x: 2.929, y: 1.565}
         hitboxOffset: {x: 1.55, y: -0.05}
-        knockbackForce: {x: 7, y: 3}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 6.44, y: 2.76}
         knockbackAwayFromCenter: 0
-        moveSpeed: 2.4
-        maxMoveDistance: 0.45
+        moveSpeed: 2.448
+        maxMoveDistance: 0.441
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
         stopAtWall: 1
@@ -127,10 +131,10 @@ MonoBehaviour:
   - skillName: "\uB0AB \uD68C\uC804 \uB3C4\uC57D \uB0B4\uB824\uCC0D\uAE30"
     skillType: 0
     executionOrder: 0
-    cooldown: 11
+    cooldown: 14
     excludeDistanceCooldownReduction: 0
     minimumPhase: 1
-    castRange: 5.5
+    castRange: 5.61
     forceCastMinDistance: 0
     forceCastRemainingCooldown: 0
     preDelay: 0
@@ -144,10 +148,11 @@ MonoBehaviour:
         duration: 0
         interval: 0
         attackCount: 1
-        damage: 14
-        hitboxSize: {x: 5.5, y: 3}
+        damage: 25.5
+        hitboxSize: {x: 5.555, y: 3.03}
         hitboxOffset: {x: 0, y: 0}
-        knockbackForce: {x: 5, y: 2}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 4.6, y: 1.84}
         knockbackAwayFromCenter: 1
         moveSpeed: 0
         maxMoveDistance: 0
@@ -176,11 +181,12 @@ MonoBehaviour:
         damage: 0
         hitboxSize: {x: 0, y: 0}
         hitboxOffset: {x: 0, y: 0}
+        useAuthoredHitbox: 0
         knockbackForce: {x: 0, y: 0}
         knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
-        jumpForce: {x: 4, y: 10}
+        jumpForce: {x: 3.76, y: 9.7}
         slamSpeed: 0
         stopAtWall: 0
         stopOnPlayerHit: 0
@@ -202,15 +208,16 @@ MonoBehaviour:
         duration: 0.5
         interval: 0
         attackCount: 1
-        damage: 17
-        hitboxSize: {x: 3.5, y: 2}
+        damage: 31
+        hitboxSize: {x: 3.535, y: 2.02}
         hitboxOffset: {x: 1, y: 0}
-        knockbackForce: {x: 3, y: 2}
+        useAuthoredHitbox: 0
+        knockbackForce: {x: 2.76, y: 1.84}
         knockbackAwayFromCenter: 0
         moveSpeed: 0
         maxMoveDistance: 0
         jumpForce: {x: 0, y: 0}
-        slamSpeed: 22
+        slamSpeed: 21.12
         stopAtWall: 0
         stopOnPlayerHit: 0
         pullTargetOffset: {x: 0, y: 0}
@@ -230,14 +237,14 @@ MonoBehaviour:
   - skillName: "\uB0AB\uC73C\uB85C \uB04C\uC5B4\uC624\uAE30 \uD6C4 \uC804\uBC29 \uD68C\uC804"
     skillType: 0
     executionOrder: 0
-    cooldown: 9.5
+    cooldown: 13
     excludeDistanceCooldownReduction: 0
     minimumPhase: 1
-    castRange: 5.5
+    castRange: 5.61
     forceCastMinDistance: 0
     forceCastRemainingCooldown: 0
     preDelay: 0
-    postDelay: 0
+    postDelay: 0.65
     active:
       attackSteps:
       - stepName: "\uC804\uBC29 \uD50C\uB808\uC774\uC5B4 \uB04C\uC5B4\uC624\uAE30"
@@ -250,9 +257,10 @@ MonoBehaviour:
         damage: 0
         hitboxSize: {x: 5.2, y: 2.4}
         hitboxOffset: {x: 2.6, y: 0}
+        useAuthoredHitbox: 0
         knockbackForce: {x: 0, y: 0}
         knockbackAwayFromCenter: 0
-        moveSpeed: 15
+        moveSpeed: 15.3
         maxMoveDistance: 0
         jumpForce: {x: 0, y: 0}
         slamSpeed: 0
@@ -274,11 +282,12 @@ MonoBehaviour:
         preDelay: 0
         postDelay: 0.75
         duration: 1.5
-        interval: 0.3
+        interval: 0.55
         attackCount: 5
-        damage: 4
-        hitboxSize: {x: 3.4, y: 2}
+        damage: 6
+        hitboxSize: {x: 3.434, y: 2.02}
         hitboxOffset: {x: 1.7, y: 0}
+        useAuthoredHitbox: 0
         knockbackForce: {x: 0, y: 0}
         knockbackAwayFromCenter: 0
         moveSpeed: 0
@@ -304,7 +313,7 @@ MonoBehaviour:
   - skillName: "3\uC2A4\uD0AC \uD5C8\uAE30"
     skillType: 1
     executionOrder: 0
-    cooldown: 18
+    cooldown: 24
     excludeDistanceCooldownReduction: 0
     minimumPhase: 1
     castRange: 0
@@ -322,4 +331,4 @@ MonoBehaviour:
         value: 1.15
       - stat: 8
         valueMode: 2
-        value: 0.25
+        value: 0.12

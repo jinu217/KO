@@ -67,6 +67,8 @@ public class PauseManager : MonoBehaviour
 
         Time.timeScale = 1f;
         IsPaused = false;
+        ShopInteractionState.IsPauseMenuOpen = false;
+        ShopInteractionState.LastPauseClosedFrame = Time.frameCount;
         currentConfirmType = ConfirmType.None;
 
         //============== 이전 씬에서 남은 정지 상태 초기화 ==============
@@ -177,6 +179,8 @@ public class PauseManager : MonoBehaviour
     public void Resume()
     {
         IsPaused = false;
+        ShopInteractionState.IsPauseMenuOpen = false;
+        ShopInteractionState.LastPauseClosedFrame = Time.frameCount;
         ShopInteractionState.IsPauseMenuOpen = false;
 
         //============== 정지를 닫은 프레임 기록 (같은 프레임 F 입력 상호작용 방지) ==============
@@ -320,6 +324,7 @@ public class PauseManager : MonoBehaviour
         Time.timeScale = 1f;
         IsPaused = false;
         ShopInteractionState.IsPauseMenuOpen = false;
+        ShopInteractionState.LastPauseClosedFrame = Time.frameCount;
 
         if (confirmPanel != null)
             confirmPanel.SetActive(false);

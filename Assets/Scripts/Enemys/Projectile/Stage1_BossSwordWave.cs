@@ -1,9 +1,9 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public sealed class Stage1_BossSwordWave : MonoBehaviour, IBossSpawnedSkillObject, IDamageable
 {
-    [SerializeField] private float speed = 9f;
-    [SerializeField] private float lifeTime = 3f;
+    [SerializeField] private float speed = 8.5f;
+    [SerializeField] private float lifeTime = 3.2f;
     [SerializeField, Tooltip("일반 검기의 넉백 힘")]
     private Vector2 knockbackForce = new Vector2(4f, 1.5f);
     private float damage;

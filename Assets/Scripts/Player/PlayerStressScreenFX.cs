@@ -182,7 +182,12 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
         {
             machineRedMaterial.SetFloat("_Progress", Mathf.Pow(redAmount, 1.35f));
             Color red = settings.machineRedColor;
-            red.a = Mathf.Clamp(settings.machineRedOpacity, 0, .25f) * redAmount * strength;
+            // Equipment 0..5: 0%, 3%, 8%, 13%, 18%, 23%; interpolate equipment changes smoothly.
+            float equipmentCount = Mathf.Clamp01(redAmount) * 5f;
+            float equipmentOpacity = equipmentCount <= 1f
+                ? equipmentCount * .03f
+                : .03f + (equipmentCount - 1f) * .05f;
+            red.a = equipmentOpacity * Mathf.Clamp01(settings.machineRedOpacity / .25f) * strength;
             machineRed.color = red;
         }
         noise.color = new Color(.9f, .95f, 1,

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -11,10 +11,10 @@ public class BuffShamanPotionProduct
     public string displayName;
     [Tooltip("판매 포션 ItemData")]
     public ItemData potion;
-    [Tooltip("포션 1개당 코인 가격")]
+    [Tooltip("첫 구매 코인 가격. 해당 포션 구매 수량마다 직전 가격의 10%씩 증가합니다.")]
     [Min(0)] public int coinPrice;
     [Tooltip("한 회차에서 구매할 수 있는 총 최대 수량")]
-    [Min(1)] public int maxPurchaseCount = 99;
+    [Min(1)] public int maxPurchaseCount = 25;
     [Tooltip("방향키로 포션을 가리킬 때 노란색이 되는 1차 선택 텍스트")]
     public TMP_Text primarySelectionText;
     [Tooltip("공격키로 포션을 선택했을 때 노란색이 되는 2차 선택 텍스트")]
@@ -32,7 +32,7 @@ public class BuffShamanStatProduct
     public ShamanUpgradeType upgradeType;
     [Tooltip("1회당 스탯 증가량")]
     public float amountPerPurchase = 1f;
-    [Tooltip("1회당 소울 가격")]
+    [Tooltip("첫 구매 소울 가격. 해당 스탯 누적 구매 횟수마다 직전 가격의 10%씩 증가합니다.")]
     [Min(0)] public int soulPrice;
     [Tooltip("세이브 파일당 최대 구매 횟수")]
     [Min(1)] public int maxPurchaseCount = 1;
@@ -269,7 +269,12 @@ public class BuffShamanShopNPC : NPCShopBase
             return;
         }
 
-        if (!TryPay(CurrencyType.Coin, product.coinPrice * purchaseCount))
+        if (purchaseCount <= 0 || purchaseCount > GetMaximumPurchasableCount())
+        {
+            SetUnavailableFeedback();
+            return;
+        }
+        if (!TryPay(CurrencyType.Coin, (int)GetSelectedTotalPrice(purchaseCount)))
             return;
 
         for (int i = 0; i < purchaseCount; i++)
@@ -299,7 +304,12 @@ public class BuffShamanShopNPC : NPCShopBase
             return;
         }
 
-        if (!TryPay(CurrencyType.Soul, product.soulPrice * purchaseCount))
+        if (purchaseCount > GetMaximumPurchasableCount())
+        {
+            SetUnavailableFeedback();
+            return;
+        }
+        if (!TryPay(CurrencyType.Soul, (int)GetSelectedTotalPrice(purchaseCount)))
             return;
 
         PlayerController.PurchasePersistentUpgrade(
@@ -339,7 +349,7 @@ public class BuffShamanShopNPC : NPCShopBase
         CurrencyType currencyType = GetSelectedCurrencyType();
         string currencyName = currencyType == CurrencyType.Coin ? "COIN" : "SOUL";
         if (selectedInfoText != null)
-            selectedInfoText.text = $"{GetSelectedName()}\n{currencyName} : {GetSelectedUnitPrice() * Mathf.Max(1, purchaseCount)}";
+            selectedInfoText.text = $"{GetSelectedName()}\n{currencyName} : {GetSelectedTotalPrice(Mathf.Max(1, purchaseCount))}";
 
         int maximum = GetMaximumPurchasableCount();
         if (selectedCountText != null)
@@ -380,11 +390,26 @@ public class BuffShamanShopNPC : NPCShopBase
         return mainSelection == MainSelection.Stat ? CurrencyType.Soul : CurrencyType.Coin;
     }
 
-    private int GetSelectedUnitPrice()
+    private int GetSelectedBasePrice()
     {
         if (mainSelection != MainSelection.Stat)
             return GetSelectedPotion()?.coinPrice ?? 0;
         return GetSelectedStat()?.soulPrice ?? 0;
+    }
+
+    private int GetSelectedPurchaseCount()
+    {
+        if (mainSelection != MainSelection.Stat)
+            return GetSelectedPotionPurchaseCount();
+        BuffShamanStatProduct stat = GetSelectedStat();
+        return stat != null && PlayerController != null
+            ? PlayerController.GetPersistentUpgradePurchaseCount(stat.upgradeType)
+            : 0;
+    }
+
+    private long GetSelectedTotalPrice(int quantity)
+    {
+        return ShopPricing.TotalPrice(GetSelectedBasePrice(), GetSelectedPurchaseCount(), quantity);
     }
 
     private int GetMaximumPurchasableCount()
@@ -392,12 +417,10 @@ public class BuffShamanShopNPC : NPCShopBase
         if (IsSelectedPurchasedForRound())
             return 0;
 
-        int unitPrice = GetSelectedUnitPrice();
         CurrencyType currencyType = GetSelectedCurrencyType();
         int ownedCurrency = Currency == null
             ? 0
             : currencyType == CurrencyType.Coin ? Currency.coin : Currency.soul;
-        int affordableCount = unitPrice <= 0 ? int.MaxValue : ownedCurrency / unitPrice;
 
         int productLimit;
         if (mainSelection == MainSelection.Stat)
@@ -410,10 +433,13 @@ public class BuffShamanShopNPC : NPCShopBase
         else
         {
             BuffShamanPotionProduct potion = GetSelectedPotion();
+            if (potion == null || potion.potion == null)
+                return 0;
             productLimit = GetRemainingPotionPurchaseCount(potion);
         }
 
-        return Mathf.Max(0, Mathf.Min(productLimit, affordableCount));
+        return ShopPricing.AffordableCount(
+            GetSelectedBasePrice(), GetSelectedPurchaseCount(), ownedCurrency, productLimit);
     }
 
     private int GetRemainingStatPurchaseCount(BuffShamanStatProduct product)

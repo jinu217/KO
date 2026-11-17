@@ -13,6 +13,7 @@ public class EndingSceneController : MonoBehaviour
     {
         public EndingType endingType;
         public Sprite backgroundImage;
+        public AudioClip music;
     }
     
     [Header("페이드 연출")]
@@ -178,6 +179,14 @@ public class EndingSceneController : MonoBehaviour
     //============== 엔딩 연출 순서 ==============
     private IEnumerator PlayEndingSequence()
     {
+        // Wait for scene audio initialization before selecting this ending's track.
+        yield return null;
+        foreach (var ending in endingBackgrounds)
+            if (ending.endingType == currentEndingType && ending.music != null)
+            {
+                AudioManager.Instance?.PlayBGM(ending.music);
+                break;
+            }
         //============== 씬 시작 페이드 인 ==============
         if (fadeManager != null)
             yield return StartCoroutine(fadeManager.FadeIn());
