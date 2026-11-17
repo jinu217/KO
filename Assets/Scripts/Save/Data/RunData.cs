@@ -1,12 +1,12 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 [System.Serializable]
 public class RunData
 {
     public bool initialized;
 
-    public float hp = 50f;
-    public float maxHp = 50f;
+    public float hp = 60f;
+    public float maxHp = 60f;
     public float sp = 100f;
     public float bpm = 91f;
 
@@ -20,7 +20,7 @@ public class RunData
 
     public bool startWeaponGiven;   // 시작 무기 지급 여부
 
-    public int healPotionCount;
+    public int healPotionCount = 1;
     public int bpmPotionCount;
     public int coin;
 

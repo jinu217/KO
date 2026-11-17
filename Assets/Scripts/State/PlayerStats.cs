@@ -1,4 +1,4 @@
-[System.Serializable]
+﻿[System.Serializable]
 public enum ShamanUpgradeType
 {
     AttackDamage,
@@ -14,13 +14,13 @@ public enum ShamanUpgradeType
 [System.Serializable]
 public class PlayerStats
 {
-    public float maxHp = 50f;
-    public float attackDamage = 10f;
+    public float maxHp = 60f;
+    public float attackDamage = 8f;
     public float attackSpeed = 1f;
-    public float critChance = 0.5f;
-    public float critDamage = 1.5f;
-    public float moveSpeed = 5f;
-    public float defense = 10f;
+    public float critChance = 0.07f;
+    public float critDamage = 1.6f;
+    public float moveSpeed = 5.1f;
+    public float defense = 6f;
     public float jumpForce = 15f;
     public int maxJumpCount = 1;
 

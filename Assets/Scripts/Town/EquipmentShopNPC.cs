@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -31,13 +31,13 @@ public class EquipmentShopNPC : NPCShopBase
 
     [Header("Price By Rarity")]
     [Tooltip("노말 장비 코인 가격")]
-    [SerializeField, Min(0)] private int normalPrice = 50;
+    [SerializeField, Min(0)] private int normalPrice = 20;
     [Tooltip("레어 장비 코인 가격")]
-    [SerializeField, Min(0)] private int rarePrice = 100;
+    [SerializeField, Min(0)] private int rarePrice = 45;
     [Tooltip("에픽 장비 코인 가격")]
-    [SerializeField, Min(0)] private int epicPrice = 200;
+    [SerializeField, Min(0)] private int epicPrice = 85;
     [Tooltip("레전더리 장비 코인 가격")]
-    [SerializeField, Min(0)] private int legendaryPrice = 400;
+    [SerializeField, Min(0)] private int legendaryPrice = 140;
 
     [Header("Rarity Chance")]
     [Tooltip("노말 장비 기본 등장 확률")]

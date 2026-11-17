@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 // 2스테이지 메인보스의 안전 욕구 전용 상태와 행동을 모두 소유한다.
@@ -7,13 +7,13 @@ public sealed class Stage2_MainBossDesireSkill : MonoBehaviour
 
     [Header("발동")]
     [SerializeField, Min(0f), Tooltip("욕망 스킬 재사용 대기시간입니다. 발동 시작 순간부터 계산합니다.")]
-    private float cooldown = 60f;
+    private float cooldown = 52.0f;
     [SerializeField, Min(0f), Tooltip("욕망 스킬 발동 후 일반 행동을 다시 시작하기 전 대기시간입니다.")]
-    private float castDelay = 0.8f;
+    private float castDelay = 0.9f;
     [SerializeField, Min(0f), Tooltip("안전 필드가 유지되는 시간입니다.")]
-    private float fieldDuration = 25f;
+    private float fieldDuration = 18.0f;
     [SerializeField, Min(0f), Tooltip("기본 피해 감소와 필드 제거 후 피해 증가를 포함한 전체 효과 시간입니다.")]
-    private float damageEffectDuration = 30f;
+    private float damageEffectDuration = 22.0f;
     [SerializeField, Tooltip("욕망 스킬 발동 위치에 생성할 안전 필드 프리팹입니다. 2스테이지 안전 필드 컴포넌트와 트리거 방식의 2D 충돌체가 필요합니다.")]
     private GameObject fieldPrefab;
     [SerializeField, Tooltip("안전 필드가 나타나기 전에 한 번 재생할 효과 프리팹입니다. Animator와 등장 클립이 필요합니다.")]
@@ -31,27 +31,27 @@ public sealed class Stage2_MainBossDesireSkill : MonoBehaviour
 
     [Header("필드 내부 효과")]
     [SerializeField, InspectorName("기본 피해 감소율"), Range(0f, 1f), Tooltip("욕망 효과 중 항상 적용되는 받는 피해 감소율입니다. 0.25는 25% 감소입니다.")]
-    private float baseDamageReduction = 0.25f;
+    private float baseDamageReduction = 0.12f;
     [SerializeField, InspectorName("필드 추가 피해 감소율"), Range(0f, 1f), Tooltip("보스가 필드 안에 있을 때 기본 감소율에 더해지는 피해 감소율입니다.")]
-    private float fieldDamageReduction = 0.5f;
+    private float fieldDamageReduction = 0.28f;
     [SerializeField, InspectorName("필드 내부 공격력 배율"), Min(0f), Tooltip("보스가 필드 안에 있을 때 적용되는 공격력 배율입니다. 1.1은 10% 증가입니다.")]
-    private float fieldAttackMultiplier = 1.1f;
+    private float fieldAttackMultiplier = 1.08f;
     [SerializeField, InspectorName("체력 회복 간격"), Min(0.1f), Tooltip("보스가 필드 안에 있을 때 체력을 회복하는 간격입니다.")]
-    private float healInterval = 3f;
+    private float healInterval = 4.5f;
     [SerializeField, InspectorName("최대 체력 회복 비율"), Range(0f, 1f), Tooltip("한 번 회복할 최대 체력 비율입니다. 0.03은 최대 체력의 3%입니다.")]
-    private float healMaxHpRatio = 0.03f;
+    private float healMaxHpRatio = 0.01f;
     [SerializeField, InspectorName("필드 종료 후 피해 증가율"), Min(0f), Tooltip("필드 제거 후 전체 효과 종료까지 적용되는 받는 피해 증가율입니다.")]
-    private float postFieldDamageTakenIncrease = 0.25f;
+    private float postFieldDamageTakenIncrease = 0.3f;
 
     [Header("외부 복귀")]
     [SerializeField, Min(0f), Tooltip("보스가 필드 밖으로 나온 뒤 복귀용 넉백 공격을 시도하기까지의 시간입니다.")]
-    private float returnAttackDelay = 5f;
+    private float returnAttackDelay = 4.5f;
     [SerializeField, Min(0f), Tooltip("보스가 필드 밖으로 나온 뒤 전투를 중단하고 강제로 복귀하기까지의 시간입니다.")]
-    private float forcedReturnDelay = 10f;
+    private float forcedReturnDelay = 8.0f;
     [SerializeField, Min(0f), Tooltip("복귀용 넉백 공격 판정이 나오기 전 선딜레이입니다.")]
-    private float returnAttackPreDelay = 0.7f;
+    private float returnAttackPreDelay = 0.85f;
     [SerializeField, Min(0f), Tooltip("복귀용 넉백 공격이 플레이어에게 주는 피해입니다.")]
-    private float returnAttackDamage = 10f;
+    private float returnAttackDamage = 22.0f;
     [SerializeField, Tooltip("복귀용 넉백 공격 판정의 가로(X)·세로(Y) 크기입니다.")]
     private Vector2 returnAttackSize = new Vector2(4.55f, 2.59f);
     [SerializeField, Tooltip("보스 위치를 기준으로 한 복귀 공격 판정 중심입니다. X는 보는 방향으로 반전됩니다.")]
@@ -59,9 +59,9 @@ public sealed class Stage2_MainBossDesireSkill : MonoBehaviour
     [SerializeField, Tooltip("복귀 공격 적중 시 적용할 X/Y 넉백 힘입니다.")]
     private Vector2 returnAttackKnockback = new Vector2(16f, 5f);
     [SerializeField, Min(0f), Tooltip("복귀 공격이 빗나갔을 때 보스가 행동하지 못하는 시간입니다.")]
-    private float missedAttackStunDuration = 3f;
+    private float missedAttackStunDuration = 3.5f;
     [SerializeField, Min(0f), Tooltip("강제 복귀 상태에서 필드 중심으로 이동하는 속도입니다.")]
-    private float returnMoveSpeed = 8f;
+    private float returnMoveSpeed = 7.5f;
 
     private Stage2_MainBoss owner;
     private Stage2_SafetyField fieldVisual;

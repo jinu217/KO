@@ -335,16 +335,16 @@ public class PlayerController : MonoBehaviour, IDamageable
     [Tooltip("타일 1칸의 월드 높이(기본 1유닛)")]
     public float tileHeight = 1f;
     [Tooltip("목표 점프 높이(타일 개수)")]
-    public float jumpHeightInTiles = 3f;
+    public float jumpHeightInTiles = 3.55f;
     [Tooltip("true면 목표 타일 높이에 맞춰 점프 힘을 자동 계산")]
     public bool useCalculatedJumpForce = true;
 
     [Tooltip("점프 버튼을 빨리 떼면 상승 속도를 얼마나 줄일지(0~1)")]
-    [Range(0.1f, 1f)] public float jumpCutMultiplier = 0.5f;
+    [Range(0.1f, 1f)] public float jumpCutMultiplier = 0.48f;
     [Tooltip("점프 버튼 유지 시 추가 상승이 적용되는 최대 시간")]
-    public float maxJumpHoldTime = 0.12f;
+    public float maxJumpHoldTime = 0.14f;
     [Tooltip("점프 유지 중 중력을 얼마나 약하게 할지(낮을수록 더 높이 점프)")]
-    [Range(0.1f, 1f)] public float jumpHoldGravityMultiplier = 0.6f;
+    [Range(0.1f, 1f)] public float jumpHoldGravityMultiplier = 0.65f;
 
     private int currentJumpCount;  // 남은 점프 횟수
     private bool isJumpHeld;       // 점프 버튼 유지 상태
@@ -352,27 +352,27 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     [Header("가속/감속 및 에어 컨트롤")]
     [Tooltip("저속에서의 지상 가속도")]
-    public float groundAccelAtLowSpeed = 60f;
+    public float groundAccelAtLowSpeed = 54.0f;
     [Tooltip("고속에서의 지상 가속도")]
-    public float groundAccelAtHighSpeed = 25f;
+    public float groundAccelAtHighSpeed = 28.0f;
     [Tooltip("저속에서의 지상 감속도")]
-    public float groundDecelAtLowSpeed = 70f;
+    public float groundDecelAtLowSpeed = 62.0f;
     [Tooltip("고속에서의 지상 감속도")]
-    public float groundDecelAtHighSpeed = 15f;
+    public float groundDecelAtHighSpeed = 18.0f;
     [Tooltip("저속에서의 공중 가속도")]
-    public float airAccelAtLowSpeed = 30f;
+    public float airAccelAtLowSpeed = 28.0f;
     [Tooltip("고속에서의 공중 가속도")]
-    public float airAccelAtHighSpeed = 12f;
+    public float airAccelAtHighSpeed = 14.0f;
     [Tooltip("저속에서의 공중 감속도")]
-    public float airDecelAtLowSpeed = 20f;
+    public float airDecelAtLowSpeed = 18.0f;
     [Tooltip("고속에서의 공중 감속도")]
-    public float airDecelAtHighSpeed = 8f;
+    public float airDecelAtHighSpeed = 10.0f;
 
     [Header("점프 판정 보정")]
     [Tooltip("발판에서 떨어진 직후에도 점프를 허용하는 시간")]
-    public float coyoteTime = 0.1f;
+    public float coyoteTime = 0.12f;
     [Tooltip("공중 입력 점프를 착지 직후 실행하기 위해 보관하는 시간")]
-    public float jumpBufferTime = 0.12f;
+    public float jumpBufferTime = 0.14f;
 
     private float coyoteTimer;
     private float jumpBufferTimer;
@@ -394,11 +394,11 @@ public class PlayerController : MonoBehaviour, IDamageable
     // -------------------- 대쉬 --------------------
     [Header("대쉬(Dash) 설정")]
     [Tooltip("대쉬 이동 거리")]
-    public float dashDistance = 3f;
+    public float dashDistance = 3.2f;
     [Tooltip("대쉬 이동 속도")]
-    public float dashSpeed = 20f;
+    public float dashSpeed = 21.0f;
     [Tooltip("대쉬 쿨다운")]
-    public float dashCooldown = 0.5f;
+    public float dashCooldown = 0.85f;
 
     private bool isDashing;          // 대쉬 중 여부
     private bool canDash = true;     // 대쉬 가능 여부
@@ -444,33 +444,33 @@ public class PlayerController : MonoBehaviour, IDamageable
     [Tooltip("점프스루 발판 레이어(Ground2)")]
     public LayerMask thinFloorLayer;
     [Tooltip("강화 하강 판정용 연속 입력 허용 시간")]
-    public float empoweredDownJumpWindow = 0.5f;
+    public float empoweredDownJumpWindow = 0.45f;
     [Tooltip("강화 하강 착지 충격 범위(사각형)")]
     public Vector2 empoweredDownJumpImpactSize = new Vector2(2.5f, 1.5f);
     [Tooltip("강화 하강 착지 충격 중심 오프셋")]
     public Vector2 empoweredDownJumpImpactOffset = Vector2.zero;
     [Tooltip("강화 하강 착지 충격 기본 데미지")]
-    public float empoweredDownJumpDamage = 5f;
+    public float empoweredDownJumpDamage = 7.0f;
     [Tooltip("강화 하강 착지 거리 비례 데미지 계수(유닛당 추가 데미지)")]
-    public float empoweredDownJumpDamagePerUnit = 1.5f;
+    public float empoweredDownJumpDamagePerUnit = 1.2f;
     [Tooltip("강화 하강 착지 넉백 파워")]
-    public float empoweredDownJumpKnockbackPower = 6f;
+    public float empoweredDownJumpKnockbackPower = 5.0f;
     [Tooltip("강화 하강 중 하강 속도 배율(일반 하강 대비)")]
-    public float empoweredDownJumpFallSpeedMultiplier = 1.2f;
+    public float empoweredDownJumpFallSpeedMultiplier = 1.15f;
     [Tooltip("강화 하강 착지 후 이동 불가 시간")]
-    public float empoweredDownJumpMoveDelay = 0.5f;
+    public float empoweredDownJumpMoveDelay = 0.28f;
     [Tooltip("강화 하강/낙하 디버그 로그 출력")]
     public bool debugEmpoweredDownJump = false;
 
     [Header("낙하 데미지/스턴 설정")]
     [Tooltip("이 높이 이상 떨어지면 낙하 데미지 적용")]
-    public float fallDamageMinHeight = 3f;
+    public float fallDamageMinHeight = 10.0f;
     [Tooltip("낙하 데미지 기본값")]
-    public float fallDamageAmount = 5f;
+    public float fallDamageAmount = 6.0f;
     [Tooltip("낙하 거리 비례 데미지 계수(유닛당 추가 데미지)")]
-    public float fallDamagePerUnit = 1f;
+    public float fallDamagePerUnit = 1.2f;
     [Tooltip("낙하 데미지 시 스턴(이동 지연) 시간")]
-    public float fallDamageStunDelay = 0.5f;
+    public float fallDamageStunDelay = 0.3f;
 
     private bool isDownJumping;       // 하향 점프 진행 중 여부
     private bool isEmpoweredDownJump; // 강화 하향 점프 여부
@@ -512,11 +512,11 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     [Header("피격 넉백 설정")]
     [Tooltip("피격 시 좌우 넉백 힘")]
-    [SerializeField] private float knockbackForceX = 3f;
+    [SerializeField] private float knockbackForceX = 2.6f;
     [Tooltip("피격 시 위쪽 넉백 힘")]
-    [SerializeField] private float knockbackForceY = 5f;
+    [SerializeField] private float knockbackForceY = 4.2f;
     [Tooltip("넉백으로 조작이 막히는 시간")]
-    [SerializeField] private float knockbackDuration = 0.2f;
+    [SerializeField] private float knockbackDuration = 0.18f;
 
     [Header("타격 연출")]
     [Tooltip("공격 적중 시 적용할 히트 스탑 시간")]
@@ -528,7 +528,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     [Header("피격 보정")]
     [Tooltip("피격 직후 추가 피해를 무시하는 무적 시간")]
-    public float damageInvincibleTime = 0.1f;
+    public float damageInvincibleTime = 0.42f;
 
     private bool isDamageInvincible;
     private Coroutine invincibleRoutine;
@@ -1548,6 +1548,7 @@ public class PlayerController : MonoBehaviour, IDamageable
                 currentWeapon = WeaponType.Blunt;
                 break;
             case InventoryWeaponType.Spear:
+            case InventoryWeaponType.Dagger:
                 currentWeapon = WeaponType.Dagger;
                 break;
             case InventoryWeaponType.Scythe:
@@ -1711,11 +1712,11 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         switch (currentWeapon)
         {
-            case WeaponType.Sword: return new Vector2(2.0f, 1.2f);
-            case WeaponType.Blunt: return new Vector2(1.2f, 2.0f);
-            case WeaponType.Dagger: return new Vector2(3.5f, 0.6f);
-            case WeaponType.Axe: return new Vector2(1.8f, 1.8f);
-            case WeaponType.Scythe: return new Vector2(2.5f, 1.5f);
+            case WeaponType.Sword: return new Vector2(1.95f, 1.2f);
+            case WeaponType.Blunt: return new Vector2(1.4f, 1.9f);
+            case WeaponType.Dagger: return new Vector2(1.45f, 1.0f);
+            case WeaponType.Axe: return new Vector2(1.85f, 1.75f);
+            case WeaponType.Scythe: return new Vector2(2.4f, 1.45f);
             default: return new Vector2(2.0f, 1.2f);
         }
     }
@@ -1725,11 +1726,11 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         switch (currentWeapon)
         {
-            case WeaponType.Sword: return 0.95f;
-            case WeaponType.Blunt: return 0.65f;
-            case WeaponType.Dagger: return 1.75f;
-            case WeaponType.Axe: return 0.8f;
-            case WeaponType.Scythe: return 1.2f;
+            case WeaponType.Sword: return 0.9f;
+            case WeaponType.Blunt: return 0.7f;
+            case WeaponType.Dagger: return 0.7f;
+            case WeaponType.Axe: return 0.85f;
+            case WeaponType.Scythe: return 1.15f;
             default: return 0.95f;
         }
     }
@@ -1739,11 +1740,11 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         switch (currentWeapon)
         {
-            case WeaponType.Sword: return 5f;
-            case WeaponType.Blunt: return 10f;
-            case WeaponType.Dagger: return 10f;
-            case WeaponType.Axe: return 8f;
-            case WeaponType.Scythe: return 6f;
+            case WeaponType.Sword: return 4.5f;
+            case WeaponType.Blunt: return 8.5f;
+            case WeaponType.Dagger: return 2.6f;
+            case WeaponType.Axe: return 7f;
+            case WeaponType.Scythe: return 5.5f;
             default: return 5f;
         }
     }

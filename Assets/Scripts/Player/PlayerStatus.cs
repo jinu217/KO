@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public enum BpmRank
 {
@@ -13,47 +13,47 @@ public class PlayerStatus : MonoBehaviour
     [SerializeField] private PlayerController playerController;
 
     private const float MinBpm = 91f;
-    private const float BpmRankAUpper = 130f;
-    private const float BpmRankBUpper = 170f;
-    private const float BpmRankCUpper = 200f;
+    private const float BpmRankAUpper = 128f;
+    private const float BpmRankBUpper = 168f;
+    private const float BpmRankCUpper = 202f;
 
     [Header("HP")]
     [Tooltip("현재 체력")]
-    public float currentHp = 70f;
+    public float currentHp = 60f;
     [Tooltip("최대 체력 (사용하는지 모름)")]
-    public float maxHp => playerController != null ? playerController.Stats.maxHp : 50f;
+    public float maxHp => playerController != null ? playerController.Stats.maxHp : 60f;
 
     [Header("SP")]
     [Tooltip("현재 SP")]
     public float currentSp = 100f;
     [Tooltip("최대 SP")]
-    public float maxSp = 100f;
+    public float maxSp = 100.0f;
     [Tooltip("대쉬 필요 SP")]
-    public int dashCost = 12;
+    public int dashCost = 22;
     [Tooltip("C 구간 :: 대쉬 필요 SP")]
-    public int feverDashCost = 8;
+    public int feverDashCost = 18;
 
     [Header("SP Recovery")]
     [Tooltip("SP 자연 회복량")]
-    public float spRecoverySpeed = 1.5f;
+    public float spRecoverySpeed = 8.0f;
     [Tooltip("C 구간 :: SP 자연 회복량 추가 배율")]
-    public float feverSpRecoveryMultiplier = 1.75f;
+    public float feverSpRecoveryMultiplier = 1.25f;
     [Tooltip("명상 중 SP 회복량 배율 (1 = BPM 감소 속도와 동일)")]
-    public float meditationSpRecoveryScale = 1f;
+    public float meditationSpRecoveryScale = 1.8f;
 
     // ★ 추가: 명상 SP 회복 가속 설정 (BPM 가속과 별도로 조절 가능)
     [Tooltip("명상 시작 후 SP 회복이 빨라지기 전 대기 시간")]
-    public float meditationSpDelay = 1.2f;
+    public float meditationSpDelay = 0.55f;
     [Tooltip("SP 회복 속도가 일반 회복에서 명상 최대 속도까지 올라가는 시간")]
-    public float meditationSpRampTime = 1.5f;
+    public float meditationSpRampTime = 0.8f;
     private float meditationSpTimer = 0f;
 
     [Tooltip("일반 몬스터 1마리 적중 시 회복 SP")]
-    public float attackSpGainSingle = 1.25f;
+    public float attackSpGainSingle = 2.0f;
     [Tooltip("일반 몬스터 2마리 이상 적중 시 회복 SP")]
-    public float attackSpGainMultiple = 1.5f;
+    public float attackSpGainMultiple = 3.0f;
     [Tooltip("MidBoss 또는 MainBoss 몬스터 적중 시 회복 SP")]
-    public float attackSpGainBoss = 2f;
+    public float attackSpGainBoss = 4.0f;
 
     [Header("BPM")]
     [Tooltip("BPM")]
@@ -61,27 +61,27 @@ public class PlayerStatus : MonoBehaviour
 
     [Header("BPM Gain")]
     [Tooltip("공격 1회 사용 시 증가하는 BPM")]
-    public float attackBpmGain = 8f;
+    public float attackBpmGain = 5.5f;
     [Tooltip("대시 1회 사용 시 증가하는 BPM")]
-    public float dashBpmGain = 12f;
+    public float dashBpmGain = 8.0f;
     [Tooltip("C 구간 :: 공격/대시 BPM 증가량 추가 배율")]
-    public float feverBpmGainMultiplier = 1.25f;
+    public float feverBpmGainMultiplier = 1.12f;
 
     [Header("BPM Decay")]
     [Tooltip("BPM 자연 감소량")]
-    public float bpmDecreaseSpeed = 2.25f;
+    public float bpmDecreaseSpeed = 3.0f;
     [Tooltip("C 구간 :: BPM 자연 감소량 추가 배율")]
-    public float feverBpmDecayMultiplier = 1.15f;
+    public float feverBpmDecayMultiplier = 1.1f;
 
     [Header("Meditation")]
     [Tooltip("현재 명상 중 여부")]
     public bool isMeditating = false;
     [Tooltip("명상 중 추가 BPM 감소량")]
-    public float meditateDecreaseSpeed = 3f;
+    public float meditateDecreaseSpeed = 8.0f;
     [Tooltip("명상 시작 후 BPM 감소를 시작하기 전 대기 시간")]
-    public float meditationBpmDelay = 1.2f;
+    public float meditationBpmDelay = 0.55f;
     [Tooltip("BPM 감소 속도가 0에서 최대값까지 올라가는 시간")]
-    public float meditationBpmRampTime = 1.5f;
+    public float meditationBpmRampTime = 0.8f;
     private float meditationBpmTimer = 0f;
 
     [Header("BPM Lock Potion")]
@@ -94,25 +94,25 @@ public class PlayerStatus : MonoBehaviour
 
     [Header("BPM Rank Buffs")]
     [Tooltip("B/C 구간 :: 공격력 추가 배율")]
-    public float tensionAttackDamageMultiplier = 1.15f;
+    public float tensionAttackDamageMultiplier = 1.12f;
     [Tooltip("B/C 구간 :: 대시 속도 추가 배율")]
-    public float tensionDashSpeedMultiplier = 1.15f;
+    public float tensionDashSpeedMultiplier = 1.1f;
     [Tooltip("B/C 구간 :: 대시 거리 추가 배율")]
-    public float tensionDashDistanceMultiplier = 1.15f;
+    public float tensionDashDistanceMultiplier = 1.08f;
     [Tooltip("C 구간 :: 공격속도 추가 배율")]
-    public float feverAttackSpeedMultiplier = 1.15f;
+    public float feverAttackSpeedMultiplier = 1.1f;
     [Tooltip("C 구간 :: 이동속도 추가 배율")]
-    public float feverMoveSpeedMultiplier = 1.15f;
+    public float feverMoveSpeedMultiplier = 1.1f;
 
     [Header("Exhaustion")]
     [Tooltip("탈진 :: 행동 불능 시간")]
-    public float exhaustedFullStopDuration = 2f;
+    public float exhaustedFullStopDuration = 0.65f;
     [Tooltip("탈진 :: 공격/대시가 막히고 이동속도가 감소하는 시간")]
-    public float exhaustedImpairDuration = 4f;
+    public float exhaustedImpairDuration = 2.0f;
     [Tooltip("탈진 :: BPM을 91로 되돌리고 탈진을 해제하는 시간")]
-    public float exhaustedResetDelay = 5f;
+    public float exhaustedResetDelay = 3.0f;
     [Tooltip("탈진 :: 이동속도에 곱해지는 배율")]
-    public float exhaustedMoveSpeedMultiplier = 0.35f;
+    public float exhaustedMoveSpeedMultiplier = 0.55f;
 
     private bool isExhausted;
     private float exhaustedTimer;

@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 public sealed class Stage1_MainBoss : MainBossController
@@ -41,9 +41,9 @@ public sealed class Stage1_MainBoss : MainBossController
     {
         isAttacking = true;
         if (rb != null) rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-        LogSkillDebug("욕망 스킬 시작", new BossSkillData { skillName = "욕망 스킬", cooldown = 30f });
+        LogSkillDebug("욕망 스킬 시작", new BossSkillData { skillName = "욕망 스킬", cooldown = desireSkill != null ? desireSkill.Cooldown : 42f });
         yield return desireSkill.Activate(ResetAllSkillCooldowns);
-        LogSkillDebug("욕망 스킬 시전 종료", new BossSkillData { skillName = "욕망 스킬", cooldown = 30f });
+        LogSkillDebug("욕망 스킬 시전 종료", new BossSkillData { skillName = "욕망 스킬", cooldown = desireSkill != null ? desireSkill.Cooldown : 42f });
         isAttacking = false;
     }
 
