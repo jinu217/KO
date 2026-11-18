@@ -86,8 +86,9 @@ public class SettingManager : MonoBehaviour
             float ratio = (float)resolution.width / resolution.height;
             float targetRatio = (float)targetWidthRatio / targetHeightRatio;
 
-            // 16:9 해상도만 추가
-            if (resolution.width * targetHeightRatio == resolution.height * targetWidthRatio)
+            // 16:9 해상도만 추가 (주사율만 다른 같은 해상도는 한 번만 표시)
+            if (resolution.width * targetHeightRatio == resolution.height * targetWidthRatio &&
+                !validResolutions.Exists(r => r.width == resolution.width && r.height == resolution.height))
             {
                 validResolutions.Add(resolution);
             }
@@ -159,11 +160,15 @@ public class SettingManager : MonoBehaviour
         float bgm = PlayerPrefs.GetFloat("BGMVolume", 1f);
         float sfx = PlayerPrefs.GetFloat("SFXVolume", 1f);
 
-        int resolution =
-            PlayerPrefs.GetInt("Resolution", resolutionDropdown.value);
+        // 해상도는 목록 순번이 아니라 가로·세로 값으로 저장한다 (모니터가 바뀌어도 같은 해상도 유지)
+        int resolution = FindResolutionIndex(
+            PlayerPrefs.GetInt(ResolutionWidthKey, 0),
+            PlayerPrefs.GetInt(ResolutionHeightKey, 0),
+            resolutionDropdown.value);
 
+        // 기본값은 프로젝트 설정과 같은 Borderless(창 모드 전체화면)
         int displayMode =
-            PlayerPrefs.GetInt("DisplayMode", 2);
+            PlayerPrefs.GetInt("DisplayMode", DefaultDisplayMode);
 
         // 저장된 해상도 인덱스가 현재 목록보다 큰 경우 방지
         resolution = Mathf.Clamp(
@@ -232,6 +237,24 @@ public class SettingManager : MonoBehaviour
     // DISPLAY APPLY
     //====================================================
 
+    private const string ResolutionWidthKey = "ResolutionWidth";
+    private const string ResolutionHeightKey = "ResolutionHeight";
+    private const int DefaultDisplayMode = 1;
+
+    private int FindResolutionIndex(int width, int height, int fallback)
+    {
+        if (resolutions != null && width > 0 && height > 0)
+        {
+            for (int i = 0; i < resolutions.Length; i++)
+            {
+                if (resolutions[i].width == width && resolutions[i].height == height)
+                    return i;
+            }
+        }
+
+        return fallback;
+    }
+
     public void SetResolution(int index)
     {
         if (resolutions == null || resolutions.Length == 0)
@@ -252,7 +275,8 @@ public class SettingManager : MonoBehaviour
             Screen.fullScreenMode
         );
 
-        PlayerPrefs.SetInt("Resolution", index);
+        PlayerPrefs.SetInt(ResolutionWidthKey, res.width);
+        PlayerPrefs.SetInt(ResolutionHeightKey, res.height);
     }
 
     public void SetDisplayMode(int mode)
@@ -306,13 +330,13 @@ public class SettingManager : MonoBehaviour
         resolutionDropdown.value =
             resolutionDropdown.options.Count - 1;
 
-        displayModeDropdown.value = 2;
+        displayModeDropdown.value = DefaultDisplayMode;
 
         SetMaster(1f);
         SetBGM(1f);
         SetSFX(1f);
 
         SetResolution(resolutionDropdown.value);
-        SetDisplayMode(2);
+        SetDisplayMode(DefaultDisplayMode);
     }
 }

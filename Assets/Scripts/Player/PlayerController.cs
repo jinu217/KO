@@ -309,6 +309,10 @@ public class PlayerController : MonoBehaviour, IDamageable
                 stats.Add(item);
         }
 
+        // 기본 능력치 복사로 목표 높이 기반 점프력이 초기화되지 않게 다시 계산한다.
+        if (useCalculatedJumpForce && originalGravity > 0f)
+            stats.jumpForce = CalculateJumpForceFromTiles();
+
         if (playerStatus != null)
         {
             playerStatus.currentHp = Mathf.Min(playerStatus.currentHp, playerStatus.maxHp);
@@ -635,11 +639,13 @@ public class PlayerController : MonoBehaviour, IDamageable
     private float lastHorizontalDirection = 1f; // 마지막으로 바라본 좌우 방향
     private float lastAttackTime;               // 마지막 공격 시각
     private float originalGravity;              // 초기 중력 값(대쉬 시 복원용)
+    private float airGravityScale;              // Update에서 정한 공중 중력(점프 유지 보정). FixedUpdate가 이 값을 적용
 
     // -------------------- 데스시 화면 전환 --------------------
     [SerializeField] private CanvasGroup fadeGroup;
     [SerializeField] private float fadeDuration = 0.8f;
     private bool isGameOver = false;
+    public bool IsGameOver => isGameOver;
     private PlayerRuntimeState runtimeState;
 
     // 컴포넌트 초기화
@@ -665,6 +671,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             runtimeState = gameObject.AddComponent<PlayerRuntimeState>();
 
         originalGravity = rb.gravityScale;
+        airGravityScale = originalGravity;
         lastAttackTime = -999f;
 
         // 새 회차인지 저장 복원인지는 다른 컴포넌트의 Start가 run.initialized를 바꾸기 전에 판정한다.
@@ -816,15 +823,17 @@ public class PlayerController : MonoBehaviour, IDamageable
             {
                 jumpHoldTimer += Time.deltaTime;
                 if (jumpHoldTimer <= maxJumpHoldTime)
-                    rb.gravityScale = originalGravity * jumpHoldGravityMultiplier;
+                    airGravityScale = originalGravity * jumpHoldGravityMultiplier;
                 else
                 {
                     isJumpHeld = false;
-                    rb.gravityScale = originalGravity;
+                    airGravityScale = originalGravity;
                 }
+                rb.gravityScale = airGravityScale;
             }
             else
             {
+                airGravityScale = originalGravity;
                 rb.gravityScale = originalGravity;
             }
         }
@@ -1926,6 +1935,10 @@ public class PlayerController : MonoBehaviour, IDamageable
             yield return null;
         }
 
+        // 사망 연출 중 열린 일시정지 등으로 멈춘 시간이 데스씬까지 넘어가지 않게 한다.
+        Time.timeScale = 1f;
+        Time.fixedDeltaTime = 0.02f;
+        ShopInteractionState.IsPauseMenuOpen = false;
         SceneManager.LoadScene("DeathScene");
     }
 
@@ -2357,7 +2370,8 @@ public class PlayerController : MonoBehaviour, IDamageable
             && !isOnThinFloor
             && rb.linearVelocity.y <= 0f;
 
-        rb.gravityScale = isStationary ? 0f : originalGravity;
+        // 점프 버튼 유지 보정은 Update에서 정한 airGravityScale로 유지한다 (기본 중력으로 덮어쓰지 않음)
+        rb.gravityScale = isStationary ? 0f : airGravityScale;
 
         float finalY = isStationary ? 0f : rb.linearVelocity.y;
         rb.linearVelocity = new Vector2(targetSpeedX, finalY);

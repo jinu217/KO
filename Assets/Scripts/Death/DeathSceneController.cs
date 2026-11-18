@@ -78,6 +78,11 @@ public class DeathSceneController : MonoBehaviour
 
     private void Start()
     {
+        // 이전 씬에서 남은 일시정지 상태로 결과 연출이 멈추지 않게 한다.
+        Time.timeScale = 1f;
+        Time.fixedDeltaTime = 0.02f;
+        ShopInteractionState.IsPauseMenuOpen = false;
+
         if (SaveData.Instance != null)
         {
             deathCount = SaveData.Instance.persistent.deathCount;

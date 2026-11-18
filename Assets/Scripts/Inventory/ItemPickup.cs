@@ -14,8 +14,15 @@ public class ItemPickup : MonoBehaviour
         PlayerItemManager itemManager =
             other.GetComponent<PlayerItemManager>();
 
+        if (itemManager == null || itemData == null)
+            return;
+
+        // 장비는 인벤토리 자리가 있을 때만 줍는다 (가득 차면 바닥에 그대로 둔다)
+        if (itemData.itemType == ItemType.Equipment &&
+            (itemManager.inventory == null || !itemManager.inventory.HasSpace))
+            return;
+
         // 아이템 지급
-        if (itemManager != null)
         {
             int previousItems = itemManager.inventory != null ? itemManager.inventory.Count : 0;
             int previousPotions = itemManager.potionBag != null
@@ -25,9 +32,10 @@ public class ItemPickup : MonoBehaviour
             bool gainedPotion = itemManager.potionBag != null
                 && itemManager.potionBag.healPotionCount + itemManager.potionBag.bpmPotionCount > previousPotions;
             if (gainedItem || gainedPotion) UISound.Play(UISoundId.ItemPickup);
-        }
 
-        // 바닥 아이템 삭제
-        Destroy(gameObject);
+            // 실제로 획득한 경우에만 바닥 아이템 삭제 (재화는 항상 획득)
+            if (gainedItem || gainedPotion || itemData.itemType == ItemType.Currency)
+                Destroy(gameObject);
+        }
     }
 }

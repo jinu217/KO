@@ -373,6 +373,16 @@ public class EquipmentManager : MonoBehaviour
             return;
 
         ItemData item = slot.GetItem();
+        if (item == null)
+            return;
+
+        // 돌려받을 인벤토리 자리가 없으면 해제하지 않는다 (장비 소실 방지)
+        if (inventory == null || !inventory.HasSpace)
+        {
+            Debug.Log("[EquipmentManager] 인벤토리가 가득 차 장비를 해제할 수 없습니다.");
+            return;
+        }
+
         slot.SetItem(null);
 
         if (slot == weaponSlot)

@@ -163,6 +163,13 @@ public class PauseManager : MonoBehaviour
     {
         if (IsPaused || (SceneTransitionManager.Instance != null && SceneTransitionManager.Instance.IsTransitioning))
             return;
+
+        // 사망 처리 중에는 일시정지하지 않는다 (데스씬 전환이 멈춘 시간으로 진행되는 문제 방지)
+        if (playerController == null)
+            playerController = FindFirstObjectByType<PlayerController>();
+        if (playerController != null && playerController.IsGameOver)
+            return;
+
         IsPaused = true;
         ShopInteractionState.IsPauseMenuOpen = true;
 
