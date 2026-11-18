@@ -42,7 +42,7 @@ public static class MidBoss4_AnimGenerators
         public bool weaponInFront = false;
     }
     private static readonly string[] Suffixes = { "Idle", "Walk", "Run", "Attack", "Death", "Skill1", "Skill2", "Buff" };
-    private static readonly float[] Lengths = { 2.4f, 1.1f, .72f, 3.1f, 1.9f, 3.3f, 3.6f, 3f };
+    private static readonly float[] Lengths = { 2.4f, 1.1f, .72f, 3.1f, 1.9f, 2.65f, 3.6f, 3f };
     private static Pose Evaluate(int index, float t)
     {
         switch (index)
@@ -349,20 +349,20 @@ public static class MidBoss4_AnimGenerators
             PatternFloat(step, "duration", 0); PatternFloat(step, "moveSpeed", 0); PatternFloat(step, "maxMoveDistance", 0);
         }
         PatternString(first, "skillName", "낫 회전 도약 내려찍기");
-        PatternInt(first, "skillType", 0); PatternFloat(first, "preDelay", 0); PatternFloat(first, "postDelay", .8f);
+        PatternInt(first, "skillType", 0); PatternFloat(first, "preDelay", 0); PatternFloat(first, "postDelay", .71f);
         throwing.arraySize = 3;
         var sweep = throwing.GetArrayElementAtIndex(0);
         PatternInt(sweep, "actionType", 2); PatternInt(sweep, "attackCount", 1);
-        PatternFloat(sweep, "preDelay", .85f); PatternFloat(sweep, "postDelay", .55f); PatternFloat(sweep, "duration", 0);
+        PatternFloat(sweep, "preDelay", .85f); PatternFloat(sweep, "postDelay", .47f); PatternFloat(sweep, "duration", 0);
         PatternFloat(sweep, "damage", 14); PatternVector(sweep, "hitboxSize", new Vector2(5.5f, 3));
         PatternVector(sweep, "hitboxOffset", Vector2.zero); PatternVector(sweep, "knockbackForce", new Vector2(5, 2));
         PatternBool(sweep, "knockbackAwayFromCenter", true);
         var jump = throwing.GetArrayElementAtIndex(1);
         PatternInt(jump, "actionType", 5); PatternFloat(jump, "preDelay", 0); PatternFloat(jump, "postDelay", 0);
-        PatternFloat(jump, "duration", .6f); PatternFloat(jump, "damage", 0); PatternVector(jump, "jumpForce", new Vector2(4, 10));
+        PatternFloat(jump, "duration", .338f); PatternFloat(jump, "damage", 0); PatternVector(jump, "jumpForce", new Vector2(4, 10));
         var slam = throwing.GetArrayElementAtIndex(2);
         PatternInt(slam, "actionType", 6); PatternInt(slam, "attackCount", 1); PatternFloat(slam, "preDelay", 0); PatternFloat(slam, "postDelay", 0);
-        PatternFloat(slam, "duration", .5f); PatternFloat(slam, "damage", 17);
+        PatternFloat(slam, "duration", .282f); PatternFloat(slam, "damage", 17);
         PatternVector(slam, "hitboxSize", new Vector2(3.5f, 2)); PatternVector(slam, "hitboxOffset", new Vector2(1, 0));
         PatternVector(slam, "knockbackForce", new Vector2(3, 2));
         var third = steps.GetArrayElementAtIndex(2);
@@ -615,9 +615,9 @@ public static class MidBoss4_AnimGenerators
         var air = P(.08f, -.10f, -8, 130, 20, 0, 20, 15, 10);
         air.backLift = .42f; air.frontLift = .12f; Ground(air);
         var slam = Attack(AttackHit1);
-        // Solve each key pose before blending. At frame 165 (2.75 seconds),
+        // Solve each key pose before blending. At 2.08 seconds,
         // recovery now begins from this same solved slam rather than switching IK.
-        var p = Sequence(t, new[] { 0f, .45f, .60f, 1.05f, 1.20f, 1.4f, 2f, 2.5f, 2.75f, 3.3f },
+        var p = Sequence(t, new[] { 0f, .45f, .60f, 1.05f, 1.20f, 1.32f, 1.658f, 1.94f, 2.08f, 2.65f },
             new Pose(), wind, wind, spin, spin, crouch, air, slam, slam, new Pose());
         if (t >= .60f && t <= 1.05f)
         {

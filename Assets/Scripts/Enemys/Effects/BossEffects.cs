@@ -6,6 +6,7 @@ using UnityEngine.Rendering;
 [DisallowMultipleComponent]
 public sealed class BossEffects : MonoBehaviour
 {
+    public const float Main4AttackFXScale = 1.15f;
     public MobEffects.Effect attack = new MobEffects.Effect { flipY = true };
     public MobEffects.Effect shot = new MobEffects.Effect();
     public MobEffects.Effect hit = new MobEffects.Effect();
@@ -49,6 +50,7 @@ public sealed class BossEffects : MonoBehaviour
     public StepOverride[] overrides;
     BossSkillData executing;
     int skillIndex;
+    public bool UsesExtendedThrust => stage == 3 && mainBoss && skillIndex == 1 && executing != null;
     BossAttackStepData currentStep;
     readonly Dictionary<BossAttackStepData, int> pulses = new Dictionary<BossAttackStepData, int>();
     MobEffectInstance dashInstance;
@@ -293,7 +295,7 @@ public sealed class BossEffects : MonoBehaviour
         { "MainBoss1_skill1", new[] { 3f / 12f, 12f / 12f, 24f / 12f } },
         { "MainBoss1_Prepared_skill1", new[] { 3f / 12f, 12f / 12f, 24f / 12f } },
         { "MainBoss1_Prepared_skill1_Phase3", new[] { 3f / 12f, 12f / 12f, 24f / 12f } },
-        { "MidBoss4_Skill1", new[] { .85f, 2.50f } },
+        { "MidBoss4_Skill1", new[] { .85f, 1.94f } },
         { "MidBoss5_Attack", new[] { 32f / 12f } },
         { "MidBoss2_Attack", new[] { 6f / 12f, 13f / 12f } },
         { "MidBoss2_Skill2", new[] { 5f / 12f, 10f / 12f, 15f / 12f, 20f / 12f, 25f / 12f } },
@@ -602,6 +604,8 @@ public sealed class BossEffects : MonoBehaviour
         if (blade == null || blade.sprite == null) return false;
         bounds = VisibleBounds(blade);
         bounds.Expand(new Vector3(.2f, .2f, 0));
+        if (UsesExtendedThrust && (step.actionType == BossActionType.MeleeAttack || step.actionType == BossActionType.DashAttack))
+            bounds.Encapsulate(BossWeaponThrustAttachment.Main3Skill2LeadingTip(blade));
         if(stage==4 && !mainBoss && skillIndex==0 && StepIndex(step)==0)bounds.Expand(bounds.size*.30f);
         if (stage == 1 && !mainBoss && Resolve(step, 0, out _) == Kind.Horizontal)
             bounds.center += Vector3.right * .2f * (enemy != null ? enemy.FXDirection : Mathf.Sign(motionAnimator.transform.lossyScale.x));
@@ -701,7 +705,7 @@ public sealed class BossEffects : MonoBehaviour
                     var target=torso.center+new Vector3(facing*(torso.extents.x+.25f*Mathf.Abs(motionAnimator.transform.lossyScale.x)),torso.size.y*.15f,0);
                     shift=target-PunchContactPoint(fist,out _);
                 }
-                instance.FistImpact(fist,shift,skillIndex<0?.02f:0,skillIndex==1 && StepIndex(step)==2);
+                instance.FistImpact(fist,shift,skillIndex<0?.02f:0,skillIndex==1 && StepIndex(step)==2,Main4AttackFXScale);
             }
             if(!fromFist && weaponAnchor!=null)FitWeaponEffect(instance.GetComponent<SpriteRenderer>(),weaponAnchor);
             if(!fromFist && kind==Kind.Thrust && weaponAnchor!=null)instance.FollowWeaponThrust(weaponAnchor,stage==4 && !mainBoss);

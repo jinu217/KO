@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using System.Linq;
 using UnityEditor;
@@ -198,7 +198,7 @@ public static class PlayerWeaponAttackGenerator
     // rear wrist, front shoulder, front forearm. Rotation values are rest-relative.
     // Sword/Sythe/Club: clockwise (-) windup -> counterclockwise (+) strike.
     // SSword: retract -> extend along a nearly horizontal line -> retract.
-    // Sythe: compact, quick sweep with little vertical weight; Club keeps its heavy slam.
+    // Sythe: high arm preparation into a quick sweep; Club keeps its heavy slam.
     static Motion GetMotion(WeaponKind kind)
     {
         switch (kind)
@@ -220,10 +220,10 @@ public static class PlayerWeaponAttackGenerator
                 new float[] { 0f, 0.015f, 0.025f, -0.055f, -0.07f, -0.02f, 0f },
                 new float[] { 0f, -0.003f, -0.008f, -0.012f, -0.01f, -0.003f, 0f },
                 new float[] { 0f, 1f, 1f, -2f, -2f, 0f, 0f },
-                new float[] { 0f, -35f, -72f, -22f, 6f, 2f, 0f },
-                new float[] { 0f, -8f, -20f, -8f, 10f, 4f, 0f },
+                new float[] { 0f, -75f, -120f, -22f, 6f, 2f, 0f },
+                new float[] { 0f, -10f, -25f, -8f, 10f, 4f, 0f },
                 new float[] { 0f, 0f, -3f, 3f, 6f, 2f, 0f },
-                new float[] { 0f, -8f, -16f, 8f, 14f, 4f, 0f },
+                new float[] { 0f, -35f, -65f, 8f, 14f, 4f, 0f },
                 new float[] { 0f, 8f, 15f, 8f, 4f, 2f, 0f });
             case WeaponKind.Club:
                 return new Motion(new float[] { 0f, 0.25f, 0.43f, 0.55f, 0.64f, 0.92f, 1.25f },

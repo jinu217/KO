@@ -156,7 +156,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.000022888184, y: -0.010005385}
+  m_Offset: {x: 0.0009031296, y: 0.0020330548}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -166,7 +166,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.6560364, y: 0.5981924}
+  m_Size: {x: 0.5652847, y: 0.7630261}
   m_EdgeRadius: 0
 --- !u!114 &6348976853155983889
 MonoBehaviour:
@@ -181,8 +181,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BreakableObject
   hitCountToBreak: 3
-  playBoxSounds: 1
   showDebugLog: 1
+  playBoxSounds: 1
+  useCustomSounds: 0
+  hitSound: 1
+  breakSound: 2
 --- !u!114 &7675470114400950269
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -200,6 +203,8 @@ MonoBehaviour:
   valuePerPickup: 1
   maxPickupCount: 10
   spawnOffset: {x: 0, y: 0.3}
+  mergeCount: 10
+  bigCoinScale: 1.5
   popForceX: 2.5
   popForceYMin: 3
   popForceYMax: 5

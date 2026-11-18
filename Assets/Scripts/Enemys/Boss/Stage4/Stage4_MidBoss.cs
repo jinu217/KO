@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -25,7 +25,7 @@ public sealed class Stage4_MidBoss : MidBossController
     private float pushTravel;
     private static readonly string[] StateNames = { "MidBoss4_Attack", "MidBoss4_Skill1", "MidBoss4_Skill2", "MidBoss4_Buff" };
     private static readonly float[] BasicImpacts = { .60f, 1.30f, 2.25f };
-    private static readonly float[] Durations = { 3.1f, 3.3f, 3.6f, 3f };
+    private static readonly float[] Durations = { 3.1f, 2.65f, 3.6f, 3f };
 
     protected override void Awake()
     {
@@ -119,7 +119,16 @@ public sealed class Stage4_MidBoss : MidBossController
             yield return new WaitForEndOfFrame();
             if (isDead) { RestoreJump(); yield break; }
             previous = clock;
-            clock = Mathf.Min(length, clock + Time.deltaTime * actionRate);
+            float nextClock = clock + Time.deltaTime * actionRate;
+            // The leap and landing hit use the evaluated pose clock, including hit-stop.
+            // This prevents accumulated delta time from firing the slam ahead of the blade.
+            if (index == 0 && actionAnimator != null)
+            {
+                var state = actionAnimator.GetCurrentAnimatorStateInfo(0);
+                if (state.IsName("Base Layer.MidBoss4_Skill1"))
+                    nextClock = Mathf.Max(clock, state.normalizedTime * Durations[1]);
+            }
+            clock = Mathf.Min(length, nextClock);
             StopHorizontal();
             lookDirection = lockedDirection;
             if (index < 0)
@@ -141,15 +150,15 @@ public sealed class Stage4_MidBoss : MidBossController
             else if (index == 0)
             {
                 if (previous < .85f && clock >= .85f) Damage(Step(0), RootCenter(Step(0)));
-                if (clock >= 1.4f && !slamHit && rb != null)
+                if (clock >= 1.32f && !slamHit && rb != null)
                 {
                     if (!jumpOwned) { jumpStart = rb.position; savedGravity = rb.gravityScale; rb.gravityScale = 0; rb.linearVelocity = Vector2.zero; jumpOwned = true; }
-                    float u = Mathf.Clamp01((clock - 1.4f) / 1.1f);
+                    float u = Mathf.Clamp01((clock - 1.32f) / .62f);
                     float height = u <= .54545f ? 2.1f * Mathf.Sin(u / .54545f * Mathf.PI * .5f) :
                         2.1f * Mathf.Cos((u - .54545f) / .45455f * Mathf.PI * .5f);
                     Vector2 target = jumpStart + new Vector2(lockedDirection * jumpDistance * u, height);
                     bool blocked = MoveSafely(target - rb.position);
-                    if (clock >= 2.5f || (clock >= 2f && blocked && IsGrounded()))
+                    if (clock >= 1.94f || (clock >= 1.66f && blocked && IsGrounded()))
                     { Damage(Step(2), RootCenter(Step(2))); slamHit = true; RestoreJump(); }
                 }
             }

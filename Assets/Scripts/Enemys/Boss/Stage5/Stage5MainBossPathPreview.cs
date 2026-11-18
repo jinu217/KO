@@ -36,7 +36,8 @@ public sealed class Stage5MainBossPathPreview : MonoBehaviour
                 try { var obj = GameObject.FindGameObjectWithTag("Player"); if (obj != null && obj.scene == gameObject.scene) player = obj.transform; }
                 catch (UnityException) { }
             }
-            center = player != null ? player.position : origin + Vector3.right * 2.5f;
+            float facing = Mathf.Sign(transform.TransformVector(Vector3.right).x);
+            center = player != null ? player.position : origin + Vector3.right * (2.5f * facing);
             center.z = origin.z;
             foreach (string axis in new[] { "x", "y", "z" })
             {
@@ -78,15 +79,22 @@ public sealed class Stage5MainBossPathPreview : MonoBehaviour
         else if (mode == 4) position = origin + Vector3.up * .32f * Mathf.Clamp01(frame / 3) + Vector3.right * direction * 4 * Mathf.Clamp01((frame - 10) / 11);
         else if (mode == 5) { float t = Mathf.Clamp01(frame / 12); float u = t * t * (3 - 2 * t); position = origin + Vector3.right * direction * 3 * u + Vector3.up * Mathf.Sin(u * Mathf.PI) * 2.1f; }
         else if (mode == 6) position = origin;
+        float parentFacing = transform.parent != null ? Mathf.Sign(transform.parent.TransformVector(Vector3.right).x) : 1f;
         if (mode == 1)
         {
             bool left = frame >= 22 && frame < 50;
-            Vector3 scale = originalScale; scale.x = Mathf.Abs(scale.x) * (left ? -1 : 1);
+            Vector3 scale = originalScale; scale.x = Mathf.Abs(scale.x) * (left ? -1 : 1) * parentFacing;
+            transform.localScale = scale;
+        }
+        else if (mode == 2 || mode == 3 || mode == 4)
+        {
+            Vector3 scale = originalScale; scale.x = Mathf.Abs(scale.x) * direction * parentFacing;
             transform.localScale = scale;
         }
         else if (mode == 5)
         {
             Vector3 scale = originalScale;
+            scale.x = Mathf.Abs(scale.x) * direction * parentFacing;
             if (frame >= 6) scale.x *= -1;
             transform.localScale = scale;
         }

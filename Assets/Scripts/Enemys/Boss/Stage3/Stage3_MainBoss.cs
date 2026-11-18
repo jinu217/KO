@@ -81,6 +81,8 @@ public sealed class Stage3_MainBoss : MainBossController, IBossTimedMovementCont
                 if (!retreat && ((step.stopAtWall && IsWallAhead())
                     || (step.maxMoveDistance > 0f && Mathf.Abs(rb.position.x - startX) >= step.maxMoveDistance))) stopped = true;
                 float vx = retreat ? step.jumpForce.x : step.moveSpeed;
+                if (!retreat && currentSkillIndex == 1)
+                    vx *= Skill2RushSpeed((now - begin) / (end - begin));
                 vx = stopped ? 0f : motionDirection * vx / motionSecondsPerClipSecond;
                 float vy = rb.linearVelocity.y;
                 if (retreat)
@@ -120,6 +122,28 @@ public sealed class Stage3_MainBoss : MainBossController, IBossTimedMovementCont
         if (!ownsGravity) return;
         if (rb != null) rb.gravityScale = savedGravity;
         ownsGravity = false;
+    }
+
+    // Ease the first and last part of skill2's rush without changing its duration
+    // or total unobstructed travel. The capture sampler uses the same integral.
+    public static float Skill2RushSpeed(float progress)
+    {
+        float u = Mathf.Clamp01(progress);
+        float a = Mathf.SmoothStep(0f, 1f, u / .14f);
+        float b = 1f - Mathf.SmoothStep(0f, 1f, (u - .82f) / .18f);
+        return a * b / .84f;
+    }
+    public static float Skill2RushProgress(float progress)
+    {
+        float u = Mathf.Clamp01(progress);
+        if (u < .14f)
+        {
+            float q = u / .14f;
+            return .14f * (q * q * q - .5f * q * q * q * q) / .84f;
+        }
+        if (u <= .82f) return (u - .07f) / .84f;
+        float r = (u - .82f) / .18f;
+        return (.75f + .18f * (r - r * r * r + .5f * r * r * r * r)) / .84f;
     }
 
     private void OnDisable() { RestoreMotionGravity(); }
