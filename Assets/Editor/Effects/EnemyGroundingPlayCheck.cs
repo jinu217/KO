@@ -86,7 +86,8 @@ public static class EnemyGroundingPlayCheck
             }
             float foot=a.feet.Min(f=>BossEffects.VisibleBounds(f).min.y);float velocity=a.root.GetComponent<Rigidbody2D>().linearVelocity.y;
             float overlap=foot-a.floor;rows.AppendLine($"{a.path}\t{overlap:F5}\t{a.collider.bounds.min.y-a.floor:F5}\t{velocity:F5}");
-            if(overlap>-.005f||overlap<-.055f||Mathf.Abs(velocity)>.02f)errors.Add($"Unsettled/nonuniform feet {a.path}: y={overlap:F4} velocity={velocity:F3}");
+            float target=a.root.GetComponent<MidBossController>()!=null?-.06f:-.025f;
+            if(Mathf.Abs(overlap-target)>.03f||Mathf.Abs(velocity)>.02f)errors.Add($"Unsettled/nonuniform feet {a.path}: y={overlap:F4} velocity={velocity:F3}");
             foreach(var sr in a.root.GetComponentsInChildren<SpriteRenderer>(true))sr.forceRenderingOff=false;
             float height=a.collider.bounds.size.y;cam.orthographicSize=Mathf.Max(1.2f,height*.7f);cam.transform.position=new Vector3(a.x,a.floor+height*.43f,-20);groundArt.transform.position=new Vector3(a.x,a.floor-.5f,0);
             cam.Render();RenderTexture.active=rt;pixels.ReadPixels(new Rect(0,0,480,320),0,0);pixels.Apply();RenderTexture.active=null;

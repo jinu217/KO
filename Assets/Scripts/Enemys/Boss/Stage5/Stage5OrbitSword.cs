@@ -86,11 +86,12 @@ public sealed class Stage5OrbitSword : MonoBehaviour
     float previewTime=-1;
     // Manual gallery capture uses the same orbit/attack pose evaluator as gameplay.
     // No AI or damage is evaluated in edit mode.
-    public void SamplePreview(Animator motion,Transform weapon,Transform player,float time, MobEffects.Effect effect = null, float scale = 1)
+    public void SamplePreview(Animator motion,Transform weapon,Transform player,float time, MobEffects.Effect effect = null, float scale = 1, bool allowAttacks = true)
     {
         if(Application.isPlaying)return;
         if(previewTime<0 || time<previewTime){entryCaptured=false;nextAttack=firstAttackDelay;attackStart=-100;lastStrike=-1;}
         geometryScale=Mathf.Max(.01f,scale); if(effect!=null)thrustEffect=effect;
+        if(!allowAttacks){nextAttack=float.PositiveInfinity;attackStart=-100;}
         previewTime=time;animator=motion;blade=weapon;target=player;art=weapon.GetComponent<SpriteRenderer>();
         relay=motion.GetComponent<Stage5BossAnimationRelay>();SamplePose(time,false);
     }

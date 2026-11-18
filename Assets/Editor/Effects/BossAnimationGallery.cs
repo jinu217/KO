@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,7 +24,7 @@ public sealed class BossAnimationGallery : EditorWindow
     readonly List<RestPose> restPoses=new List<RestPose>();
     readonly List<Entry> entries=new List<Entry>();
     bool AnyPlaying=>entries.Any(e=>e.playing);
-    Vector2 scroll;bool cycle,ownsPreview,refreshPending,showEffects=true;float speed=1;double lastUpdate;
+    Vector2 scroll;bool cycle,ownsPreview,refreshPending,showEffects=true,orbitAttacks=true;float speed=1;double lastUpdate;
 
     [MenuItem("Tools/Bosses/Animation Gallery")]
     public static void Open()
@@ -236,7 +236,7 @@ public sealed class BossAnimationGallery : EditorWindow
         var blade=e.animator.GetComponentsInChildren<SpriteRenderer>(true).First(x=>x.name=="Sword");
         e.orbit.effectsEnabled=showEffects;
         e.orbit.SamplePreview(e.animator,blade.transform,e.orbitTarget.transform,time,
-            showEffects?e.orbitSource.horizontal:new MobEffects.Effect(),Mathf.Abs(e.actorRoot.lossyScale.x));
+            showEffects?e.orbitSource.horizontal:new MobEffects.Effect(),Mathf.Abs(e.actorRoot.lossyScale.x),orbitAttacks);
     }
     void SampleEffects(Entry e)
     {

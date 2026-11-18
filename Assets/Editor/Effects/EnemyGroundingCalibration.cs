@@ -36,7 +36,8 @@ public static class EnemyGroundingCalibration
             }
             samples.Sort();float foot=samples[samples.Count/2];Physics2D.SyncTransforms();
             var b=collider.bounds;float scale=Mathf.Abs(root.transform.lossyScale.y);
-            float delta=(foot+Overlap+Physics2D.defaultContactOffset-b.min.y)/scale;
+            float overlap=root.GetComponent<MidBossController>()!=null?.06f:Overlap;
+            float delta=(foot+overlap+Physics2D.defaultContactOffset-b.min.y)/scale;
             Vector2 offset=collider.offset;float height=collider is CapsuleCollider2D cap?cap.size.y:((BoxCollider2D)collider).size.y;
             if(height-delta<.1f)throw new Exception("Invalid calibrated collider height: "+path);
             return new Plan{path=path,footY=foot-root.transform.position.y,bottomY=b.min.y-root.transform.position.y,topY=b.max.y-root.transform.position.y,

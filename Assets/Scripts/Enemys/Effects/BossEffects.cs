@@ -295,7 +295,7 @@ public sealed class BossEffects : MonoBehaviour
         { "MainBoss1_skill1", new[] { 3f / 12f, 12f / 12f, 24f / 12f } },
         { "MainBoss1_Prepared_skill1", new[] { 3f / 12f, 12f / 12f, 24f / 12f } },
         { "MainBoss1_Prepared_skill1_Phase3", new[] { 3f / 12f, 12f / 12f, 24f / 12f } },
-        { "MidBoss4_Skill1", new[] { .85f, 2.50f } },
+        { "MidBoss4_Skill1", new[] { .85f, 1.94f } },
         { "MidBoss5_Attack", new[] { 32f / 12f } },
         { "MidBoss2_Attack", new[] { 6f / 12f, 13f / 12f } },
         { "MidBoss2_Skill2", new[] { 5f / 12f, 10f / 12f, 15f / 12f, 20f / 12f, 25f / 12f } },

@@ -72,6 +72,12 @@ public static class BossTrailerCapture
         }
         File.WriteAllText(W+"/capture-progress.txt","COMPLETE");Debug.Log("TRAILER_CAPTURE_COMPLETE");
     }
+    static float JumpHeight(Shot shot,float t)
+    {
+        if(shot.stage!=4||shot.main||shot.clip!="MidBoss4_Skill1"||t<1.32f||t>=1.94f)return 0;
+        float u=(t-1.32f)/.62f;
+        return 2.1f*(u<=.54545f?Mathf.Sin(u/.54545f*Mathf.PI*.5f):Mathf.Cos((u-.54545f)/.45455f*Mathf.PI*.5f));
+    }
     static Result Capture(Shot shot,int number)
     {
         string scenePath=$"Assets/Scenes/Stage{shot.stage}/Stage{shot.stage}-{(shot.main?6:3)}.unity";
@@ -103,7 +109,8 @@ public static class BossTrailerCapture
         var cam=new GameObject("Trailer Camera").AddComponent<Camera>();cam.orthographic=true;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.07f,.08f,.09f);cam.farClipPlane=500;
         cam.transform.position=origin+new Vector3(0,0,-100);cam.aspect=16f/9;
         var rt=new RenderTexture(1280,720,24);cam.targetTexture=rt;var pixels=new Texture2D(1280,720,TextureFormat.RGB24,false);
-        var gallery=ScriptableObject.CreateInstance<BossAnimationGallery>();var entryType=typeof(BossAnimationGallery).GetNestedType("Entry",BindingFlags.NonPublic);var entry=Activator.CreateInstance(entryType,true);
+        bool floatingOnly=shot.stage==5&&shot.main&&shot.clip.Contains("skill1");
+        var gallery=ScriptableObject.CreateInstance<BossAnimationGallery>();Set(gallery,"orbitAttacks",!floatingOnly);var entryType=typeof(BossAnimationGallery).GetNestedType("Entry",BindingFlags.NonPublic);var entry=Activator.CreateInstance(entryType,true);
         Set(entry,"stage",shot.stage);Set(entry,"main",shot.main);Set(entry,"actorRoot",art.transform);Set(entry,"animator",animator);Set(entry,"clips",new[]{clip});Set(entry,"displayScale",art.transform.localScale);
         var source=AssetDatabase.LoadAssetAtPath<GameObject>(BossAnimationPreviewAssets.SourcePath(shot.stage,shot.main));
         var template=source.GetComponent<MidBossController>();
@@ -135,14 +142,15 @@ public static class BossTrailerCapture
             float floorY=ground.Length>0?ground[0].point.y:origin.y;
             clip.SampleAnimation(animator.gameObject,0);
             var feet=renderers.Where(r=>r.name.StartsWith("Foot")).ToArray();
-            if(feet.Length>0)placement.position+=Vector3.up*(floorY-feet.Min(r=>BossEffects.VisibleBounds(r).min.y)+.015f);
+            if(feet.Length>0)placement.position+=Vector3.up*(floorY-feet.Min(r=>BossEffects.VisibleBounds(r).min.y)-.06f);
             Vector3 placementHome=placement.position;
             // Frame using a short bounds pass over the actual motion, including weapon reach.
             bool found=false;Bounds motion=new Bounds();
             for(int f=0;f<=24;f++)
-            {float t=Mathf.Min(shot.offset+seconds*f/24,clip.length);placement.position=placementHome+Vector3.right*Travel(template,clip,t);clip.SampleAnimation(animator.gameObject,t);animator.GetComponent<Stage5MainBossPathPreview>()?.SampleForGallery();foreach(var sr in renderers)if(sr.sprite!=null){var b=BossEffects.VisibleBounds(sr);if(!found){motion=b;found=true;}else motion.Encapsulate(b);}}
+            {float t=Mathf.Min(shot.offset+seconds*f/24,clip.length);placement.position=placementHome+Vector3.right*Travel(template,clip,t)+Vector3.up*JumpHeight(shot,t);clip.SampleAnimation(animator.gameObject,t);if(!floatingOnly)animator.GetComponent<Stage5MainBossPathPreview>()?.SampleForGallery();if(floatingOnly){Set(entry,"time",t);typeof(BossAnimationGallery).GetMethod("SampleOrbit",F).Invoke(gallery,new[]{entry});}foreach(var sr in renderers)if(sr.sprite!=null){var b=BossEffects.VisibleBounds(sr);if(!found){motion=b;found=true;}else motion.Encapsulate(b);}}
             animator.GetComponent<Stage5MainBossPathPreview>()?.EndGalleryPreview();
             placement.position=placementHome;
+            typeof(BossAnimationGallery).GetMethod("ClearOrbit",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new[]{entry});
             size=Mathf.Clamp(Mathf.Max(motion.size.y*.76f,motion.size.x/1.777f*.67f),3.4f,8);
             cameraBase=new Vector3(motion.center.x-.3f, motion.center.y+size*.04f,-100);
             // Boss-only skill showcase: no player rig, weapon, or attached visual remains.
@@ -150,19 +158,22 @@ public static class BossTrailerCapture
                 player.gameObject.SetActive(false);
             if(scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<SpriteRenderer>(false)).Any(r=>r.GetComponentInParent<PlayerController>()!=null))
                 throw new Exception("Player renderer remains visible in boss showcase");
+            File.AppendAllText(W+"/boss-pose-audit.tsv","clip\tframe\trootY\tfootY\tfloorY\tstrike\tbladeX\tbladeY\n");
             int previousStrike=-1;
             for(int f=0;f<result.frames;f++)
             {
                 float time=shot.offset+f/30f;float local=Mathf.Min(time,clip.length);
-                placement.position=placementHome+Vector3.right*Travel(template,clip,local);
+                placement.position=placementHome+Vector3.right*Travel(template,clip,local)+Vector3.up*JumpHeight(shot,local);
                 clip.SampleAnimation(animator.gameObject,local);
-                animator.GetComponent<Stage5MainBossPathPreview>()?.SampleForGallery();
+                if(!floatingOnly)animator.GetComponent<Stage5MainBossPathPreview>()?.SampleForGallery();
                 Set(entry,"time",local);
                 typeof(BossAnimationGallery).GetMethod(shot.stage==5&&shot.main&&shot.clip.Contains("skill1")?"SampleOrbit":"SampleEffects",F).Invoke(gallery,new[]{entry});
                 var orbit=entryType.GetField("orbit",F).GetValue(entry) as Stage5OrbitSword;
                 int strike=orbit!=null?orbit.CurrentStrike:-1;
                 if(strike>=0&&strike!=previousStrike)result.sounds.Add(new Sound{sound="Thrust",time=f/30f,duration=.3f,volume=.65f});
                 previousStrike=strike;
+                var blade=renderers.FirstOrDefault(r=>r.name=="Sword"||r.name=="Scythe");
+                File.AppendAllText(W+"/boss-pose-audit.tsv",$"{clip.name}\t{f}\t{art.transform.position.y:F5}\t{feet.Min(r=>BossEffects.VisibleBounds(r).min.y):F5}\t{floorY:F5}\t{strike}\t{(blade!=null?blade.bounds.center.x:0):F5}\t{(blade!=null?blade.bounds.center.y:0):F5}\n");
                 if(f==0||f==result.frames-1)File.AppendAllText(W+"/boss-direction-audit.tsv",$"{clip.name}\t{f}\t{art.transform.lossyScale.x:F3}\t{art.transform.position.x:F3}\n");
                 foreach(var v in Resources.FindObjectsOfTypeAll<BossSlashSweepVisual>())if(v!=null&&v.gameObject.scene==scene)typeof(BossSlashSweepVisual).GetMethod("LateUpdate",F).Invoke(v,null);
                 cam.orthographicSize=size;cam.transform.position=cameraBase+new Vector3(Mathf.Sin(f/(float)result.frames*Mathf.PI)*.12f,0,0);
