@@ -4,7 +4,15 @@ using UnityEngine.SceneManagement;
 
 public class SceneTransitionManager : MonoBehaviour
 {
-    private const float SceneActivationDisplayedProgress = 0.7f;
+    //============== 로딩 화면 시간/진행 바 ==============
+    // 패널 표시 → 현재 씬 최소 1초(그동안 다음 씬 미리 불러오기) → 다음 씬 최소 2초 → 패널 닫기
+    private const float CurrentSceneMinDuration = 1f;     // 현재 씬에서 패널을 보여 주는 최소 시간
+    private const float NextSceneMinDuration = 2f;        // 다음 씬 활성화 후 패널을 보여 주는 최소 시간
+    private const float CompletedHoldDuration = 0.2f;     // 다음 씬 구간 중 마지막에 100%로 멈춰 있는 시간
+    private const float CurrentSceneProgress = 0.5f;      // 현재 씬 구간이 끝날 때의 진행률
+    private const float SlowLoadProgressCap = 0.65f;      // 로딩이 1초를 넘길 때 천천히 다가가는 상한
+    private const float SlowLoadApproachRate = 1.5f;      // 상한에 다가가는 속도(초당 남은 거리 비율)
+    private const float MaxProgressStep = 0.1f;           // 로딩 끊김으로 한 프레임이 길어도 시간이 한 번에 건너뛰지 않게 하는 상한
 
     private sealed class PendingTransition
     {
@@ -14,13 +22,6 @@ public class SceneTransitionManager : MonoBehaviour
     }
 
     public static SceneTransitionManager Instance { get; private set; }
-
-    [Header("Loading Progress")]
-    [SerializeField, Range(0f, 1f)] private float previousSceneProgress = 0.45f;
-    [SerializeField, Min(0f)] private float minimumPreviousSceneDuration = 0.35f;
-    [Tooltip("다음 씬이 활성화된 뒤 로딩 패널이 100%까지 차오르는 최소 시간")]
-    [SerializeField, Min(1f)] private float minimumNextSceneDuration = 1f;
-    [SerializeField, Min(0f)] private float completedHoldDuration = 0.15f;
 
     private PendingTransition pendingTransition;
     private SceneLoadingPanel loadingPanel;
@@ -158,8 +159,7 @@ public class SceneTransitionManager : MonoBehaviour
         if (player != null)
             player.PauseKeyboardControl();
 
-        yield return AnimateProgress(0f, previousSceneProgress, minimumPreviousSceneDuration);
-
+        // 다음 씬을 불러오기 전에 현재 상태를 저장한다. (불러오기를 시작한 뒤에는 취소할 수 없다)
         if (!SaveBeforeTransition(player, transition))
         {
             SaveFailureNotice.Show();
@@ -178,33 +178,46 @@ public class SceneTransitionManager : MonoBehaviour
 
         loadOperation.allowSceneActivation = false;
 
-        while (loadOperation.progress < 0.9f)
+        //============== ① 현재 씬: 최소 1초 (그동안 다음 씬을 미리 불러온다) ==============
+        // 0 → 50%를 1초 동안 일정하게 채우고, 로딩이 더 걸리면 65%를 넘지 않게 천천히 다가간다.
+        float elapsed = 0f;
+        float progress = 0f;
+        while (elapsed < CurrentSceneMinDuration || loadOperation.progress < 0.9f)
         {
-            float normalizedLoadProgress = Mathf.Clamp01(loadOperation.progress / 0.9f);
-            SetProgress(Mathf.Lerp(
-                previousSceneProgress,
-                SceneActivationDisplayedProgress,
-                normalizedLoadProgress));
+            float dt = Mathf.Min(Time.unscaledDeltaTime, MaxProgressStep);
+            elapsed += dt;
+            if (elapsed < CurrentSceneMinDuration)
+                progress = CurrentSceneProgress * (elapsed / CurrentSceneMinDuration);
+            else
+                progress = Mathf.Max(CurrentSceneProgress,
+                    progress + (SlowLoadProgressCap - progress) * (1f - Mathf.Exp(-SlowLoadApproachRate * dt)));
+            SetProgress(progress);
             yield return null;
         }
 
-        SetProgress(SceneActivationDisplayedProgress);
+        SetProgress(Mathf.Max(progress, CurrentSceneProgress));
         loadOperation.allowSceneActivation = true;
 
         while (!loadOperation.isDone)
             yield return null;
 
-        // 새 씬의 Awake/Start와 로딩 패널 등록이 끝날 시간을 보장한다.
+        //============== ② 다음 씬: 최소 2초 ==============
+        // 현재 값 → 100%를 끝으로 갈수록 느려지게 채우고, 마지막 0.2초는 100%로 멈춰 있는다.
+        // 새 씬의 Awake/Start와 로딩 패널 등록이 끝나도록 한 프레임 기다린 뒤 시작한다.
         yield return null;
-        // 기존 씬에 1초 미만의 직렬화 값이 남아 있어도 최소 1초를 보장한다.
-        float nextSceneVisibleDuration = Mathf.Max(1f, minimumNextSceneDuration);
-        yield return AnimateProgress(
-            SceneActivationDisplayedProgress,
-            1f,
-            nextSceneVisibleDuration);
+        float fromProgress = displayedProgress;
+        float fillDuration = NextSceneMinDuration - CompletedHoldDuration;
+        elapsed = 0f;
+        while (elapsed < NextSceneMinDuration)
+        {
+            elapsed += Mathf.Min(Time.unscaledDeltaTime, MaxProgressStep);
+            float t = Mathf.Clamp01(elapsed / fillDuration);
+            float eased = 1f - (1f - t) * (1f - t);
+            SetProgress(Mathf.Lerp(fromProgress, 1f, eased));
+            yield return null;
+        }
 
-        if (completedHoldDuration > 0f)
-            yield return new WaitForSecondsRealtime(completedHoldDuration);
+        SetProgress(1f);
 
         loadingPanel?.Hide();
         pendingTransition = null;
@@ -232,25 +245,6 @@ public class SceneTransitionManager : MonoBehaviour
             SaveData.Instance.run.spawnId = previousSpawn;
         }
         return saved;
-    }
-
-    private IEnumerator AnimateProgress(float from, float to, float duration)
-    {
-        if (duration <= 0f)
-        {
-            SetProgress(to);
-            yield break;
-        }
-
-        float elapsed = 0f;
-        while (elapsed < duration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            SetProgress(Mathf.Lerp(from, to, Mathf.Clamp01(elapsed / duration)));
-            yield return null;
-        }
-
-        SetProgress(to);
     }
 
     private void ShowLoadingPanel()
