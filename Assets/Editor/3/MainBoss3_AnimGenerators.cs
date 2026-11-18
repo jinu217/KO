@@ -674,8 +674,9 @@ public static class MainBoss3_AnimGenerators
         Solve(p, SB, AB, HB, grip, -1f, .06f);
         p.angle[HB] = -5f - WorldAngle(p, AB);
         p.angle[Sword] = 90f - WorldAngle(p, HB);
-        Solve(p, SF, AF, HF, (Vector2)p.position[Body] + new Vector2(.18f, .34f), 1f, .05f);
-        p.angle[HF] = 14f - WorldAngle(p, AF);
+        // Keep the empty hand beneath the chin with a relaxed, local wrist.
+        // A world-fixed hand angle twisted the wrist as the torso leaned.
+        p.angle[SF] = 24f; p.angle[AF] = 126f; p.angle[HF] = -8f;
         p.angle[Cape] = -p.angle[Body] * .30f;
         return p;
     }
@@ -693,8 +694,8 @@ public static class MainBoss3_AnimGenerators
         p.angle[FF] = -6f - WorldAngle(p, CF);
         p.angle[FB] = 6f - WorldAngle(p, CB);
         ExtendSkill2RushArm(p);
-        Solve(p, SF, AF, HF, (Vector2)p.position[Body] + new Vector2(-.30f, .18f), 1f, .06f);
-        p.angle[HF] = 10f - WorldAngle(p, AF);
+        // Pull the empty arm alongside the ribs, with the elbow behind the shoulder.
+        p.angle[SF] = 8f; p.angle[AF] = 72f; p.angle[HF] = -8f;
         p.angle[Cape] = -20f;
         return p;
     }

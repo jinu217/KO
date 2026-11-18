@@ -49,6 +49,7 @@ public sealed class BossEffects : MonoBehaviour
     public StepOverride[] overrides;
     BossSkillData executing;
     int skillIndex;
+    public bool UsesExtendedThrust => stage == 3 && mainBoss && skillIndex == 1 && executing != null;
     BossAttackStepData currentStep;
     readonly Dictionary<BossAttackStepData, int> pulses = new Dictionary<BossAttackStepData, int>();
     MobEffectInstance dashInstance;
@@ -602,6 +603,8 @@ public sealed class BossEffects : MonoBehaviour
         if (blade == null || blade.sprite == null) return false;
         bounds = VisibleBounds(blade);
         bounds.Expand(new Vector3(.2f, .2f, 0));
+        if (UsesExtendedThrust && (step.actionType == BossActionType.MeleeAttack || step.actionType == BossActionType.DashAttack))
+            bounds.Encapsulate(BossWeaponThrustAttachment.Main3Skill2LeadingTip(blade));
         if(stage==4 && !mainBoss && skillIndex==0 && StepIndex(step)==0)bounds.Expand(bounds.size*.30f);
         if (stage == 1 && !mainBoss && Resolve(step, 0, out _) == Kind.Horizontal)
             bounds.center += Vector3.right * .2f * (enemy != null ? enemy.FXDirection : Mathf.Sign(motionAnimator.transform.lossyScale.x));

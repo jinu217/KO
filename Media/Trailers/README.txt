@@ -20,3 +20,5 @@ Validation
 Main boss 3 rush follow-up: the sword arm now reaches near full extension from the first moving frame, maintaining the prior player-height blade line. Body/leg pose and timing remain unchanged. Full-arm sampling, actual hit checks and idle return passed; GIF and trailer updated.
 
 Main boss 3 push-off follow-up: deeper stance compression, planted toe with heel lift and knee extension, then release at the dash boundary. The pelvis leans slightly forward with the torso. Arm reach, attack timing and actual hit checks remain valid; GIF and trailer updated.
+
+Main boss 3 thrust follow-up: Sting extends 25% farther in length, with the real forward collision tip aligned to it. The empty/front arm uses a relaxed local wrist and a natural guard/rush pose. Existing push-off, full sword-arm reach, timings and Idle return are retained. Geometry, wrist samples, real hit queries and full-video decode passed.

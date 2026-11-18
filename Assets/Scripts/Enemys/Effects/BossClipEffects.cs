@@ -164,6 +164,8 @@ public sealed class BossClipEffects : MonoBehaviour
                 && (source.stage==2 && !source.mainBoss || source.stage==3 && source.mainBoss || source.stage==5);
             if(cue.bodySting || asting)
                 frame=Mathf.Clamp(2+(cue.loop?Mathf.FloorToInt(age*fps)%4:Mathf.FloorToInt(age/cue.duration*4)),2,Mathf.Min(5,sheet.Length-1));
+            if(asting && clip.name=="MainBoss3_Skill2")
+                frame=Mathf.Clamp(3+Mathf.FloorToInt(age/cue.duration*3),3,Mathf.Min(5,sheet.Length-1));
             SpriteRenderer sr = Renderer(slot);
             sr.enabled = true; sr.sprite = sheet[frame];
             sr.flipX = effect.artFacesRight ? cueFacing < 0 : cueFacing > 0; sr.flipY = effect.flipY;
@@ -249,7 +251,7 @@ public sealed class BossClipEffects : MonoBehaviour
                 cue.style == Style.Buff && (cue.sheetOverride==null || cue.sheetOverride.sheet==null) && !clip.name.StartsWith("MidBoss 1") ? new Color(.55f, .85f, 1, .55f) : Color.white;
             color.a *= Mathf.Clamp01((visualDuration - age) / (slash ? Mathf.Min(.035f,visualDuration*.18f) : Mathf.Min(.12f,cue.duration*.35f)));
             sr.color = color*cue.tint;
-            if(cue.style==Style.Thrust && weapon!=null){if(cue.bodySting)BossWeaponThrustAttachment.ApplyBodySting(sr,weapon.GetComponent<SpriteRenderer>(),body);else BossWeaponThrustAttachment.Apply(sr,weapon.GetComponent<SpriteRenderer>(),source!=null && source.stage==4 && !source.mainBoss,cue.bladeRay,asting);}
+            if(cue.style==Style.Thrust && weapon!=null){if(cue.bodySting)BossWeaponThrustAttachment.ApplyBodySting(sr,weapon.GetComponent<SpriteRenderer>(),body);else BossWeaponThrustAttachment.Apply(sr,weapon.GetComponent<SpriteRenderer>(),source!=null && source.stage==4 && !source.mainBoss,cue.bladeRay,asting,clip.name=="MainBoss3_Skill2");}
             if(weapon!=null && (cue.style==Style.Down || cue.style==Style.Up || cue.style==Style.Spin
                 || motionMatched && motionKind==BossEffects.Kind.Horizontal))
             {

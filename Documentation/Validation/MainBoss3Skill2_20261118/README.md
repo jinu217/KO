@@ -32,3 +32,13 @@ The final rush preparation compresses the stance more deeply. Between 1.28 and 1
 The pelvis now leans 18 degrees forward with the 64-degree torso (previously 8 degrees); leg angles compensate for that parent rotation. The fully extended sword arm and player-height blade line are retained. Exact animation keys preserve the original thrust impacts and the toe-release boundary.
 
 Checks passed: planted-toe drift 0.003186 rig units; near-full arm reach throughout the rush; no ankle below the rest floor in the sampled pose audit; exact 17-bone return to Idle; real-controller skill2/skill3 2/2, with all five skill2 hit queries. The GIF and 51-second trailer were regenerated and the movie decoded fully.
+
+## Longer thrust and relaxed front arm
+
+Main boss 3 skill2 keeps the original Sting sheet and increases its peak visible length by 25%, extending only the forward end. The peak rear anchor and thickness are preserved. Native peak/tail cells 3–5 expose that reach without beginning with the shorter cell-2 stub; cue duration and damage timings are unchanged.
+
+The weapon-contact hitbox encloses the same forward tip as the longer effect. Its rear extent is retained; about 0.90 world units of forward reach are added at the gameplay scale. Both visual and collision geometry use the same weapon-derived extension, only for this boss's skill2. The active-skill condition clears on EndSkill and other skill indices retain their old bounds.
+
+The empty/front arm no longer fixes the hand to a world angle. It keeps the fist below the chin during the thrusts, draws the elbow alongside the ribs during the rush, and keeps the wrist at a relaxed -8-degree local angle. Original link lengths, sword-arm extension, planted push-off and landing are preserved.
+
+Validation: eight geometry cases (left/right, gameplay/3x, planted stab/rush) passed. Peak effect length ratio is about 1.249; effect/collision front-tip difference is below 0.006 gameplay units and 0.017 at 3x. No extra reach remains after EndSkill. 1256 front-wrist samples passed. Actual-controller skill2/skill3 passed 2/2 with all five skill2 hit queries and six audio cues; push-off, sword-arm extension and exact Idle return passed. Updated GIF and trailer were visually reviewed; full movie decode passed.

@@ -33,7 +33,13 @@ public sealed class BossWeaponThrustAttachment : MonoBehaviour
     }
     public void Align()=>Apply(effect,blade,broadThrust);
     void LateUpdate()=>Align();
-    public static void Apply(SpriteRenderer effect,SpriteRenderer blade,bool broadThrust=false,bool bladeRay=false,bool asting=false)
+    public const float Main3Skill2ExtraLength = 1.24f * .25f;
+    public static Vector3 Main3Skill2LeadingTip(SpriteRenderer blade)
+    {
+        Vector3 tip = BossWeaponSlashAttachment.WorldTip(blade);
+        return tip + (tip - blade.transform.position) * (.07f + Main3Skill2ExtraLength);
+    }
+    public static void Apply(SpriteRenderer effect,SpriteRenderer blade,bool broadThrust=false,bool bladeRay=false,bool asting=false,bool extendedThrust=false)
     {
         if(effect==null || blade==null || effect.sprite==null || blade.sprite==null)return;
         Vector3 tip=BossWeaponSlashAttachment.WorldTip(blade);
@@ -77,10 +83,11 @@ public sealed class BossWeaponThrustAttachment : MonoBehaviour
         if(enveloping){
             // Asting fits the peak ink (43 x 17), rather than the transparent 44 x 42 cell.
             float weaponWidth=blade.transform.TransformVector(Vector3.right*blade.sprite.bounds.size.x).magnitude;
-            float visibleLength=length*1.24f,visibleHeight=Mathf.Max(length*.32f,Mathf.Min(length*.70f,weaponWidth*1.6f));
+            float extra=extendedThrust || source!=null && source.UsesExtendedThrust ? length*Main3Skill2ExtraLength : 0;
+            float visibleLength=length*1.24f+extra,visibleHeight=Mathf.Max(length*.32f,Mathf.Min(length*.70f,weaponWidth*1.6f));
             float sx=visibleLength/Mathf.Max(.001f,width*43f/44),sy=visibleHeight/Mathf.Max(.001f,height*17f/42);
             var rotation=Quaternion.Euler(0,0,Mathf.Atan2(axis.y,axis.x)*Mathf.Rad2Deg);
-            Vector3 inkCenter=tip-axis*(visibleLength*.5f-length*.07f);
+            Vector3 inkCenter=tip-axis*(visibleLength*.5f-length*.07f-extra);
             Vector3 cellOffset=new Vector3(-.5f/44*width*sx,-1.5f/42*height*sy,0);
             effect.transform.SetPositionAndRotation(inkCenter+rotation*cellOffset,rotation);
             effect.transform.localScale=new Vector3(sx,sy,1);effect.flipX=false;effect.flipY=false;
