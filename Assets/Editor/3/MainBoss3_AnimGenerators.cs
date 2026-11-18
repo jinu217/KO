@@ -690,8 +690,8 @@ public static class MainBoss3_AnimGenerators
         p.angle[Head] = 14f; // -50 degrees in world space, following the forward drive.
         p.angle[Bottom] = 46f; // Hips lean forward 18 degrees with the 64-degree torso.
         float pelvis = WorldAngle(p, Bottom);
-        // Low trailing front leg, with a soft knee; rear knee folds forward and its heel tucks back.
-        p.angle[TF] = -43f - pelvis; p.angle[CF] = 20f;
+        // Trail the front leg along (slightly behind) the torso axis instead of hanging below it.
+        p.angle[TF] = -64f - pelvis; p.angle[CF] = 0f;
         p.angle[TB] = 72f - pelvis; p.angle[CB] = -133f;
         p.angle[FF] = -6f - WorldAngle(p, CF);
         p.angle[FB] = 6f - WorldAngle(p, CB);
