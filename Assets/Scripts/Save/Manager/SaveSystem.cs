@@ -8,9 +8,53 @@ using UnityEngine;
 // - 내용이 비었거나 이어하기 씬이 잘못된 파일은 정상 세이브로 인정하지 않는다.
 public static class SaveSystem
 {
+    private static bool legacyMigrationCompleted;
+
+    private static void MigrateLegacySaves()
+    {
+        if (legacyMigrationCompleted) return;
+        string current = Application.persistentDataPath;
+        string companyDirectory = Path.GetDirectoryName(current);
+        // Windows desktop layout: LocalLow/<company>/<product>.
+        if (Application.companyName == "DefaultCompany" ||
+            string.IsNullOrEmpty(companyDirectory) ||
+            !string.Equals(Path.GetFileName(companyDirectory), Application.companyName, StringComparison.OrdinalIgnoreCase))
+        { legacyMigrationCompleted = true; return; }
+        string legacy = Path.Combine(Path.GetDirectoryName(companyDirectory), "DefaultCompany", Application.productName);
+        try
+        {
+            if (Directory.Exists(legacy))
+            {
+                Directory.CreateDirectory(current);
+                var names = new System.Collections.Generic.HashSet<string>();
+                foreach (string source in Directory.GetFiles(legacy, "SaveSlot*.json*"))
+                {
+                    string name = Path.GetFileName(source);
+                    if (name.EndsWith(".bak", StringComparison.OrdinalIgnoreCase)) name = name.Substring(0, name.Length - 4);
+                    if (name.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) names.Add(name);
+                }
+                foreach (string name in names)
+                {
+                    string destination = Path.Combine(current, name);
+                    // Never replace a slot already created under the new company name.
+                    if (File.Exists(destination) || File.Exists(destination + ".bak")) continue;
+                    string source = Path.Combine(legacy, name);
+                    if (File.Exists(source)) File.Copy(source, destination, false);
+                    if (File.Exists(source + ".bak")) File.Copy(source + ".bak", destination + ".bak", false);
+                }
+            }
+            legacyMigrationCompleted = true;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"[SaveSystem] 기존 회사명 세이브 이전 실패: {exception.Message}");
+        }
+    }
+
     // 저장 경로
     private static string GetPath(int slot)
     {
+        MigrateLegacySaves();
         return Path.Combine(Application.persistentDataPath, $"SaveSlot{slot}.json");
     }
 

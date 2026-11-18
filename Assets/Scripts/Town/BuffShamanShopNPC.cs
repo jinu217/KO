@@ -324,13 +324,13 @@ public class BuffShamanShopNPC : NPCShopBase
 
     private void CompletePurchase()
     {
-        SaveRuntimeState();
         choosingCount = false;
         purchaseCount = 1;
         if (!IsMainSelectionAvailable(mainSelection))
             MoveToNextAvailableProduct();
         SetFeedback(AreAllProductsSoldOut() ? "모든 물품 구매완료!" : "마음에 드는걸 골라봐");
         RefreshUI();
+        if (!SaveRuntimeState()) return;
     }
 
     private void RefreshUI()

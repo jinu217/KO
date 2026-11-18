@@ -7,6 +7,10 @@ public class PersistentData
     public float playTime;
 
     public int deathCount;
+    public bool hasClearedGame;
+    public EndingType lastCompletedEnding;
+    public HeroineEndingChoice lastCompletedHeroineChoice;
+    public LastBossEndingChoice lastCompletedBossChoice;
 
     // 이어하기 시 시작할 스테이지
     public string nextStage;

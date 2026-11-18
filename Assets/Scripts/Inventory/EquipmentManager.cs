@@ -76,6 +76,7 @@ public class EquipmentManager : MonoBehaviour
 
         SaveCurrentEquipmentToRunData();
 
+        playerController?.InitializeNewRunVitals();
         run.initialized = true;
 
         Debug.Log(
@@ -324,6 +325,8 @@ public class EquipmentManager : MonoBehaviour
 
         // 현재 장비를 RunData에 저장
         SaveCurrentEquipmentToRunData();
+        if (item.equipType == EquipmentType.Weapon)
+            TutorialManager.Instance?.NotifyWeaponEquipped(this);
         if (EndingManager.Instance != null)
             Debug.Log($"기계장비 개수: {EndingManager.Instance.MachineEquipmentCount}");
         return true;

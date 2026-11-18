@@ -9,6 +9,13 @@ public class SceneLoadingTrigger : MonoBehaviour
 
     private bool used;
 
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.GetComponentInParent<PlayerController>() != null &&
+            (SceneTransitionManager.Instance == null || !SceneTransitionManager.Instance.IsTransitioning))
+            used = false;
+    }
+
     private void Reset()
     {
         Collider2D trigger = GetComponent<Collider2D>();

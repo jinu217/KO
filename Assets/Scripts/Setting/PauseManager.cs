@@ -11,7 +11,8 @@ public static class ShopInteractionState
 
     public static bool IsPauseMenuOpen { get; set; }
     public static int LastPauseClosedFrame { get; set; } = -1;
-    public static bool BlockShopThisFrame => IsPauseMenuOpen || Time.frameCount <= LastPauseClosedFrame + 1;
+    public static bool BlockShopThisFrame => IsPauseMenuOpen || Time.frameCount <= LastPauseClosedFrame + 1 ||
+        (SceneTransitionManager.Instance != null && SceneTransitionManager.Instance.IsTransitioning);
 }
 
 public class PauseManager : MonoBehaviour
@@ -65,7 +66,8 @@ public class PauseManager : MonoBehaviour
         if (confirmPanel != null)
             confirmPanel.SetActive(false);
 
-        Time.timeScale = 1f;
+        if (SceneTransitionManager.Instance == null || !SceneTransitionManager.Instance.IsTransitioning)
+            Time.timeScale = 1f;
         IsPaused = false;
         ShopInteractionState.IsPauseMenuOpen = false;
         ShopInteractionState.LastPauseClosedFrame = Time.frameCount;
@@ -159,6 +161,8 @@ public class PauseManager : MonoBehaviour
     // =========================
     public void Pause()
     {
+        if (IsPaused || (SceneTransitionManager.Instance != null && SceneTransitionManager.Instance.IsTransitioning))
+            return;
         IsPaused = true;
         ShopInteractionState.IsPauseMenuOpen = true;
 
@@ -172,7 +176,7 @@ public class PauseManager : MonoBehaviour
         pauseController?.ResetSelection();
 
         // 플레이어의 모든 게임플레이 입력 차단
-        playerController?.PauseKeyboardControl();
+        playerController?.SetPauseMenuInputBlocked(true);
 
         Time.timeScale = 0f;
     }
@@ -200,7 +204,7 @@ public class PauseManager : MonoBehaviour
         currentConfirmType = ConfirmType.None;
 
         // 플레이어 입력 허용
-        playerController?.ResumeKeyboardControl();
+        playerController?.SetPauseMenuInputBlocked(false);
 
         // 인벤토리나 상자 보상 창이 열려 있으면 계속 일시정지
         if ((inventoryUI != null && inventoryUI.IsOpen) || ChestRewardPanel.IsAnyOpen)

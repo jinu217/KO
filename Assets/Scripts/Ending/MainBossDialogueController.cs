@@ -474,6 +474,8 @@ public class MainBossDialogueController : MonoBehaviour
             return;
         }
 
+        if (SaveManager.Instance != null && EndingManager.Instance != null)
+            SaveManager.Instance.SaveEndingRecord(EndingManager.Instance.DetermineEnding());
         Debug.Log($"[MainBossDialogueController] 엔딩 씬 이동: {endingSceneName}", this);
         SceneManager.LoadScene(endingSceneName);
     }

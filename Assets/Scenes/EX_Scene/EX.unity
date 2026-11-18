@@ -824,7 +824,6 @@ GameObject:
   - component: {fileID: 75026966}
   - component: {fileID: 75026969}
   - component: {fileID: 75026968}
-  - component: {fileID: 75026967}
   m_Layer: 5
   m_Name: InventorySlot1
   m_TagString: Untagged
@@ -851,26 +850,6 @@ RectTransform:
   m_AnchoredPosition: {x: -76, y: 109}
   m_SizeDelta: {x: 80, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &75026967
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 75026965}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 0}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 0
-  allowedEquipmentType: 0
-  currentItem: {fileID: 0}
 --- !u!114 &75026968
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1813,37 +1792,22 @@ MonoBehaviour:
     m_Bits: 0
   wallCheck: {fileID: 0}
   turnDeadZone: 0.2
-  stopDistanceX: 0.35
-  patternTransitionDelay: 0.5
-  showDetectRangeGizmo: 1
-  showChaseRangeGizmo: 1
-  showBasicAttackGizmo: 1
-  showPattern1Gizmo: 1
-  showPattern2Gizmo: 1
-  showPattern3Gizmo: 1
-  showWallCheckGizmo: 1
+  showGizmos: 1
+  attackGizmoSelection: 0
+  showDetectionGizmos: 0
+  logSkillUsage: 1
   currentHp: 0
-  buffColor: {r: 1, g: 0.45, b: 0.25, a: 1}
-  pattern2FirstHitDamageMultiplier: 0.8
-  pattern2SecondHitDamageMultiplier: 1
-  pattern2ThirdHitDamageMultiplier: 1.8
-  pattern2Hit1Range: 1.6
-  pattern2Hit1Height: 2.4
-  pattern2Hit1Offset: 1.2
-  pattern2Hit1HeightOffset: 0
-  pattern2Hit2Range: 1.8
-  pattern2Hit2Height: 2.5
-  pattern2Hit2Offset: 1.5
-  pattern2Hit2HeightOffset: 0
-  pattern2Hit3Range: 3.2
-  pattern2Hit3Height: 1.8
-  pattern2Hit3Offset: 1.7
-  pattern2Hit3HeightOffset: 0
-  pattern2ThirdHitKnockbackPower: 12
-  pattern2ThirdHitUpPower: 0.35
-  showPattern2Hit1Gizmo: 1
-  showPattern2Hit2Gizmo: 1
-  showPattern2Hit3Gizmo: 1
+  deathAnimator: {fileID: 0}
+  deathStateName: 
+  deathEndHold: 0.15
+  dashCooldownReductionDistance: 6
+  skill3ReductionDistance: 6
+  visualRoot: {fileID: 0}
+  artworkFacesLeft: 0
+  bossAnimator: {fileID: 0}
+  animationOverrides: []
+  meleeReachBonus: 0.2
+  additionalMeleeReach: 0.15
 --- !u!1001 &171172963
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2121,7 +2085,6 @@ GameObject:
   - component: {fileID: 212201386}
   - component: {fileID: 212201389}
   - component: {fileID: 212201388}
-  - component: {fileID: 212201387}
   m_Layer: 5
   m_Name: InventorySlot8
   m_TagString: Untagged
@@ -2148,26 +2111,6 @@ RectTransform:
   m_AnchoredPosition: {x: -207, y: -113.99997}
   m_SizeDelta: {x: 80, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &212201387
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 212201385}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 0}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 0
-  allowedEquipmentType: 0
-  currentItem: {fileID: 0}
 --- !u!114 &212201388
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2949,7 +2892,6 @@ GameObject:
   - component: {fileID: 352774072}
   - component: {fileID: 352774071}
   - component: {fileID: 352774070}
-  - component: {fileID: 352774075}
   m_Layer: 12
   m_Name: Trap
   m_TagString: Untagged
@@ -3460,20 +3402,6 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
---- !u!114 &352774075
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 352774067}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fcb1f4915aea30f449cd96537b830fc1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TrapTilemap
-  damage: 10
-  tickInterval: 0.5
 --- !u!1 &358136569
 GameObject:
   m_ObjectHideFlags: 0
@@ -3664,51 +3592,24 @@ MonoBehaviour:
     m_Bits: 0
   wallCheck: {fileID: 0}
   turnDeadZone: 0.2
-  stopDistanceX: 0.35
-  skillGlobalLockDuration: 1
-  showDetectRangeGizmo: 1
-  showChaseRangeGizmo: 1
-  showBasicAttackGizmo: 1
-  showSkill4Gizmo: 1
-  showWallCheckGizmo: 1
+  showGizmos: 1
+  attackGizmoSelection: 0
+  showDetectionGizmos: 0
+  logSkillUsage: 1
   currentHp: 0
-  showSkillDebugLog: 1
-  swordWavePrefab: {fileID: 6521345192943851699, guid: 5f458570f6d849d4b85b8746677b33f1, type: 3}
-  swordWaveSpawnPoint: {fileID: 1598348055}
-  basicHit1Range: 1.5
-  basicHit1Height: 2.4
-  basicHit1Offset: 1.2
-  basicHit2Range: 2.6
-  basicHit2Height: 1.5
-  basicHit2Offset: 1.4
-  basicHit3Range: 1.8
-  basicHit3Height: 2.5
-  basicHit3Offset: 1.4
-  skill1Hit1Range: 1.6
-  skill1Hit1Height: 2.5
-  skill1Hit1Offset: 1.2
-  skill1Hit2Range: 1.8
-  skill1Hit2Height: 2.5
-  skill1Hit2Offset: 1.5
-  skill1Hit3Range: 3
-  skill1Hit3Height: 1.7
-  skill1Hit3Offset: 1.7
-  skill1Hit4Range: 2
-  skill1Hit4Height: 2.6
-  skill1Hit4Offset: 1.6
-  skill1Hit5Range: 3.5
-  skill1Hit5Height: 1.8
-  skill1Hit5Offset: 1.9
-  desireSkill1TrackSpeed: 2.5
-  desireSkill1TurnDelay: 0.15
-  showBasicHit1Gizmo: 1
-  showBasicHit2Gizmo: 1
-  showBasicHit3Gizmo: 1
-  showSkill1Hit1Gizmo: 1
-  showSkill1Hit2Gizmo: 1
-  showSkill1Hit3Gizmo: 1
-  showSkill1Hit4Gizmo: 1
-  showSkill1Hit5Gizmo: 1
+  deathAnimator: {fileID: 0}
+  deathStateName: 
+  deathEndHold: 0.15
+  dashCooldownReductionDistance: 6
+  bossAnimator: {fileID: 0}
+  visualRoot: {fileID: 0}
+  artworkFacesLeft: 0
+  dialogueController: {fileID: 0}
+  bossId: Knight1
+  playEncounterDialogue: 1
+  desireSkill: {fileID: 0}
+  skill2ReductionDistance: 5
+  skill4ReductionDistance: 8
 --- !u!1 &373570394
 GameObject:
   m_ObjectHideFlags: 0
@@ -5055,7 +4956,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 338326117
-  m_SortingLayer: 10
+  m_SortingLayer: 7
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: e76262e92715da24b955800ed6508e26, type: 3}
@@ -5786,7 +5687,6 @@ GameObject:
   - component: {fileID: 776335947}
   - component: {fileID: 776335950}
   - component: {fileID: 776335949}
-  - component: {fileID: 776335948}
   m_Layer: 5
   m_Name: InventorySlot6
   m_TagString: Untagged
@@ -5813,26 +5713,6 @@ RectTransform:
   m_AnchoredPosition: {x: 64, y: -7}
   m_SizeDelta: {x: 80, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &776335948
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 776335946}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 0}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 0
-  allowedEquipmentType: 0
-  currentItem: {fileID: 0}
 --- !u!114 &776335949
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6200,7 +6080,6 @@ GameObject:
   - component: {fileID: 817670108}
   - component: {fileID: 817670111}
   - component: {fileID: 817670110}
-  - component: {fileID: 817670109}
   m_Layer: 5
   m_Name: InventorySlot9
   m_TagString: Untagged
@@ -6227,26 +6106,6 @@ RectTransform:
   m_AnchoredPosition: {x: -76, y: -113.99997}
   m_SizeDelta: {x: 80, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &817670109
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 817670107}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 0}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 0
-  allowedEquipmentType: 0
-  currentItem: {fileID: 0}
 --- !u!114 &817670110
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6759,7 +6618,6 @@ GameObject:
   - component: {fileID: 898687325}
   - component: {fileID: 898687328}
   - component: {fileID: 898687327}
-  - component: {fileID: 898687326}
   m_Layer: 5
   m_Name: Equip_Gloves
   m_TagString: Untagged
@@ -6787,26 +6645,6 @@ RectTransform:
   m_AnchoredPosition: {x: -88, y: -4}
   m_SizeDelta: {x: 70, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &898687326
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 898687324}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 1791436139}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 1
-  allowedEquipmentType: 3
-  currentItem: {fileID: 0}
 --- !u!114 &898687327
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6933,7 +6771,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1784201102
-  m_SortingLayer: 11
+  m_SortingLayer: 8
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 07dc8aceb3e77434d8324db22e0c799f, type: 3}
@@ -7019,7 +6857,6 @@ GameObject:
   - component: {fileID: 959169167}
   - component: {fileID: 959169170}
   - component: {fileID: 959169169}
-  - component: {fileID: 959169168}
   m_Layer: 5
   m_Name: Equip_Body
   m_TagString: Untagged
@@ -7047,26 +6884,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -5}
   m_SizeDelta: {x: 70, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &959169168
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 959169166}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 545217352}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 1
-  allowedEquipmentType: 2
-  currentItem: {fileID: 0}
 --- !u!114 &959169169
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7485,7 +7302,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1784201102
-  m_SortingLayer: 11
+  m_SortingLayer: 8
   m_SortingOrder: 5
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c257c9ce66c31fb42bdc87e2921d3b18, type: 3}
@@ -7576,7 +7393,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1784201101
-  m_SortingLayer: 9
+  m_SortingLayer: 6
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 79261dde5a2fee44391119d4624f4f75, type: 3}
@@ -52469,7 +52286,6 @@ GameObject:
   - component: {fileID: 1107637292}
   - component: {fileID: 1107637295}
   - component: {fileID: 1107637294}
-  - component: {fileID: 1107637293}
   m_Layer: 5
   m_Name: InventorySlot11
   m_TagString: Untagged
@@ -52496,26 +52312,6 @@ RectTransform:
   m_AnchoredPosition: {x: 195, y: -113.99997}
   m_SizeDelta: {x: 80, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1107637293
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1107637291}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 0}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 0
-  allowedEquipmentType: 0
-  currentItem: {fileID: 0}
 --- !u!114 &1107637294
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52563,7 +52359,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1119165027}
-  - component: {fileID: 1119165026}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -52571,34 +52366,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
---- !u!114 &1119165026
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1119165025}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2d3a5879967b6a2448a49082f629810e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  showInitLog: 0
-  playerMaxHp: 5000
-  playerAttackDamage: 10
-  playerAttackSpeed: 1
-  playerCriticalChance: 0.5
-  playerCriticalMultiplier: 1.5
-  playerDefense: 10
-  playerMoveSpeed: 5
-  playerJumpForce: 15
-  playerMaxJumpCount: 1
-  playerDashVelocity: 20
-  playerDashTime: 0.2
-  playerDashCooldown: 1
-  potionCount: 5
-  potionHealAmount: 20
-  potionHealPercent: 0.2
 --- !u!4 &1119165027
 Transform:
   m_ObjectHideFlags: 0
@@ -53060,7 +52827,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1784201101
-  m_SortingLayer: 9
+  m_SortingLayer: 6
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 8497c77c73273984da08a45b45148d39, type: 3}
@@ -53473,7 +53240,6 @@ GameObject:
   - component: {fileID: 1341667294}
   - component: {fileID: 1341667297}
   - component: {fileID: 1341667296}
-  - component: {fileID: 1341667295}
   m_Layer: 5
   m_Name: InventorySlot0
   m_TagString: Untagged
@@ -53501,26 +53267,6 @@ RectTransform:
   m_AnchoredPosition: {x: -207, y: 109}
   m_SizeDelta: {x: 80, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1341667295
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1341667293}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 391136236}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 0
-  allowedEquipmentType: 0
-  currentItem: {fileID: 0}
 --- !u!114 &1341667296
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54171,6 +53917,13 @@ MonoBehaviour:
   showKnockbackCheckGizmo: 1
   knockbackProbeSize: {x: 0.3, y: 0.3}
   currentHp: 0
+  visualTransform: {fileID: 0}
+  waitForAttackAnimation: 0
+  movementLockAttackClips: []
+  hitAnimation: {fileID: 0}
+  deathAnimation: {fileID: 0}
+  hitAnimationState: 
+  deathAnimationState: 
   showRangedAttackRangeGizmo: 1
   showAttackLog: 1
 --- !u!4 &1412929534 stripped
@@ -54189,7 +53942,6 @@ GameObject:
   - component: {fileID: 1425873679}
   - component: {fileID: 1425873682}
   - component: {fileID: 1425873681}
-  - component: {fileID: 1425873680}
   m_Layer: 5
   m_Name: ChestRewardPanel
   m_TagString: Untagged
@@ -54219,40 +53971,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 800, y: 500}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1425873680
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1425873678}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a18dd111221bc4840b69a9479da20b0a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ChestRewardUI
-  rewardPanel: {fileID: 1425873678}
-  rewardButtons:
-  - {fileID: 968732692}
-  - {fileID: 1327780140}
-  - {fileID: 795839796}
-  rewardTexts:
-  - {fileID: 211111014}
-  - {fileID: 1528676358}
-  - {fileID: 59963372}
-  rewardIcons:
-  - {fileID: 485577699}
-  - {fileID: 804778101}
-  - {fileID: 1304898356}
-  iconUIScale: 1
-  iconMaxWidth: 120
-  iconMaxHeight: 80
-  normalColor: {r: 1, g: 1, b: 1, a: 1}
-  selectedColor: {r: 1, g: 0.9, b: 0.3, a: 1}
-  moveRepeatDelay: 0.16
-  hideAfterClaim: 1
-  showRewardPanelCenterGizmo: 0
-  rewardPanelCenterGizmoRadius: 0.2
 --- !u!114 &1425873681
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54588,7 +54306,6 @@ GameObject:
   - component: {fileID: 1488769697}
   - component: {fileID: 1488769700}
   - component: {fileID: 1488769699}
-  - component: {fileID: 1488769698}
   m_Layer: 5
   m_Name: Equip_Head
   m_TagString: Untagged
@@ -54616,26 +54333,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 94}
   m_SizeDelta: {x: 70, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1488769698
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1488769696}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 1788101809}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 1
-  allowedEquipmentType: 1
-  currentItem: {fileID: 0}
 --- !u!114 &1488769699
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54685,7 +54382,6 @@ GameObject:
   - component: {fileID: 1491692107}
   - component: {fileID: 1491692110}
   - component: {fileID: 1491692109}
-  - component: {fileID: 1491692108}
   m_Layer: 5
   m_Name: InventorySlot4
   m_TagString: Untagged
@@ -54712,26 +54408,6 @@ RectTransform:
   m_AnchoredPosition: {x: -207, y: -6.9999924}
   m_SizeDelta: {x: 80, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1491692108
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1491692106}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 0}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 0
-  allowedEquipmentType: 0
-  currentItem: {fileID: 0}
 --- !u!114 &1491692109
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -55127,7 +54803,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1784201101
-  m_SortingLayer: 9
+  m_SortingLayer: 6
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 9f731510b57939c4e8722714be94a74b, type: 3}
@@ -55360,7 +55036,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 338326117
-  m_SortingLayer: 10
+  m_SortingLayer: 7
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 0b3177954ac8b1145a9d9d1018e6773d, type: 3}
@@ -55777,7 +55453,6 @@ GameObject:
   - component: {fileID: 1683334756}
   - component: {fileID: 1683334759}
   - component: {fileID: 1683334758}
-  - component: {fileID: 1683334757}
   m_Layer: 5
   m_Name: InventorySlot10
   m_TagString: Untagged
@@ -55804,26 +55479,6 @@ RectTransform:
   m_AnchoredPosition: {x: 64, y: -114}
   m_SizeDelta: {x: 80, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1683334757
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1683334755}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 0}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 0
-  allowedEquipmentType: 0
-  currentItem: {fileID: 0}
 --- !u!114 &1683334758
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -55994,6 +55649,7 @@ MonoBehaviour:
     defense: 10
     jumpForce: 15
     maxJumpCount: 1
+  animator: {fileID: 0}
   tileHeight: 1
   jumpHeightInTiles: 3.5
   useCalculatedJumpForce: 1
@@ -56048,8 +55704,6 @@ MonoBehaviour:
   hitStopDuration: 0.03
   hitStopTimeScale: 0.05
   damageInvincibleTime: 0.1
-  meditatingDuration: 4
-  meditatingCooldown: 10
   showWeaponAttackGizmo: 1
   showEmpoweredImpactGizmo: 1
   showGroundCheckGizmo: 1
@@ -56295,8 +55949,6 @@ GameObject:
   - component: {fileID: 1704692479}
   - component: {fileID: 1704692483}
   - component: {fileID: 1704692482}
-  - component: {fileID: 1704692481}
-  - component: {fileID: 1704692480}
   m_Layer: 5
   m_Name: InventoryUI
   m_TagString: Untagged
@@ -56325,57 +55977,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 600, y: 800}
   m_Pivot: {x: 1, y: 1}
---- !u!114 &1704692480
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1704692478}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 58f27e9548fd4d8fa0a0ec8eb9baef4a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventoryNavigationController
-  equipmentSlots:
-  - {fileID: 1488769698}
-  - {fileID: 959169168}
-  - {fileID: 898687326}
-  - {fileID: 1913481241}
-  - {fileID: 1912971694}
-  inventorySlots:
-  - {fileID: 1341667295}
-  - {fileID: 75026967}
-  - {fileID: 1867560677}
-  - {fileID: 1854332637}
-  - {fileID: 1491692108}
-  - {fileID: 2064779816}
-  - {fileID: 776335948}
-  - {fileID: 1735009916}
-  - {fileID: 212201387}
-  - {fileID: 817670109}
-  - {fileID: 1683334757}
-  - {fileID: 1107637293}
-  normalColor: {r: 1, g: 1, b: 1, a: 1}
-  selectedColor: {r: 1, g: 0.9, b: 0.3, a: 1}
-  moveRepeatDelay: 0.16
-  showDebugLog: 0
---- !u!114 &1704692481
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1704692478}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 870785d2376008241a512b33699d3c04, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventoryUI
-  inventoryPanel: {fileID: 1704692478}
-  showDebugLog: 1
-  navigationController: {fileID: 1704692480}
-  playerController: {fileID: 0}
 --- !u!114 &1704692482
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56643,6 +56244,13 @@ MonoBehaviour:
   showKnockbackCheckGizmo: 1
   knockbackProbeSize: {x: 0.3, y: 0.3}
   currentHp: 0
+  visualTransform: {fileID: 0}
+  waitForAttackAnimation: 0
+  movementLockAttackClips: []
+  hitAnimation: {fileID: 0}
+  deathAnimation: {fileID: 0}
+  hitAnimationState: 
+  deathAnimationState: 
   showAttackLog: 0
 --- !u!4 &1715056759 stripped
 Transform:
@@ -56717,7 +56325,6 @@ GameObject:
   - component: {fileID: 1735009915}
   - component: {fileID: 1735009918}
   - component: {fileID: 1735009917}
-  - component: {fileID: 1735009916}
   m_Layer: 5
   m_Name: InventorySlot7
   m_TagString: Untagged
@@ -56744,26 +56351,6 @@ RectTransform:
   m_AnchoredPosition: {x: 195, y: -6.9999924}
   m_SizeDelta: {x: 80, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1735009916
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1735009914}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 0}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 0
-  allowedEquipmentType: 0
-  currentItem: {fileID: 0}
 --- !u!114 &1735009917
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -57456,7 +57043,6 @@ GameObject:
   - component: {fileID: 1854332636}
   - component: {fileID: 1854332639}
   - component: {fileID: 1854332638}
-  - component: {fileID: 1854332637}
   m_Layer: 5
   m_Name: InventorySlot3
   m_TagString: Untagged
@@ -57483,26 +57069,6 @@ RectTransform:
   m_AnchoredPosition: {x: 195, y: 109}
   m_SizeDelta: {x: 80, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1854332637
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1854332635}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 0}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 0
-  allowedEquipmentType: 0
-  currentItem: {fileID: 0}
 --- !u!114 &1854332638
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -57589,7 +57155,6 @@ GameObject:
   - component: {fileID: 1867560676}
   - component: {fileID: 1867560679}
   - component: {fileID: 1867560678}
-  - component: {fileID: 1867560677}
   m_Layer: 5
   m_Name: InventorySlot2
   m_TagString: Untagged
@@ -57616,26 +57181,6 @@ RectTransform:
   m_AnchoredPosition: {x: 64, y: 109}
   m_SizeDelta: {x: 80, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1867560677
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1867560675}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 0}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 0
-  allowedEquipmentType: 0
-  currentItem: {fileID: 0}
 --- !u!114 &1867560678
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -57826,7 +57371,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1784201102
-  m_SortingLayer: 11
+  m_SortingLayer: 8
   m_SortingOrder: 4
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 0127afb926a57d34ab4d1578ef978c2d, type: 3}
@@ -57850,7 +57395,6 @@ GameObject:
   - component: {fileID: 1912971693}
   - component: {fileID: 1912971696}
   - component: {fileID: 1912971695}
-  - component: {fileID: 1912971694}
   m_Layer: 5
   m_Name: Equip_Weapon
   m_TagString: Untagged
@@ -57878,26 +57422,6 @@ RectTransform:
   m_AnchoredPosition: {x: 90, y: -3}
   m_SizeDelta: {x: 70, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1912971694
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1912971692}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 1742725552}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 1
-  allowedEquipmentType: 5
-  currentItem: {fileID: 0}
 --- !u!114 &1912971695
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -57947,7 +57471,6 @@ GameObject:
   - component: {fileID: 1913481240}
   - component: {fileID: 1913481243}
   - component: {fileID: 1913481242}
-  - component: {fileID: 1913481241}
   m_Layer: 5
   m_Name: Equip_Boots
   m_TagString: Untagged
@@ -57975,26 +57498,6 @@ RectTransform:
   m_AnchoredPosition: {x: 5, y: -109}
   m_SizeDelta: {x: 70, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1913481241
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1913481239}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 2085435120}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 1
-  allowedEquipmentType: 4
-  currentItem: {fileID: 0}
 --- !u!114 &1913481242
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58553,7 +58056,6 @@ GameObject:
   - component: {fileID: 2064779815}
   - component: {fileID: 2064779818}
   - component: {fileID: 2064779817}
-  - component: {fileID: 2064779816}
   m_Layer: 5
   m_Name: InventorySlot5
   m_TagString: Untagged
@@ -58580,26 +58082,6 @@ RectTransform:
   m_AnchoredPosition: {x: -76, y: -6.9999924}
   m_SizeDelta: {x: 80, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2064779816
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2064779814}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5fd4a991f444938cf2625e808d653f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  targetImage: {fileID: 0}
-  itemIconImage: {fileID: 0}
-  iconUIScale: 1
-  iconMaxWidth: 60
-  iconMaxHeight: 60
-  isEquipmentSlot: 0
-  allowedEquipmentType: 0
-  currentItem: {fileID: 0}
 --- !u!114 &2064779817
 MonoBehaviour:
   m_ObjectHideFlags: 0

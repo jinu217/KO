@@ -170,9 +170,9 @@ public class BlacksmithShopNPC : NPCShopBase
         SaveData.Instance.run.blacksmithPurchaseCount++;
         SetResult(null);
         RefreshPrice();
-        SaveRuntimeState();
         SetFeedback(string.Empty);
         PlayHammerResult(weapon);
+        if (!SaveRuntimeState()) return;
     }
 
     protected override void CancelFirstSelection() { }
