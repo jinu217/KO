@@ -254,11 +254,9 @@ public class SettingController : MonoBehaviour
         {
             case 0:
                 resolutionDropdown.value = Mathf.Clamp(resolutionDropdown.value + dir, 0, resolutionDropdown.options.Count - 1);
-                settingManager.SetResolution(resolutionDropdown.value);
                 break;
             case 1:
-                displayModeDropdown.value = Mathf.Clamp(displayModeDropdown.value + dir, 0, 2);
-                settingManager.SetDisplayMode(displayModeDropdown.value);
+                displayModeDropdown.value = Mathf.Clamp(displayModeDropdown.value + dir, 0, displayModeDropdown.options.Count - 1);
                 break;
         }
 
@@ -272,7 +270,7 @@ public class SettingController : MonoBehaviour
     void UpdateDisplayArrows()
     {
         SetArrowState(0, resolutionDropdown.value, resolutionDropdown.options.Count - 1);
-        SetArrowState(1, displayModeDropdown.value, 2);   // ChangeDisplay의 상한(2)과 동일
+        SetArrowState(1, displayModeDropdown.value, displayModeDropdown.options.Count - 1);
     }
 
     void SetArrowState(int index, int value, int maxValue)

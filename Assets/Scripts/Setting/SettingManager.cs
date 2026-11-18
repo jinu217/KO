@@ -29,7 +29,8 @@ public class SettingManager : MonoBehaviour
     public TMP_Dropdown resolutionDropdown;
     public TMP_Dropdown displayModeDropdown;
 
-    private Resolution[] resolutions;
+    private readonly List<Vector2Int> resolutions = new List<Vector2Int>();
+    private int initialResolutionIndex;
     private int appliedResolutionIndex = -1;
     private int appliedDisplayMode = -1;
     private bool settingsLoaded;
@@ -53,6 +54,8 @@ public class SettingManager : MonoBehaviour
         if (masterSlider != null) masterSlider.onValueChanged.AddListener(SetMaster);
         if (bgmSlider != null) bgmSlider.onValueChanged.AddListener(SetBGM);
         if (sfxSlider != null) sfxSlider.onValueChanged.AddListener(SetSFX);
+        if (resolutionDropdown != null) resolutionDropdown.onValueChanged.AddListener(SetResolution);
+        if (displayModeDropdown != null) displayModeDropdown.onValueChanged.AddListener(SetDisplayMode);
     }
 
     void OnDisable()
@@ -60,6 +63,8 @@ public class SettingManager : MonoBehaviour
         if (masterSlider != null) masterSlider.onValueChanged.RemoveListener(SetMaster);
         if (bgmSlider != null) bgmSlider.onValueChanged.RemoveListener(SetBGM);
         if (sfxSlider != null) sfxSlider.onValueChanged.RemoveListener(SetSFX);
+        if (resolutionDropdown != null) resolutionDropdown.onValueChanged.RemoveListener(SetResolution);
+        if (displayModeDropdown != null) displayModeDropdown.onValueChanged.RemoveListener(SetDisplayMode);
     }
 
     void Start()
@@ -77,63 +82,29 @@ public class SettingManager : MonoBehaviour
 
     void InitializeResolution()
     {
-        Resolution[] allResolutions = Screen.resolutions;
-
-        List<Resolution> validResolutions = new List<Resolution>();
-
-        foreach (Resolution resolution in allResolutions)
+        var current = new Vector2Int(Screen.width, Screen.height);
+        var saved = new Vector2Int(PlayerPrefs.GetInt("ResolutionWidth", 0),
+                                   PlayerPrefs.GetInt("ResolutionHeight", 0));
+        // The legacy index included one entry for each refresh rate.
+        int legacyIndex = PlayerPrefs.GetInt("Resolution", -1);
+        int index = 0;
+        foreach (var mode in Screen.resolutions)
         {
-            float ratio = (float)resolution.width / resolution.height;
-            float targetRatio = (float)targetWidthRatio / targetHeightRatio;
-
-            // 16:9 해상도만 추가 (주사율만 다른 같은 해상도는 한 번만 표시)
-            if (resolution.width * targetHeightRatio == resolution.height * targetWidthRatio &&
-                !validResolutions.Exists(r => r.width == resolution.width && r.height == resolution.height))
-            {
-                validResolutions.Add(resolution);
-            }
+            if (mode.width * targetHeightRatio != mode.height * targetWidthRatio) continue;
+            var size = new Vector2Int(mode.width, mode.height);
+            if (saved == Vector2Int.zero && index == legacyIndex) saved = size;
+            if (!resolutions.Contains(size)) resolutions.Add(size);
+            index++;
         }
+        if (resolutions.Count == 0) resolutions.Add(current);
+        resolutions.Sort((a, b) => a.x.CompareTo(b.x));
+        initialResolutionIndex = resolutions.IndexOf(saved);
+        if (initialResolutionIndex < 0) initialResolutionIndex = resolutions.IndexOf(current);
+        if (initialResolutionIndex < 0) initialResolutionIndex = resolutions.Count - 1;
 
         resolutionDropdown.ClearOptions();
+        resolutionDropdown.AddOptions(resolutions.ConvertAll(size => $"{size.x} x {size.y}"));
 
-        // 해상도 목록은 낮은 → 높은 순서. 현재 해상도가 목록에 없으면 가장 높은 해상도를 기본값으로 쓴다.
-        validResolutions.Sort((a, b) => a.width != b.width ? a.width.CompareTo(b.width) : a.height.CompareTo(b.height));
-        resolutions = validResolutions.ToArray();
-
-        List<string> options = new List<string>();
-        int currentIndex = Mathf.Max(0, resolutions.Length - 1);
-
-        for (int i = 0; i < resolutions.Length; i++)
-        {
-            string option =
-                resolutions[i].width + " x " +
-                resolutions[i].height;
-
-            options.Add(option);
-
-            // 현재 해상도와 동일한 항목 찾기
-            if (resolutions[i].width == Screen.width &&
-                resolutions[i].height == Screen.height)
-            {
-                currentIndex = i;
-            }
-        }
-
-        // 만약 현재 해상도가 16:9 목록에 없다면
-        // 가장 높은 해상도를 기본값으로 사용
-        if (resolutions.Length == 0)
-        {
-            Debug.LogWarning(
-                "[SettingManager] 지정된 화면비율의 해상도를 찾을 수 없습니다."
-            );
-
-            return;
-        }
-
-        resolutionDropdown.AddOptions(options);
-
-        resolutionDropdown.value = currentIndex;
-        resolutionDropdown.RefreshShownValue();
     }
 
     //====================================================
@@ -147,8 +118,7 @@ public class SettingManager : MonoBehaviour
         displayModeDropdown.AddOptions(new List<string>
         {
             "Windowed",
-            "Borderless",
-            "Fullscreen"
+            "Borderless"
         });
     }
 
@@ -162,24 +132,9 @@ public class SettingManager : MonoBehaviour
         float bgm = PlayerPrefs.GetFloat("BGMVolume", 1f);
         float sfx = PlayerPrefs.GetFloat("SFXVolume", 1f);
 
-        // 해상도는 목록 순번이 아니라 가로·세로 값으로 저장한다 (모니터가 바뀌어도 같은 해상도 유지)
-        int resolution = FindResolutionIndex(
-            PlayerPrefs.GetInt(ResolutionWidthKey, 0),
-            PlayerPrefs.GetInt(ResolutionHeightKey, 0),
-            resolutionDropdown.value);
-
-        // 기본값은 프로젝트 설정과 같은 Borderless(창 모드 전체화면)
-        int displayMode =
-            PlayerPrefs.GetInt("DisplayMode", DefaultDisplayMode);
-
-        // 저장된 해상도 인덱스가 현재 목록보다 큰 경우 방지
-        resolution = Mathf.Clamp(
-            resolution,
-            0,
-            resolutionDropdown.options.Count - 1
-        );
-
-        displayMode = Mathf.Clamp(displayMode, 0, 2);
+        int resolution = initialResolutionIndex;
+        // Migrate the old exclusive-fullscreen option to borderless.
+        int displayMode = PlayerPrefs.GetInt("DisplayMode", 1) == 0 ? 0 : 1;
 
         masterSlider.SetValueWithoutNotify(master);
         bgmSlider.SetValueWithoutNotify(bgm);
@@ -189,8 +144,7 @@ public class SettingManager : MonoBehaviour
         displayModeDropdown.SetValueWithoutNotify(displayMode);
 
         ApplyAudio(master, bgm, sfx);
-        ApplyResolution(resolution);
-        ApplyDisplayMode(displayMode);
+        ApplyDisplay(resolution, displayMode);
     }
 
     //====================================================
@@ -239,83 +193,32 @@ public class SettingManager : MonoBehaviour
     // DISPLAY APPLY
     //====================================================
 
-    private const string ResolutionWidthKey = "ResolutionWidth";
-    private const string ResolutionHeightKey = "ResolutionHeight";
-    private const int DefaultDisplayMode = 1;
-
-    private int FindResolutionIndex(int width, int height, int fallback)
-    {
-        if (resolutions != null && width > 0 && height > 0)
-        {
-            for (int i = 0; i < resolutions.Length; i++)
-            {
-                if (resolutions[i].width == width && resolutions[i].height == height)
-                    return i;
-            }
-        }
-
-        return fallback;
-    }
-
     public void SetResolution(int index)
     {
-        if (resolutions == null || resolutions.Length == 0)
-            return;
-
-        if (index < 0 || index >= resolutions.Length)
-            return;
-
-        Resolution res = resolutions[index];
-
-        if (settingsLoaded && appliedResolutionIndex != index)
-            UISound.Play(UISoundId.DisplayAdjust);
-        appliedResolutionIndex = index;
-
-        Screen.SetResolution(
-            res.width,
-            res.height,
-            Screen.fullScreenMode
-        );
-
-        PlayerPrefs.SetInt(ResolutionWidthKey, res.width);
-        PlayerPrefs.SetInt(ResolutionHeightKey, res.height);
+        if (settingsLoaded) ApplyDisplay(index, displayModeDropdown.value);
     }
 
     public void SetDisplayMode(int mode)
     {
-        if (mode < 0 || mode > 2) return;
-        if (settingsLoaded && appliedDisplayMode != mode)
-            UISound.Play(UISoundId.DisplayAdjust);
+        if (settingsLoaded) ApplyDisplay(resolutionDropdown.value, mode);
+    }
+
+    private void ApplyDisplay(int index, int mode)
+    {
+        if (index < 0 || index >= resolutions.Count || mode < 0 || mode > 1) return;
+        if (index == appliedResolutionIndex && mode == appliedDisplayMode) return;
+
+        Vector2Int size = resolutions[index];
+        var screenMode = mode == 0 ? FullScreenMode.Windowed : FullScreenMode.FullScreenWindow;
+        if (settingsLoaded) UISound.Play(UISoundId.DisplayAdjust);
+        if (Screen.width != size.x || Screen.height != size.y || Screen.fullScreenMode != screenMode)
+            Screen.SetResolution(size.x, size.y, screenMode);
+
+        appliedResolutionIndex = index;
         appliedDisplayMode = mode;
-        switch (mode)
-        {
-            case 0:
-                Screen.fullScreenMode =
-                    FullScreenMode.Windowed;
-                break;
-
-            case 1:
-                Screen.fullScreenMode =
-                    FullScreenMode.FullScreenWindow;
-                break;
-
-            case 2:
-                Screen.fullScreenMode =
-                    FullScreenMode.ExclusiveFullScreen;
-                break;
-        }
-
+        PlayerPrefs.SetInt("ResolutionWidth", size.x);
+        PlayerPrefs.SetInt("ResolutionHeight", size.y);
         PlayerPrefs.SetInt("DisplayMode", mode);
-    }
-
-    void ApplyResolution(int index)
-    {
-        SetResolution(index);
-    }
-
-    void ApplyDisplayMode(int mode)
-    {
-        SetDisplayMode(mode);
     }
 
     //====================================================
@@ -329,16 +232,13 @@ public class SettingManager : MonoBehaviour
         sfxSlider.value = 1f;
 
         // 가장 높은 해상도 선택
-        resolutionDropdown.value =
-            resolutionDropdown.options.Count - 1;
-
-        displayModeDropdown.value = DefaultDisplayMode;
+        resolutionDropdown.SetValueWithoutNotify(resolutions.Count - 1);
+        displayModeDropdown.SetValueWithoutNotify(1);
 
         SetMaster(1f);
         SetBGM(1f);
         SetSFX(1f);
 
-        SetResolution(resolutionDropdown.value);
-        SetDisplayMode(DefaultDisplayMode);
+        ApplyDisplay(resolutionDropdown.value, 1);
     }
 }
