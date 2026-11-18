@@ -89,6 +89,7 @@ public static class MainBoss3_AnimGenerators
     public static void GenerateRun3() { EnsureFolder(OutputFolder); Make(10); SetupAnimator(); }
     private static AnimationClip Make(int i)
     {
+        if (i == 5 || i == 6) rushSoles.Clear();
         return Generate("MainBoss3_" + Names[i], Durations[i], i < 3 || i == 10, t => Evaluate(i, t));
     }
     public static void RebuildThrustAim() { Make(5); Make(6); AssetDatabase.SaveAssets(); }
@@ -646,7 +647,57 @@ public static class MainBoss3_AnimGenerators
         var rest = new Pose();
         float penetration = Mathf.Max(0f, Mathf.Max(World(rest, FF).y - World(p, FF).y, World(rest, FB).y - World(p, FB).y));
         p.position[Body].y += penetration;
+        if (t > Skill2DashStart && t <= 2.16f)
+            GroundRushKeepingBlade(p, 1f);
         return p;
+    }
+    // Lower the authored pose as one unit; only the sword arm solves upward to
+    // keep the established blade line. Feet use visible sprite soles, not pivots.
+    private static readonly Dictionary<int, Vector2[]> rushSoles = new Dictionary<int, Vector2[]>();
+    private static float SoleHeight(Pose p, int foot)
+    {
+        if (!rushSoles.TryGetValue(foot, out var points))
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "/" + MobName + ".prefab");
+            var sprite = prefab.transform.Find(Paths[foot]).GetComponent<SpriteRenderer>().sprite;
+            var texture = new Texture2D(2, 2);
+            try
+            {
+                texture.LoadImage(System.IO.File.ReadAllBytes(AssetDatabase.GetAssetPath(sprite.texture)));
+                var pixels = texture.GetPixels32(); var rect = sprite.rect; var edge = new List<Vector2>();
+                for (int y = 0; y < rect.height; y++)
+                {
+                    int min = (int)rect.width, max = -1;
+                    for (int x = 0; x < rect.width; x++)
+                        if (pixels[((int)rect.y + y) * texture.width + (int)rect.x + x].a > 0)
+                        { min = Mathf.Min(min, x); max = x; }
+                    if (max < 0) continue;
+                    foreach (var corner in new[] { new Vector2(min, y), new Vector2(max + 1, y), new Vector2(min, y + 1), new Vector2(max + 1, y + 1) })
+                        edge.Add((corner - sprite.pivot) / sprite.pixelsPerUnit);
+                }
+                points = edge.ToArray(); rushSoles[foot] = points;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(texture); }
+        }
+        float lowest = float.PositiveInfinity; Vector2 origin = World(p, foot); float angle = WorldAngle(p, foot);
+        foreach (var point in points) lowest = Mathf.Min(lowest, origin.y + Rotate(point, angle).y);
+        return lowest;
+    }
+    private static void GroundRushKeepingBlade(Pose p, float weight)
+    {
+        var rest = new Pose();
+        float shift = Mathf.Min(SoleHeight(rest, FF), SoleHeight(rest, FB)) - Mathf.Min(SoleHeight(p, FF), SoleHeight(p, FB));
+        if (Mathf.Abs(shift * weight) < .00001f) return;
+        float gripY = World(p, HB).y, wristAngle = WorldAngle(p, HB), bladeAngle = WorldAngle(p, Sword);
+        p.position[Body].y += shift * weight;
+        Vector2 shoulder = World(p, SB);
+        float reach = ((Vector2)RestPositions[AB]).magnitude + ((Vector2)RestPositions[HB]).magnitude - .003f;
+        float dy = gripY - shoulder.y;
+        if (Mathf.Abs(dy) >= reach) throw new InvalidOperationException("Grounded rush blade height is outside arm reach.");
+        float forward = Mathf.Sqrt(reach * reach - dy * dy);
+        Solve(p, SB, AB, HB, shoulder + new Vector2(forward, dy), -1f);
+        p.angle[HB] = wristAngle - WorldAngle(p, AB);
+        p.angle[Sword] = bladeAngle - WorldAngle(p, HB);
     }
     private static Pose BlendSkill2Pose(Pose a, Pose b, float u)
     {
