@@ -16,7 +16,7 @@ Validation
 - Source poses were inspected before/after; motion-validation.json records the unchanged timing, stronger thrust contrast and lowered head/torso angles.
 - The existing source clip GUID is retained. No boss prefab, actor scale, Animator controller, skill data, or other boss clip is changed.
 
-MainBoss3_Skill2.gif is the staged map/FX preview. runtime-pose.tsv is the separate real-controller/physics trace.
+The latest GIF preview format and checks are described in the final follow-up below. runtime-pose.tsv records real-controller/physics execution.
 All review commands are explicitly invoked in a disposable project; no automatic startup tools were added.
 
 ## Forward arm extension follow-up
@@ -42,3 +42,13 @@ The weapon-contact hitbox encloses the same forward tip as the longer effect. It
 The empty/front arm no longer fixes the hand to a world angle. It keeps the fist below the chin during the thrusts, draws the elbow alongside the ribs during the rush, and keeps the wrist at a relaxed -8-degree local angle. Original link lengths, sword-arm extension, planted push-off and landing are preserved.
 
 Validation: eight geometry cases (left/right, gameplay/3x, planted stab/rush) passed. Peak effect length ratio is about 1.249; effect/collision front-tip difference is below 0.006 gameplay units and 0.017 at 3x. No extra reach remains after EndSkill. 1256 front-wrist samples passed. Actual-controller skill2/skill3 passed 2/2 with all five skill2 hit queries and six audio cues; push-off, sword-arm extension and exact Idle return passed. Updated GIF and trailer were visually reviewed; full movie decode passed.
+
+## Further physical reach and rearward empty arm
+
+The planted thrusts now drive the torso and weapon shoulder forward, moving the grip target from X=1.36 to X=1.90 rig units at impact. The rush similarly advances the torso/shoulder, moving the fully extended grip from X=2.107 to X=2.327. Arm-link lengths, blade height, Sting length factor and attack timings are preserved; visual/contact geometry follows the further-forward weapon automatically.
+
+The empty/front arm draws slightly farther behind the torso during the rush, through a small shoulder retraction and shoulder-angle adjustment. Its relaxed local wrist is retained. Ground push-off, forward pelvis lean and full sword-arm extension remain intact.
+
+Checks passed: increased grip reach at all four planted strikes and the rush (far-reach.json), planted toe, 31 full-arm samples, eight direction/scale effect/contact cases, relaxed wrist samples, exact 17-bone Idle return, and actual-controller skill2/skill3 execution (2/2, including five skill2 hit queries). The current GIF is a real-controller review on an isolated flat floor with a following camera, with the player target's renderers hidden. It is not a trailer shot.
+
+Trailer media was deliberately left unchanged, following the user's updated preference. Only gameplay animation and review outputs were updated.

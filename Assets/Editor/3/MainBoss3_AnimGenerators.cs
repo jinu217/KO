@@ -661,16 +661,18 @@ public static class MainBoss3_AnimGenerators
     private static Pose Skill2ThrustPose(float extension, bool charge = false)
     {
         var p = new Pose();
-        p.position[Body] = new Vector3(Mathf.Lerp(-.12f, .14f, extension), Mathf.Lerp(-.72f, -.76f, extension), 0);
-        p.angle[Body] = Mathf.Lerp(-18f, -34f, extension);
+        p.position[Body] = new Vector3(Mathf.Lerp(-.12f, .28f, extension), Mathf.Lerp(-.72f, -.82f, extension), 0);
+        p.angle[Body] = Mathf.Lerp(-18f, -38f, extension);
         if (charge) { p.position[Body] = new Vector3(-.08f, -.92f, 0); p.angle[Body] = -40f; }
         // A small neck counter-turn keeps the face visible without standing the head upright.
         p.angle[Head] = -p.angle[Body] * .28f;
         p.angle[Bottom] = -p.angle[Body] - (charge ? 6f : 0f);
         Foot(p, true, -.94f, 0, .10f);
         Foot(p, false, .50f, 0, .10f);
-        // Draw the grip behind the torso; the strike travels 1.6 rig units forward.
-        Vector2 grip = new Vector2(Mathf.Lerp(-.24f, 1.36f, extension), -.84f);
+        // Protract the weapon shoulder and drive the torso without stretching either arm link.
+        p.position[SB] += (Vector3)Rotate(new Vector2(.10f * extension, 0), -p.angle[Body]);
+        // Draw the grip behind the torso; the strike travels 2.14 rig units forward.
+        Vector2 grip = new Vector2(Mathf.Lerp(-.24f, 1.90f, extension), -.84f);
         Solve(p, SB, AB, HB, grip, -1f, .06f);
         p.angle[HB] = -5f - WorldAngle(p, AB);
         p.angle[Sword] = 90f - WorldAngle(p, HB);
@@ -683,7 +685,7 @@ public static class MainBoss3_AnimGenerators
     private static Pose Skill2RushPose()
     {
         var p = new Pose();
-        p.position[Body] = new Vector3(.28f, -.22f, 0);
+        p.position[Body] = new Vector3(.40f, -.22f, 0);
         p.angle[Body] = -64f;
         p.angle[Head] = 14f; // -50 degrees in world space, following the forward drive.
         p.angle[Bottom] = 46f; // Hips lean forward 18 degrees with the 64-degree torso.
@@ -693,9 +695,11 @@ public static class MainBoss3_AnimGenerators
         p.angle[TB] = 72f - pelvis; p.angle[CB] = -133f;
         p.angle[FF] = -6f - WorldAngle(p, CF);
         p.angle[FB] = 6f - WorldAngle(p, CB);
+        p.position[SB] += (Vector3)Rotate(new Vector2(.10f, 0), -p.angle[Body]);
         ExtendSkill2RushArm(p);
         // Pull the empty arm alongside the ribs, with the elbow behind the shoulder.
-        p.angle[SF] = 8f; p.angle[AF] = 72f; p.angle[HF] = -8f;
+        p.position[SF] += (Vector3)Rotate(new Vector2(-.06f, 0), -p.angle[Body]);
+        p.angle[SF] = 0f; p.angle[AF] = 72f; p.angle[HF] = -8f;
         p.angle[Cape] = -20f;
         return p;
     }
