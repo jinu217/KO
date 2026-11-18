@@ -79,6 +79,51 @@ public class MainBossDialogueController : MonoBehaviour
     [Tooltip("엔딩 씬으로 넘어가기 전에 페이드 아웃을 재생할 FadeManager입니다. 비워 두면 씬에서 자동으로 찾습니다.")]
     [SerializeField] private FadeManager fadeManager;
 
+    [Header("형 대화 사운드 (Knight5 전용)")]
+    [SerializeField] private AudioClip brotherDialogueBGM;
+    [SerializeField] private AudioClip brotherMachineBGM;
+    [SerializeField] private AudioClip brotherChoiceBGM;
+    [SerializeField] private AudioClip brotherKillSFX;
+    [SerializeField, Min(0f)] private float brotherFadeOut = 0.8f;
+    [SerializeField, Min(0f)] private float brotherFadeIn = 1.2f;
+    [SerializeField, Range(0f, 1f)] private float brotherKillVolume = 0.9f;
+    private bool brotherAudioActive, brotherBgmChanged;
+
+    private void BeginBrotherAudio(string bossId, bool afterDefeat)
+    {
+        if (!IsLastBoss(bossId)) return;
+        brotherAudioActive = true;
+        HeartbeatAudio.Instance?.SetMachineHeartSuppressed(true);
+        MachineNoiseAudio.Instance?.SetSuppressed(true);
+        bool machine = !afterDefeat && EndingManager.Instance != null && EndingManager.Instance.MachineEquipmentCount >= 3;
+        SwitchBrotherBGM(machine ? brotherMachineBGM : brotherDialogueBGM);
+    }
+
+    private void SwitchBrotherBGM(AudioClip clip)
+    {
+        if (clip == null || AudioManager.Instance == null) return;
+        AudioManager.Instance.SwapBGM(clip, brotherFadeOut, brotherFadeIn);
+        brotherBgmChanged = true;
+    }
+
+    private void RestoreBrotherBGM()
+    {
+        if (brotherAudioActive && brotherBgmChanged)
+            AudioManager.Instance?.RestoreSceneBGM(1f, 1.5f);
+        brotherBgmChanged = false;
+    }
+
+    private void EndBrotherAudio(bool restoreMusic)
+    {
+        if (!brotherAudioActive) return;
+        if (restoreMusic) RestoreBrotherBGM();
+        brotherAudioActive = brotherBgmChanged = false;
+        HeartbeatAudio.Instance?.SetMachineHeartSuppressed(false);
+        MachineNoiseAudio.Instance?.SetSuppressed(false);
+    }
+
+    private void OnDisable() { EndBrotherAudio(false); }
+
     private readonly List<DialogueLine> allLines = new List<DialogueLine>();
 
     private bool isPlaying;
@@ -228,7 +273,7 @@ public class MainBossDialogueController : MonoBehaviour
         boss.SetDialoguePaused(true);
 
         // 회유 루트는 전투를 하지 않으므로 대화 후 보스를 다시 움직이지 않습니다.
-        StartCoroutine(PlayDialogueRoutine(boss, lines, !persuadeRoute, persuadeRoute));
+        StartCoroutine(PlayDialogueRoutine(boss, lines, !persuadeRoute, persuadeRoute, false, bossId));
         return true;
     }
 
@@ -316,6 +361,7 @@ public class MainBossDialogueController : MonoBehaviour
         string bossId = null)
     {
         //============== 대화 시작: 플레이어/HUD/카메라 ==============
+        BeginBrotherAudio(bossId, offerLastBossChoice);
         CameraSnapshot cameraSnapshot = CaptureCamera();
         HideHud();
         LockPlayer();
@@ -353,10 +399,13 @@ public class MainBossDialogueController : MonoBehaviour
 
         if (offerLastBossChoice)
         {
+            SwitchBrotherBGM(brotherChoiceBGM);
             bool spare = false;
             yield return ShowLastBossChoice(result => spare = result);
 
             RecordLastBossChoice(spare);
+            if (!spare && brotherKillSFX != null)
+                AudioManager.Instance?.PlaySFX(brotherKillSFX, brotherKillVolume);
             lastBossChoiceMade = true;
 
             // 선택 결과에 따른 보스의 마지막 대사
@@ -388,8 +437,10 @@ public class MainBossDialogueController : MonoBehaviour
         }
 
         //============== 대화 종료 (스테이지 1~4 메인보스 등 일반 대화) ==============
+        RestoreBrotherBGM();
         yield return RestoreCamera(cameraSnapshot);
         RestoreHud();
+        EndBrotherAudio(false);
         UnlockPlayer();
 
         // 조우 대화가 끝나면 보스를 다시 움직이게 하고, 미뤄 둔 감지 처리를 실행합니다.
@@ -444,6 +495,8 @@ public class MainBossDialogueController : MonoBehaviour
     //============== 페이드 아웃 후 엔딩 씬 이동 ==============
     private IEnumerator FadeOutAndLoadEndingScene()
     {
+        if (brotherAudioActive && brotherBgmChanged)
+            AudioManager.Instance?.FadeOutBGM(0.8f);
         if (fadeManager != null)
         {
             yield return StartCoroutine(fadeManager.FadeOut());

@@ -4878,6 +4878,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 768374810847822470, guid: ea50af0e91031b6499a3868ac853907e, type: 3}
+      propertyPath: machineBeatLength
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 768374810847822470, guid: ea50af0e91031b6499a3868ac853907e, type: 3}
+      propertyPath: machineVolumeScale
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 768374810847822470, guid: ea50af0e91031b6499a3868ac853907e, type: 3}
+      propertyPath: machineSecondBeatDelay
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 768374810847822470, guid: ea50af0e91031b6499a3868ac853907e, type: 3}
+      propertyPath: machineSecondBeatLength
+      value: 1.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 768374810847822470, guid: ea50af0e91031b6499a3868ac853907e, type: 3}
+      propertyPath: machineSecondBeatVolumeRatio
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3207274789780336389, guid: ea50af0e91031b6499a3868ac853907e, type: 3}
       propertyPath: m_Name
       value: HeartbeatAudio
@@ -9197,6 +9217,28 @@ MonoBehaviour:
   glitchLingerTime5: 1.2
   warningFontSize: 8
   optionShakeAmount: 3
+  heroineDialogueBGM: {fileID: 8300000, guid: f4c99aeb7f57784488230646abf9bd0b, type: 3}
+  heroineBgmFade:
+    fadeOut: 0.8
+    fadeIn: 1.2
+  machineWhisperBGM: {fileID: 8300000, guid: 8169a6b3af7566248b2543f4e03cdf43, type: 3}
+  machineBgmFade:
+    fadeOut: 0.5
+    fadeIn: 0.8
+  choiceBGM: {fileID: 8300000, guid: 435d0c817367f094b99a2e14ab5668fd, type: 3}
+  choiceBgmFade:
+    fadeOut: 0.8
+    fadeIn: 1
+  choiceBgmLeadTime: 1.5
+  restoreBgmFade:
+    fadeOut: 1
+    fadeIn: 1.5
+  killSlashSFX: {fileID: 8300000, guid: f45b1c8dcfde4186a7006c9054ae9999, type: 3}
+  killSlashVolume: 0.9
+  killSlashFadeIn: 0
+  killSlashFadeOut: 0.3
+  machineHeartFadeOutTime: 0.5
+  machineNoiseFadeTime: 0.5
 --- !u!4 &573812636
 Transform:
   m_ObjectHideFlags: 0
@@ -64462,7 +64504,7 @@ Transform:
   m_GameObject: {fileID: 1763610816959778360}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 5, y: 2.86, z: 0}
+  m_LocalPosition: {x: 182.4, y: 2.86, z: 0}
   m_LocalScale: {x: -1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -64642,7 +64684,11 @@ MonoBehaviour:
   bodySlot: {fileID: 1392791771}
   footSlot: {fileID: 952406295}
   startEquipItems:
-  - {fileID: 11400000, guid: 3bb44673ea58f7845975edc99a354616, type: 2}
+  - {fileID: 11400000, guid: 814543e2d3e7463181003e7910f2758e, type: 2}
+  - {fileID: 11400000, guid: c26e2782aa637284abdd52981f6c37a4, type: 2}
+  - {fileID: 11400000, guid: b5578d13b0cb6a64580be6283c70f533, type: 2}
+  - {fileID: 11400000, guid: bd3fa276eae21214f823ad33dd3e18f8, type: 2}
+  - {fileID: 11400000, guid: 93b9ed0123b821545a7750c97de3eee6, type: 2}
   previewUI: {fileID: 1536233133}
   stats:
     maxHp: 50

@@ -29,6 +29,16 @@ public class HeroineDialogueController : MonoBehaviour
         public bool followWasEnabled;
     }
 
+    // BGM 전환 한 번의 페이드 설정 (Inspector에 접이식 항목으로 표시됨)
+    [Serializable]
+    private class SoundFade
+    {
+        [Tooltip("이 BGM으로 넘어갈 때 이전 BGM이 서서히 사라지는 시간(초). 0이면 바로 끊김")]
+        [Min(0f)] public float fadeOut = 0.8f;
+        [Tooltip("이 BGM이 시작될 때 서서히 커지는 시간(초). 0이면 바로 최대 볼륨")]
+        [Min(0f)] public float fadeIn = 1f;
+    }
+
     //============== 대화 UI ==============
     [Header("대화 UI (시작 시 비활성, 대화 중 자동 활성화)")]
     [SerializeField] private GameObject dialoguePanel;
@@ -148,6 +158,45 @@ public class HeroineDialogueController : MonoBehaviour
     [Tooltip("5개일 때 선택지 글자가 흔들리는 세기 (UI 픽셀)")]
     [SerializeField, Min(0f)] private float optionShakeAmount = 3f;
 
+    //============== 사운드 (BGM / 효과음) ==============
+    [Header("사운드 - BGM (비워 두면 해당 구간은 BGM을 바꾸지 않음)")]
+    [Tooltip("영애와의 대화가 시작되면 재생되는 BGM")]
+    [SerializeField] private AudioClip heroineDialogueBGM;
+    [Tooltip("Fade Out = 기존 스테이지 BGM이 사라지는 시간 / Fade In = 영애 대화 BGM이 커지는 시간")]
+    [SerializeField] private SoundFade heroineBgmFade = new SoundFade { fadeOut = 0.8f, fadeIn = 1.2f };
+
+    [Tooltip("기계 목소리(속삭임/침식)가 나오기 시작하면 바뀌는 BGM. 기계장비 3개 이상일 때만 사용됩니다.")]
+    [SerializeField] private AudioClip machineWhisperBGM;
+    [Tooltip("Fade Out = 영애 대화 BGM이 사라지는 시간 / Fade In = 기계 속삭임 BGM이 커지는 시간")]
+    [SerializeField] private SoundFade machineBgmFade = new SoundFade { fadeOut = 0.5f, fadeIn = 0.8f };
+
+    [Tooltip("선택지가 뜰 때 바뀌는 BGM")]
+    [SerializeField] private AudioClip choiceBGM;
+    [Tooltip("Fade Out = 이전 BGM이 사라지는 시간 / Fade In = 선택지 BGM이 커지는 시간")]
+    [SerializeField] private SoundFade choiceBgmFade = new SoundFade { fadeOut = 0.8f, fadeIn = 1f };
+    [Tooltip("선택지 BGM이 바뀌기 시작하는 시점: 마지막 대사가 끝나기 몇 초 전부터인지(초). 클수록 더 일찍 나옵니다. 마지막 대사의 대기 시간보다 크면 대사 출력이 끝나는 즉시 시작됩니다.")]
+    [SerializeField, Min(0f)] private float choiceBgmLeadTime = 1.5f;
+
+    [Tooltip("대화가 끝나고 원래 스테이지 BGM으로 돌아갈 때의 페이드")]
+    [SerializeField] private SoundFade restoreBgmFade = new SoundFade { fadeOut = 1f, fadeIn = 1.5f };
+
+    [Header("사운드 - 효과음")]
+    [Tooltip("'손을 놓는다' 확정 후 영애를 베는 순간 재생되는 효과음")]
+    [SerializeField] private AudioClip killSlashSFX;
+    [SerializeField, Range(0f, 1f)] private float killSlashVolume = 0.9f;
+    [Tooltip("효과음이 서서히 커지는 시간(초). 0이면 칼 소리가 바로 터집니다. (타격감을 위해 0 권장)")]
+    [SerializeField, Min(0f)] private float killSlashFadeIn = 0f;
+    [Tooltip("효과음 끝부분이 서서히 줄어드는 시간(초)")]
+    [SerializeField, Min(0f)] private float killSlashFadeOut = 0.3f;
+
+    [Header("사운드 - 기계 심장")]
+    [Tooltip("대화가 시작될 때 기계 심장 소리가 줄어들며 꺼지는 시간(초). 기계장비 5개일 때만 해당됩니다.")]
+    [SerializeField, Min(0f)] private float machineHeartFadeOutTime = 0.5f;
+
+    [Header("사운드 - 기계장비 노이즈")]
+    [Tooltip("대화가 시작될 때 노이즈 소리가 줄어들며 꺼지고, 끝날 때 다시 켜지는 페이드 시간(초). 화면 지지직 효과는 그대로 유지됩니다.")]
+    [SerializeField, Min(0f)] private float machineNoiseFadeTime = 0.5f;
+
     //============== 이름 / 선택지 문구 ==============
     private const string HeroineName = "영애";
     private const string MachineName = "???";   // 침식된 기계의 목소리
@@ -181,6 +230,7 @@ public class HeroineDialogueController : MonoBehaviour
     private static readonly Color DeadTint = new Color(0.35f, 0.35f, 0.4f, 1f);
 
     private bool isPlaying;
+    private bool bgmChanged;   // 대화 중 BGM을 실제로 바꿨는지 (끝날 때 복구 여부 판단용)
     private bool finished;
     private bool[] hudWasActive;
     private float originalGravityScale;
@@ -446,12 +496,113 @@ public class HeroineDialogueController : MonoBehaviour
         };
     }
 
+    //============== 사운드 ==============
+    // 대화 전용 BGM으로 교체합니다. 클립이 비어 있으면 아무것도 하지 않습니다.
+    // fade.fadeOut: 이전 BGM이 사라지는 시간 / fade.fadeIn: 새 BGM이 커지는 시간
+    private void SwitchBGM(AudioClip clip, SoundFade fade)
+    {
+        if (clip == null || AudioManager.Instance == null)
+            return;
+
+        AudioManager.Instance.SwapBGM(clip, fade.fadeOut, fade.fadeIn);
+        bgmChanged = true;
+    }
+
+    // 대화가 끝나면 원래 씬 BGM으로 되돌립니다. (대화 중 BGM을 바꾼 적이 있을 때만)
+    private void RestoreBGM()
+    {
+        if (!bgmChanged)
+            return;
+
+        bgmChanged = false;
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.RestoreSceneBGM(restoreBgmFade.fadeOut, restoreBgmFade.fadeIn);
+    }
+
+    // 대화 중에는 기계 심장 소리를 끄고(true), 끝나면 다시 켭니다(false).
+    // 기계장비 5개 미만이면 HeartbeatAudio 쪽에서 아무 일도 하지 않습니다.
+    private void SuppressMachineHeart(bool suppress)
+    {
+        if (HeartbeatAudio.Instance == null)
+            return;
+
+        HeartbeatAudio.Instance.SetMachineHeartSuppressed(suppress, machineHeartFadeOutTime);
+    }
+
+    // 대화 중에는 기계장비 노이즈 소리를 끄고(true), 끝나면 다시 켭니다(false).
+    // 기계장비를 안 낀 상태에서는 노이즈 소리가 원래 없으므로 아무 일도 일어나지 않습니다.
+    private void SuppressMachineNoise(bool suppress)
+    {
+        if (MachineNoiseAudio.Instance == null)
+            return;
+
+        MachineNoiseAudio.Instance.SetSuppressed(suppress, machineNoiseFadeTime);
+    }
+
+    // 영애를 베는 순간 효과음 (PlayKillSequence에서 호출)
+    private void PlayKillSlashSFX()
+    {
+        if (killSlashSFX == null || AudioManager.Instance == null)
+            return;
+
+        StartCoroutine(KillSlashSFXRoutine());
+    }
+
+    // 임시 AudioSource로 재생하면서 볼륨을 직접 조절합니다. (SFX 믹서 그룹은 그대로 사용)
+    private IEnumerator KillSlashSFXRoutine()
+    {
+        GameObject go = new GameObject("KillSlashSFX(Temp)");
+
+        AudioSource source = go.AddComponent<AudioSource>();
+        source.clip = killSlashSFX;
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;
+        source.ignoreListenerPause = true;
+        source.outputAudioMixerGroup = AudioManager.Instance.sfxSource != null
+            ? AudioManager.Instance.sfxSource.outputAudioMixerGroup
+            : null;
+        source.volume = killSlashFadeIn > 0f ? 0f : killSlashVolume;
+        source.Play();
+
+        float length = killSlashSFX.length;
+        float elapsed = 0f;
+
+        while (elapsed < length)
+        {
+            elapsed += Time.unscaledDeltaTime;
+
+            float volume = killSlashVolume;
+
+            // 페이드 인
+            if (killSlashFadeIn > 0f)
+                volume *= Mathf.Clamp01(elapsed / killSlashFadeIn);
+
+            // 페이드 아웃 (끝나기 killSlashFadeOut초 전부터)
+            float remain = length - elapsed;
+            if (killSlashFadeOut > 0f && remain < killSlashFadeOut)
+                volume *= Mathf.Clamp01(remain / killSlashFadeOut);
+
+            source.volume = volume;
+            yield return null;
+        }
+
+        Destroy(go);
+    }
+
     //============== 전체 흐름 ==============
     private IEnumerator PlayRoutine()
     {
         CameraSnapshot snapshot = CaptureCamera();
         HideHud();
         LockPlayer();
+
+        //============== 기계 심장 소리 정지 (대화 몰입 방해 방지) ==============
+        SuppressMachineHeart(true);
+        SuppressMachineNoise(true);   // 기계장비 노이즈 소리 정지
+
+        //============== 영애 대화 BGM 시작 ==============
+        SwitchBGM(heroineDialogueBGM, heroineBgmFade);
 
         yield return MoveCameraToPair();
 
@@ -469,13 +620,35 @@ public class HeroineDialogueController : MonoBehaviour
         if (dialoguePanel != null)
             dialoguePanel.SetActive(true);
 
-        //============== 대사 ==============
-        yield return PlayLines(BuildIntroLines(), machineCount);
+        //============== 선택지 BGM 시작 동작 (한 번만 실행) ==============
+        bool choiceBgmStarted = false;
+        Action startChoiceBgm = () =>
+        {
+            if (choiceBgmStarted)
+                return;
 
+            choiceBgmStarted = true;
+            SwitchBGM(choiceBGM, choiceBgmFade);
+        };
+
+        //============== 대사 ==============
+        // 기계장비 2개 이하는 조우 대사가 선택지 직전의 마지막 대사입니다.
+        yield return PlayLines(
+            BuildIntroLines(),
+            machineCount,
+            machineCount < 3 ? startChoiceBgm : null,
+            choiceBgmLeadTime);
+
+        //============== 기계 목소리 BGM ==============
+        // 기계 목소리는 기계장비 3개 이상일 때만 나오므로 BGM 전환도 같은 조건입니다.
+        if (machineCount >= 3)
+            SwitchBGM(machineWhisperBGM, machineBgmFade);
+
+        // 기계장비 3개 이상은 기계 대사가 선택지 직전의 마지막 대사입니다.
         if (machineCount >= 4)
-            yield return PlayLines(BuildErosionLines(machineCount), machineCount);
+            yield return PlayLines(BuildErosionLines(machineCount), machineCount, startChoiceBgm, choiceBgmLeadTime);
         else if (machineCount == 3)
-            yield return PlayLines(BuildWhisperLines(), machineCount);
+            yield return PlayLines(BuildWhisperLines(), machineCount, startChoiceBgm, choiceBgmLeadTime);
 
         // 5개는 선택지까지 떨림이 이어지고, 3~4개는 기계 대사가 끝나면 멈춥니다.
         if (machineCount < 5)
@@ -483,6 +656,9 @@ public class HeroineDialogueController : MonoBehaviour
 
         if (dialoguePanel != null)
             dialoguePanel.SetActive(false);
+
+        //============== 선택지 BGM (아직 시작되지 않았다면 지금 시작) ==============
+        startChoiceBgm();
 
         //============== 선택지 ==============
         bool alive = true;
@@ -511,7 +687,7 @@ public class HeroineDialogueController : MonoBehaviour
         }
 
         //============== 죽이는 연출 (손을 놓는다 확정 시 자동 재생, 장비 개수와 상관없음) ==============
-        // 베기 → 타격 순간 → 영애 휘청임까지 진행하고, 영애의 반응 대사와 함께 이어집니다.
+        // 베기 → 타격 순간(효과음) → 영애 휘청임까지 진행하고, 영애의 반응 대사와 함께 이어집니다.
         if (!alive)
             yield return PlayKillSequence();
 
@@ -548,8 +724,16 @@ public class HeroineDialogueController : MonoBehaviour
         StopShake();
         HideVignette();
 
+        // 원래 스테이지 BGM 복귀 (카메라가 돌아오는 동안 함께 페이드)
+        RestoreBGM();
+
         yield return RestoreCamera(snapshot);
         RestoreHud();
+
+        //============== 기계 심장 소리 재개 (HUD가 돌아오는 시점) ==============
+        SuppressMachineHeart(false);
+        SuppressMachineNoise(false);   // 기계장비 노이즈 소리 재개
+
         UnlockPlayer();
 
         finished = true;
@@ -593,6 +777,7 @@ public class HeroineDialogueController : MonoBehaviour
 
         //============== 타격 순간 ==============
         onKillHit?.Invoke();
+        PlayKillSlashSFX();   // 영애를 베는 효과음
         SpawnSlashes();
 
         if (heroineUsesAnimator)
@@ -896,13 +1081,17 @@ public class HeroineDialogueController : MonoBehaviour
     }
 
     //============== 대사 출력 ==============
-    private IEnumerator PlayLines(Line[] lines, int machineCount)
+    // onLastLineEnding: 마지막 대사가 끝나기 endingLeadTime초 전에 한 번 호출됩니다. (선택지 BGM을 일찍 시작할 때 사용)
+    private IEnumerator PlayLines(Line[] lines, int machineCount, Action onLastLineEnding = null, float endingLeadTime = 0f)
     {
         if (lines == null)
             yield break;
 
-        foreach (Line line in lines)
+        for (int i = 0; i < lines.Length; i++)
         {
+            Line line = lines[i];
+            bool isLast = i == lines.Length - 1;
+
             ApplyLineStyle(line);
 
             float speed = typeSpeed;
@@ -937,11 +1126,31 @@ public class HeroineDialogueController : MonoBehaviour
 
             yield return TypeTo(dialogueText, line.text, speed, glitchLevel);
 
+            //============== 대기 시간 ==============
+            // 마지막 대사는 대기 시간을 둘로 나눠, 끝나기 endingLeadTime초 전에 콜백을 호출합니다.
+            bool splitHold = isLast && onLastLineEnding != null;
+            float firstHold = splitHold ? Mathf.Max(0f, hold - endingLeadTime) : hold;
+
             // 5개: 대사가 다 나온 뒤에도 글자가 깨진 채 일렁이며 남습니다.
             if (glitchLevel >= 2)
-                yield return HoldWithGlitch(dialogueText, line.text, hold);
+                yield return HoldWithGlitch(dialogueText, line.text, firstHold);
             else
-                yield return WaitOrSkip(hold);
+                yield return WaitOrSkip(firstHold);
+
+            if (splitHold)
+            {
+                onLastLineEnding.Invoke();
+
+                float secondHold = hold - firstHold;
+
+                if (secondHold > 0f)
+                {
+                    if (glitchLevel >= 2)
+                        yield return HoldWithGlitch(dialogueText, line.text, secondHold);
+                    else
+                        yield return WaitOrSkip(secondHold);
+                }
+            }
         }
     }
 

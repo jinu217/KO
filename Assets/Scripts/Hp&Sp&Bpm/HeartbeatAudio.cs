@@ -126,6 +126,10 @@ public class HeartbeatAudio : MonoBehaviour
     public float machineSecondBeatStartTime = 0f;
     public float machineSecondBeatLength = 0f;
 
+    [Header("기계 심장 전체 볼륨")]
+    [Tooltip("기계 심장 소리 전체 크기 배율 (모든 단계에 곱해집니다). 낮출수록 작아집니다.")]
+    [Range(0f, 1f)] public float machineVolumeScale = 0.5f;
+
     [Header("기계 심장 단계별 설정 (0=A, 1=B, 2=C, 3=D) - 전부 같게 하면 일정한 박동")]
     public MachineRankSetting[] machineRanks = new MachineRankSetting[]
     {
@@ -142,7 +146,8 @@ public class HeartbeatAudio : MonoBehaviour
     private AudioSource sourceB;
     private Coroutine segmentRoutineA;
     private Coroutine segmentRoutineB;
-    private Coroutine machineRoutine;   // 추가
+    private Coroutine machineRoutine;   //대화 연출 등으로 기계 심장 소리를 멈춘 상태
+    private bool machineHeartSuppressed;
     private AudioMixer mixer;
     private float currentLog;
     private float lastAppliedHz = -1f;
@@ -337,7 +342,8 @@ public class HeartbeatAudio : MonoBehaviour
     // 타이틀/엔딩처럼 PlayerStatus가 없는 씬에서는 소리를 내지 않습니다.
     void UpdateMachineHeart()
     {
-        bool machine = IsMachineHeart() && playerStatus != null;
+        // 추가: 정지 요청(machineHeartSuppressed)이 걸려 있으면 기계 심장 루프를 켜지 않음
+        bool machine = IsMachineHeart() && playerStatus != null && !machineHeartSuppressed;
 
         if (machine && machineRoutine == null)
         {
@@ -350,17 +356,68 @@ public class HeartbeatAudio : MonoBehaviour
         }
     }
 
+    //============== 추가: 기계 심장 소리 정지 / 재개 ==============
+    // 영애 대화처럼 몰입이 필요한 구간에서 기계 심장 소리를 끄고(true) 다시 켭니다(false).
+    // - true : 박동 루프를 멈추고, 이미 울리고 있는 소리는 fadeTime 동안 줄여서 끕니다.
+    // - false: 정지 요청을 해제합니다. UpdateMachineHeart가 루프를 다시 시작합니다.
+    // 기계 심장이 아닐 때(5개 미만)는 멈출 루프가 없으므로 아무 일도 일어나지 않습니다.
+    public void SetMachineHeartSuppressed(bool suppressed, float fadeTime = 0.3f)
+    {
+        if (machineHeartSuppressed == suppressed)
+            return;
+
+        machineHeartSuppressed = suppressed;
+
+        if (!suppressed)
+            return;
+
+        // 즉시 루프 중단 (다음 프레임 Update를 기다리지 않음)
+        if (machineRoutine == null)
+            return;
+
+        StopCoroutine(machineRoutine);
+        machineRoutine = null;
+
+        StartCoroutine(FadeOutBeatSources(fadeTime));
+    }
+
+    // 박동 소리가 울리던 두 소스를 서서히 줄인 뒤 정지합니다.
+    IEnumerator FadeOutBeatSources(float duration)
+    {
+        CancelSegment(false);
+        CancelSegment(true);
+
+        float startA = sourceA.volume;
+        float startB = sourceB.volume;
+        float t = 0f;
+
+        while (t < duration)
+        {
+            // 페이드 도중 정지 요청이 해제되면 중단 (다음 박동이 볼륨을 다시 설정함)
+            if (!machineHeartSuppressed)
+                yield break;
+
+            t += Time.unscaledDeltaTime;
+            float k = 1f - Mathf.Clamp01(t / duration);
+
+            sourceA.volume = startA * k;
+            sourceB.volume = startB * k;
+            yield return null;
+        }
+
+        sourceA.Stop();
+        sourceB.Stop();
+        sourceA.volume = 1f;
+        sourceB.volume = 1f;
+    }
+    //=============================================================
+
     IEnumerator MachineHeartLoop()
     {
         while (true)
         {
-            // 기계 심장은 항상 A단계 사운드 설정 사용
-            MachineRankSetting s = null;
-
-            if (machineRanks != null && machineRanks.Length > 0)
-                s = machineRanks[0];
-
-            if (s == null) s = new MachineRankSetting();
+            // BPM 단계(A~D)에 따라 기계 심장 설정을 고름 (기존 심장과 동일하게 동작)
+            MachineRankSetting s = GetMachineRankSetting();
 
             // 첫 번째 박동
             PlayMachineBeat(s, false);
@@ -372,6 +429,24 @@ public class HeartbeatAudio : MonoBehaviour
 
             yield return new WaitForSeconds(Mathf.Max(0.05f, s.delay));
         }
+    }
+
+    // 현재 BPM 단계에 맞는 기계 심장 설정을 돌려줍니다. 박동마다 새로 읽으므로 단계가 바뀌면 바로 반영됩니다.
+    MachineRankSetting GetMachineRankSetting()
+    {
+        MachineRankSetting s = null;
+
+        if (machineRanks != null && machineRanks.Length > 0)
+        {
+            int idx = 0;
+
+            if (playerStatus != null)
+                idx = Mathf.Clamp(RankToIndex(playerStatus.GetBPMRank()), 0, machineRanks.Length - 1);
+
+            s = machineRanks[idx];
+        }
+
+        return s ?? new MachineRankSetting();
     }
 
     void PlayMachineBeat(MachineRankSetting s, bool second)
@@ -411,7 +486,8 @@ public class HeartbeatAudio : MonoBehaviour
 
         if (clip == null) return;
 
-        float volume = s.volume * (second ? machineSecondBeatVolumeRatio : 1f) * GetSfxVolume();
+        // 단계별 볼륨 × 기계 심장 전체 볼륨 × (두 번째 박동 비율) × 설정창 효과음 볼륨
+        float volume = s.volume * machineVolumeScale * (second ? machineSecondBeatVolumeRatio : 1f) * GetSfxVolume();
         float pitch = s.pitch * (second ? machineSecondBeatPitchRatio : 1f);
 
         PlayClip(clip, start, length, volume, pitch, second);
