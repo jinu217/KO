@@ -69,10 +69,8 @@ public static class PlayerTrailerCapture
         home=controller.transform.position;camera.transform.position=new Vector3(home.x+.35f,bounds.center.y+.15f,-10);
         stress=UnityEngine.Object.FindFirstObjectByType<PlayerStressScreenFX>();if(stress==null)throw new Exception("Missing actual screen FX");
         stress.preview=true;
-        for(int i=0;i<4;i++)manifest.parts.Add(new Part{name="gear"+i.ToString("D2"),label=names[i],frames=69,seconds=2.3f,weapon=weapons[i]});
-        manifest.parts.Add(new Part{name="gear04",label="FULL MECHANIZATION",frames=90,seconds=3f,weapon=WeaponType.Sword,machineCount=5});
-        manifest.parts.Add(new Part{name="mechanization",label="MECHANIZATION",frames=180,seconds=6});
-        manifest.parts.Add(new Part{name="bpm",label="BPM",frames=180,seconds=6});
+        for(int i=0;i<4;i++)manifest.parts.Add(new Part{name="gear"+i.ToString("D2"),label=names[i],frames=69,seconds=2.3f,weapon=weapons[i],machineCount=i==3?5:0});
+        manifest.parts.Add(new Part{name="bpm",label="BPM",frames=105,seconds=3.5f});
         Time.captureFramerate=30;Time.timeScale=1;warmup=15;
     }
     static void EquipBase(int index)
@@ -83,15 +81,15 @@ public static class PlayerTrailerCapture
         var selected=matches.Where(i=>!i.itemName.Contains("나무")).ElementAtOrDefault(index)??matches.Last();appearance.Equip(selected);controller.currentWeapon=weapons[index];
         manifest.parts[Mathf.Clamp(part,0,manifest.parts.Count-1)].equipment=set.items.Where(i=>i!=null).Select(i=>i.itemName).Concat(new[]{selected.itemName}).ToArray();
     }
-    static void EquipMachine(int count)
+    static void EquipMachine(int count, InventoryWeaponType weaponType)
     {
         var set=sets.First(s=>s.name.StartsWith("3기사")&&s.items.Count(i=>i!=null&&i.rarity==ItemRarity.Mechanization)==4);
         var types=new[]{EquipmentType.Head,EquipmentType.Body,EquipmentType.Hand,EquipmentType.Foot,EquipmentType.Weapon};
         var machineItems=types.Select(type=>type==EquipmentType.Weapon
-            ?items.First(i=>i!=null&&i.equipType==type&&i.rarity==ItemRarity.Mechanization&&i.weaponType==InventoryWeaponType.Sword&&i.previewSprite!=null)
+            ?items.First(i=>i!=null&&i.equipType==type&&i.rarity==ItemRarity.Mechanization&&i.weaponType==weaponType&&i.previewSprite!=null)
             :set.items.First(i=>i!=null&&i.equipType==type)).ToArray();
         for(int i=0;i<count;i++)appearance.Equip(machineItems[i]);
-        if(count==5)controller.currentWeapon=WeaponType.Sword;
+        if(count==5)controller.currentWeapon=WeaponType.Scythe;
         manifest.parts[part].equipment=machineItems.Take(count).Select(i=>i.itemName).ToArray();
     }
     // The same restore -> animation -> equipment order used by normal gameplay.
@@ -121,7 +119,7 @@ public static class PlayerTrailerCapture
     static void Begin()
     {
         part++;frame=0;if(part>=manifest.parts.Count){Finish();return;}
-        EquipBase(part<4?part:0);if(manifest.parts[part].machineCount==5)EquipMachine(5);Directory.CreateDirectory(W+"/player/"+manifest.parts[part].name);
+        EquipBase(part<4?part:0);if(manifest.parts[part].machineCount==5)EquipMachine(5,InventoryWeaponType.Scythe);Directory.CreateDirectory(W+"/player/"+manifest.parts[part].name);
         foreach(string field in new[]{"machineAmount","redAmount","tension","zoomAmount"})typeof(PlayerStressScreenFX).GetField(field,F)?.SetValue(stress,0f);
         stress.previewMachineCount=0;stress.previewBpm=manifest.parts[part].name=="bpm"?91:105;Call(stress,"Update");
         if(combat!=null)combat.PreviewAttack(WeaponType.Sword,Vector2.zero,1,-1);
@@ -138,12 +136,7 @@ public static class PlayerTrailerCapture
             if(warmup>0){warmup--;return;}
             if(part<0){Begin();return;}if(part>=manifest.parts.Count)return;
             var shot=manifest.parts[part];float t=frame/30f;int count=shot.machineCount;float bpm=105;
-            if(shot.name=="mechanization")
-            {
-                count=Mathf.Clamp(Mathf.FloorToInt(t),0,5);
-                if(frame%30==0)EquipMachine(count);
-            }
-            if(shot.name=="bpm")bpm=t<4.5f?Mathf.Lerp(91,205,t/4.5f):Mathf.Lerp(205,145,(t-4.5f)/1.5f);
+            if(shot.name=="bpm")bpm=Mathf.Lerp(105,190,Mathf.Clamp01(t/2.4f));
             typeof(EndingManager).GetField("debugMachineCount",F).SetValue(EndingManager.Instance,count);
             status.currentBpm=bpm;status.bpmLocked=true;status.bpmLockTimer=9999;
             stress.previewMachineCount=count;stress.previewBpm=bpm;
