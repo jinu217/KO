@@ -411,6 +411,102 @@ public class AudioManager : MonoBehaviour
         bgmSwapRoutine = null;
     }
 
+    //============== BGM 교체 (이전 BGM 페이드 아웃 → 새 BGM 페이드 인) ==============
+    // 기존 BGM을 fadeOut 동안 줄인 뒤 next를 재생하고, fadeIn 동안 서서히 키웁니다.
+    public void SwapBGM(AudioClip next, float fadeOut, float fadeIn, bool loop = true)
+    {
+        if (next == null) return;
+        StartBGMSwap(next, fadeOut, fadeIn, loop);
+    }
+
+    // 현재 씬에 지정된 원래 BGM으로 복귀 (기존 BGM 페이드 아웃 → 씬 BGM 페이드 인)
+    public void RestoreSceneBGM(float fadeOut = 1f, float fadeIn = 1f)
+    {
+        StartBGMSwap(null, fadeOut, fadeIn, true);
+    }
+
+    private void StartBGMSwap(AudioClip next, float fadeOut, float fadeIn, bool loop)
+    {
+        if (bgmFadeRoutine != null) { StopCoroutine(bgmFadeRoutine); bgmFadeRoutine = null; }
+        if (bgmSwapRoutine != null) StopCoroutine(bgmSwapRoutine);
+        bgmSwapRoutine = StartCoroutine(BGMSwapRoutine(next, fadeOut, fadeIn, loop));
+    }
+
+    // next가 null이면 현재 씬의 원래 BGM(ApplySceneBGM)을 재생합니다.
+    private System.Collections.IEnumerator BGMSwapRoutine(AudioClip next, float fadeOut, float fadeIn, bool loop)
+    {
+        int version = sceneLoadVersion;
+        bgmFading = true;
+
+        //============== 이전 BGM 페이드 아웃 ==============
+        if (audioMixer != null && fadeOut > 0f && bgmSource != null && bgmSource.isPlaying)
+        {
+            audioMixer.GetFloat("BGMVolume", out float startDb);
+            float t = 0f;
+            while (t < fadeOut)
+            {
+                if (version != sceneLoadVersion)
+                {
+                    SetBGMVolume(GetBGMVolume());
+                    bgmSwapRoutine = null;
+                    yield break;
+                }
+                t += Time.unscaledDeltaTime;
+                float vol = 1f - Mathf.Clamp01(t / fadeOut);
+                float db = vol <= 0.0001f ? -80f : Mathf.Log10(vol) * 20f;
+                audioMixer.SetFloat("BGMVolume", Mathf.Max(-80f, startDb + db));
+                yield return null;
+            }
+        }
+
+        // 페이드 중에 씬이 바뀌었다면 새 씬의 BGM을 덮어쓰지 않고 볼륨만 복구
+        if (version != sceneLoadVersion)
+        {
+            SetBGMVolume(GetBGMVolume());
+            bgmSwapRoutine = null;
+            yield break;
+        }
+
+        StopBGM();
+
+        //============== 새 BGM 재생 ==============
+        if (next != null)
+        {
+            PlayBGM(next, loop);   // bgmFading 해제 + 믹서 볼륨을 곡 기준으로 설정
+        }
+        else
+        {
+            bgmFading = false;
+            SetBGMVolume(GetBGMVolume());
+            ApplySceneBGM(SceneManager.GetActiveScene().name);
+        }
+
+        //============== 새 BGM 페이드 인 ==============
+        if (audioMixer != null && fadeIn > 0f && bgmSource != null && bgmSource.isPlaying)
+        {
+            float userVolume = GetBGMVolume();
+            float targetDb = userVolume <= 0f
+                ? -80f
+                : Mathf.Log10(Mathf.Clamp01(userVolume)) * 20f + musicGainDb;
+
+            audioMixer.SetFloat("BGMVolume", -80f);
+
+            float t = 0f;
+            while (t < fadeIn)
+            {
+                t += Time.unscaledDeltaTime;
+                float vol = Mathf.Clamp01(t / fadeIn);
+                float db = vol <= 0.0001f ? -80f : Mathf.Log10(vol) * 20f;
+                audioMixer.SetFloat("BGMVolume", Mathf.Max(-80f, targetDb + db));
+                yield return null;
+            }
+
+            audioMixer.SetFloat("BGMVolume", targetDb);
+        }
+
+        bgmSwapRoutine = null;
+    }
+
     // 볼륨을 지정해서 재생하는 SFX (번개 소리 등)
     public void PlaySFX(AudioClip clip, float volume)
     {
