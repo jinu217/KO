@@ -19,7 +19,7 @@ public static class BossTrailerCapture
     [Serializable] class Manifest {public List<Result> shots=new List<Result>();}
     static Shot[] Shots=new[] {
         new Shot{stage=1,main=true,clip="MainBoss1_Prepared_Attack",seconds=2.7f,label="PATTERN"},
-        new Shot{stage=1,main=true,clip="MainBoss1_Prepared_skill1",seconds=3.2f,label="READ. DODGE. STRIKE."},
+        new Shot{stage=1,main=true,clip="MainBoss1_Prepared_skill2",seconds=2.4f,label="READ. DODGE. STRIKE."},
         new Shot{stage=2,main=true,clip="MainBoss2_Skill1",seconds=3.5f,label="WEIGHT"},
         new Shot{stage=3,main=true,clip="MainBoss3_Skill2",seconds=3.0f,label="SPEED"},
         new Shot{stage=4,main=false,clip="MidBoss4_Skill1",seconds=3.4f,label="PRESSURE"},
@@ -133,6 +133,8 @@ public static class BossTrailerCapture
         }
         AnimationMode.StartAnimationMode();CombatFXScenePreview.ExternalClockActive=true;Stage5MainBossPathPreview.ExternalClockActive=true;
         Vector3 cameraBase=origin;float size=5;
+        GameObject previewWave=null;BossAttackStepData waveStep=null;float waveLaunch=0,waveLifetime=0;
+        Vector3 waveOrigin=default;Animator waveAnimator=null;AnimationClip waveClip=null;
         try
         {
             Physics2D.SyncTransforms();
@@ -144,6 +146,31 @@ public static class BossTrailerCapture
             var feet=renderers.Where(r=>r.name.StartsWith("Foot")).ToArray();
             if(feet.Length>0)placement.position+=Vector3.up*(floorY-feet.Min(r=>BossEffects.VisibleBounds(r).min.y)-.06f);
             Vector3 placementHome=placement.position;
+            if(shot.stage==1&&shot.main&&shot.clip=="MainBoss1_Prepared_skill2")
+            {
+                var skill=template.data.skills[1];waveStep=skill.active.attackSteps.First(s=>s.actionType==BossActionType.SpawnPrefab);
+                waveLaunch=skill.preDelay+waveStep.preDelay;
+                previewWave=(GameObject)PrefabUtility.InstantiatePrefab(waveStep.spawnPrefab,scene);
+                foreach(var rb in previewWave.GetComponentsInChildren<Rigidbody2D>())rb.simulated=false;
+                foreach(var hit in previewWave.GetComponentsInChildren<Collider2D>())hit.enabled=false;
+                var native=previewWave.GetComponent<Stage1_BossSwordWave>();
+                waveLifetime=new SerializedObject(native).FindProperty("lifeTime").floatValue;
+                foreach(var b in previewWave.GetComponentsInChildren<MonoBehaviour>())b.enabled=false;
+                previewWave.transform.localScale*=waveStep.spawnScaleMultiplier>0?waveStep.spawnScaleMultiplier:1;
+                previewWave.GetComponent<SpriteRenderer>().flipX=true;
+                waveAnimator=previewWave.GetComponentInChildren<Animator>();
+                if(waveAnimator!=null){waveAnimator.fireEvents=false;waveClip=waveAnimator.runtimeAnimatorController.animationClips.First();waveAnimator.enabled=false;}
+                var bodyCollider=placed.GetComponents<Collider2D>().First(c=>!c.isTrigger);
+                // Placed actors are inactive during capture, so Collider2D.bounds is empty.
+                float height=bodyCollider is CapsuleCollider2D capsule?capsule.size.y:((BoxCollider2D)bodyCollider).size.y;
+                float bottom=bodyCollider.transform.TransformPoint(bodyCollider.offset-Vector2.up*(height*.5f)).y;
+                float rootY=floorY-(bottom-placed.transform.position.y)+.005f;
+                float rootX=art.transform.position.x+placed.transform.position.x-placed.GetComponent<BossEffects>().motionAnimator.transform.position.x;
+                waveOrigin=new Vector3(rootX-waveStep.spawnOffset.x,rootY+waveStep.spawnOffset.y,origin.z);
+                previewWave.transform.position=waveOrigin;previewWave.SetActive(false);
+                if(!result.sounds.Any(s=>s.sound=="@SwordWaveLaunch"))result.sounds.Add(new Sound{sound="@SwordWaveLaunch",time=waveLaunch-shot.offset,duration=.65f,volume=.65f});
+                File.WriteAllText(W+"/sword-wave-audit.tsv","frame\ttime\tactive\tx\ty\tspeed\n");
+            }
             // Frame using a short bounds pass over the actual motion, including weapon reach.
             bool found=false;Bounds motion=new Bounds();
             for(int f=0;f<=24;f++)
@@ -151,6 +178,7 @@ public static class BossTrailerCapture
             animator.GetComponent<Stage5MainBossPathPreview>()?.EndGalleryPreview();
             placement.position=placementHome;
             typeof(BossAnimationGallery).GetMethod("ClearOrbit",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new[]{entry});
+            if(previewWave!=null){motion.Encapsulate(waveOrigin+Vector3.left*(waveStep.projectileSpeed*.70f));motion.Encapsulate(waveOrigin+Vector3.up*1.2f);}
             size=Mathf.Clamp(Mathf.Max(motion.size.y*.76f,motion.size.x/1.777f*.67f),3.4f,8);
             cameraBase=new Vector3(motion.center.x-.3f, motion.center.y+size*.04f,-100);
             // Boss-only skill showcase: no player rig, weapon, or attached visual remains.
@@ -176,6 +204,14 @@ public static class BossTrailerCapture
                 File.AppendAllText(W+"/boss-pose-audit.tsv",$"{clip.name}\t{f}\t{art.transform.position.y:F5}\t{feet.Min(r=>BossEffects.VisibleBounds(r).min.y):F5}\t{floorY:F5}\t{strike}\t{(blade!=null?blade.bounds.center.x:0):F5}\t{(blade!=null?blade.bounds.center.y:0):F5}\n");
                 if(f==0||f==result.frames-1)File.AppendAllText(W+"/boss-direction-audit.tsv",$"{clip.name}\t{f}\t{art.transform.lossyScale.x:F3}\t{art.transform.position.x:F3}\n");
                 foreach(var v in Resources.FindObjectsOfTypeAll<BossSlashSweepVisual>())if(v!=null&&v.gameObject.scene==scene)typeof(BossSlashSweepVisual).GetMethod("LateUpdate",F).Invoke(v,null);
+                if(previewWave!=null)
+                {
+                    float age=time-waveLaunch;bool visible=age>=0&&age<waveLifetime;
+                    previewWave.SetActive(visible);
+                    previewWave.transform.position=waveOrigin+Vector3.left*(Mathf.Max(0,age)*waveStep.projectileSpeed);
+                    if(visible&&waveClip!=null)waveClip.SampleAnimation(waveAnimator.gameObject,Mathf.Repeat(age,waveClip.length));
+                    File.AppendAllText(W+"/sword-wave-audit.tsv",$"{f}\t{time:F5}\t{visible}\t{previewWave.transform.position.x:F5}\t{previewWave.transform.position.y:F5}\t{waveStep.projectileSpeed:F3}\n");
+                }
                 cam.orthographicSize=size;cam.transform.position=cameraBase+new Vector3(Mathf.Sin(f/(float)result.frames*Mathf.PI)*.12f,0,0);
                 cam.Render();RenderTexture.active=rt;pixels.ReadPixels(new Rect(0,0,1280,720),0,0);pixels.Apply();RenderTexture.active=null;
                 File.WriteAllBytes(dir+"/"+f.ToString("D4")+".png",pixels.EncodeToPNG());
@@ -185,6 +221,7 @@ public static class BossTrailerCapture
         {
             foreach(string n in new[]{"ClearEffects","ClearOrbit"})typeof(BossAnimationGallery).GetMethod(n,BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new[]{entry});
             if(AnimationMode.InAnimationMode())AnimationMode.StopAnimationMode();CombatFXScenePreview.ExternalClockActive=false;Stage5MainBossPathPreview.ExternalClockActive=false;
+            if(previewWave!=null)UnityEngine.Object.DestroyImmediate(previewWave);
             UnityEngine.Object.DestroyImmediate(gallery);cam.targetTexture=null;rt.Release();UnityEngine.Object.DestroyImmediate(rt);UnityEngine.Object.DestroyImmediate(pixels);
         }
         return result;
