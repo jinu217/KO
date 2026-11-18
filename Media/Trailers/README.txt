@@ -15,3 +15,5 @@ Validation
 - Existing runtime integration results remain in Validation: 50/50 ordinary boss attacks/skills; the original editor retry and earlier scene/FX audits are documented there. Those checks are separate from this video edit.
 - Captures use a disposable Unity project. Gameplay scenes, inventory and save files are not saved or modified by capture.
 - All editor tools are explicitly invoked, with no automatic startup execution.
+
+Main boss 3 skill2 now uses the revised drawn-back thrust, forward-leaning rush and whole-body landing. Its runtime and trailer movement share the same eased travel profile. Targeted actual-controller checks passed 2/2; see Documentation/Validation/MainBoss3Skill2_20261118. The complete updated movie decoded successfully (1485 frames).

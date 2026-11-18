@@ -47,6 +47,8 @@ public static class BossTrailerCapture
             if(step.actionType==BossActionType.MoveForward||step.actionType==BossActionType.DashAttack)
             {
                 float distance=Mathf.Max(0,Mathf.Min(time,end)-begin)*step.moveSpeed;
+                if(boss is Stage3_MainBoss && index==1 && end>begin)
+                    distance=(end-begin)*step.moveSpeed*Stage3_MainBoss.Skill2RushProgress((time-begin)/(end-begin));
                 if(step.maxMoveDistance>0)distance=Mathf.Sign(distance)*Mathf.Min(Mathf.Abs(distance),step.maxMoveDistance);
                 travel-=distance; // world-left is the same look direction as the production fight.
             }

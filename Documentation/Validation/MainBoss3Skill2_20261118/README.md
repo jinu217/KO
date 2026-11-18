@@ -1,0 +1,20 @@
+# Main boss 3 skill2 motion revision — 2026-11-18
+
+The four thrusts and final forward rush retain their impact times (0.34, 0.59, 0.84, 1.09 seconds), rush interval (1.38–1.88 seconds), clip duration (2.6 seconds), and existing attack data.
+
+- Draw the weapon behind the torso, then extend quickly. Measured grip travel per thrust increased from about 0.87 to 1.55 rig units.
+- Rush torso leans 64 degrees forward; the head follows at 50 degrees rather than counter-rotating upright.
+- Keep the trailing front leg low with a soft knee. Fold the rear knee forward and tuck the heel behind it.
+- Blend the entire body into launch and landing. Leg lengths and sprite pivots are preserved. No ankle drops through the rest floor in the 60-fps pose audit.
+- Runtime rush velocity eases in/out over the same half-second window. Its normalized integral preserves the original unobstructed travel target of 7.35 world units. Wall-stop and damage checks remain active.
+- The trailer sampler uses that same integrated motion, and the 49.5-second trailer has been re-rendered with the revised skill.
+
+Validation
+- Real gameplay controller execution on a temporary flat physical floor: skill2 and skill3 PASS (2/2), no gameplay exceptions. The normal target collider remains active for damage checks; only its sprite renderers are hidden in review captures.
+- Skill2 produced 5 hit queries (4 thrusts and the rush) and 6 audio cues. Measured forward displacement during the rush: about 7.335 units; velocity settles to zero without reversing.
+- Whole-scene integration in the stage-1 test map also completed, but the placed obstacle blocked travel there; the unobstructed motion check therefore uses the isolated floor. This is not a complete difficulty playthrough.
+- Source poses were inspected before/after; motion-validation.json records the unchanged timing, stronger thrust contrast and lowered head/torso angles.
+- The existing source clip GUID is retained. No boss prefab, actor scale, Animator controller, skill data, or other boss clip is changed.
+
+MainBoss3_Skill2.gif is the staged map/FX preview. runtime-pose.tsv is the separate real-controller/physics trace.
+All review commands are explicitly invoked in a disposable project; no automatic startup tools were added.

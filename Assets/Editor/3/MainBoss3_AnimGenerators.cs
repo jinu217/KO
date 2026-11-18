@@ -114,7 +114,7 @@ public static class MainBoss3_AnimGenerators
                 }
                 AnimationUtility.SetEditorCurve(clip, binding, curve);
             }
-            if (index == 5) SmoothSkill2LandingCurves(clip);
+
             EditorUtility.SetDirty(clip);
         }
         AssetDatabase.SaveAssets();
@@ -124,32 +124,7 @@ public static class MainBoss3_AnimGenerators
     [MenuItem("Tools/3/MainBoss 3/Smooth Skill2 Landing")]
     public static void SmoothSkill2Landing()
     {
-        var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(OutputFolder + "/MainBoss3_Skill2.anim");
-        SmoothSkill2LandingCurves(clip);
-        EditorUtility.SetDirty(clip); AssetDatabase.SaveAssets();
-    }
-    private static void SmoothSkill2LandingCurves(AnimationClip clip)
-    {
-        const float start = Skill2DashEnd, end = 123f / SampleRate;
-        // The last airborne sample stays fixed until the rush ends. Blend only the
-        // legs into the existing landing; keep the body's braking and weapon motion.
-        float lastAir = Mathf.Floor(start * SampleRate) / SampleRate, span = end - start;
-        foreach (int bone in new[] { TF, CF, FF, TB, CB, FB })
-        {
-            var binding = EditorCurveBinding.FloatCurve(Paths[bone], typeof(Transform), "localEulerAnglesRaw.z");
-            var curve = AnimationUtility.GetEditorCurve(clip, binding);
-            float a = curve.Evaluate(lastAir), b = curve.Evaluate(end);
-            float endSpeed = (curve.Evaluate(end + .001f) - b) / .001f;
-            curve.AddKey(new Keyframe(start, a));
-            var keys = curve.keys;
-            for (int i = 0; i < keys.Length; i++)
-            {
-                if (keys[i].time < start || keys[i].time > end) continue;
-                float u = (keys[i].time - start) / span, u2 = u * u, u3 = u2 * u;
-                keys[i].value = (2*u3-3*u2+1)*a + (-2*u3+3*u2)*b + (u3-u2)*span*endSpeed;
-            }
-            SetCurve(clip, Paths[bone], "localEulerAnglesRaw.z", keys);
-        }
+        Make(5); AssetDatabase.SaveAssets();
     }
     [MenuItem("Tools/3/MainBoss 3/Setup Animator")]
     public static void SetupAnimator()
@@ -612,86 +587,91 @@ public static class MainBoss3_AnimGenerators
         }
         return p;
     }
+    // Four planted thrusts, one continuous low launch, then a whole-body landing.
+    // Impact times and the gameplay dash interval stay unchanged.
     private static Pose ThrustRush(float t)
     {
-        var keys = new List<Key> { Rest(0), new Key(.22f, 3, 0, -12, 105, 0, 90, -24, 35) };
-        // Smooth extension and a slightly longer recovery, without frame-count constraints.
-        float[] impacts = { .34f, .59f, .84f, 1.09f };
-        for (int i = 0; i < impacts.Length; i++)
+        var ready = Skill2ThrustPose(0f);
+        Pose p;
+        if (t < .22f) p = BlendSkill2Pose(Idle(0), ready, Smooth(t / .22f));
+        else if (t < 1.22f)
         {
-            float impact = impacts[i];
-            keys.Add(new Key(impact - .10f, 3, 0, -12, 105, 0, 90, -24, 35));
-            keys.Add(new Key(impact, -13, 0, 90, 0, 0, 90, -34, 25));
-            keys.Add(new Key(impact + .015f, -13, 0, 90, 0, 0, 90, -34, 25));
-            if (i + 1 < impacts.Length)
-                keys.Add(new Key(impact + .135f, 3, 0, -12, 105, 0, 90, -24, 35));
-        }
-        keys.Add(new Key(1.29f, 3, 0, -12, 105, 0, 90, -24, 35));
-        keys.Add(new Key(Skill2DashStart, -28, 0, 90, 0, 0, 90, -45, 30));
-        keys.Add(new Key(Skill2DashEnd, -28, 0, 90, 0, 0, 90, -45, 30));
-        keys.Add(new Key(2.06f, -17, 0, 65, 5, 0, 95, -20, 30));
-        keys.Add(Rest(2.60f));
-        Pose p = Keys(t, keys.ToArray());
-
-        float stance = Smooth(t / .22f) * (1f - Smooth((t - Skill2DashEnd) / (2.60f - Skill2DashEnd)));
-        float dash = Smooth((t - 1.22f) / (Skill2DashStart - 1.22f))
-            * (1f - Smooth((t - Skill2DashEnd) / (2.60f - Skill2DashEnd)));
-        // Lower the pelvis enough to reach a wide stance, then solve the ankles
-        // at their own rest heights. Horizontal offsets remain fixed during stabs.
-        p.angle[Body] -= 12f*stance + 8f*dash;
-        p.position[Body].y -= .18f * stance + .16f * dash;
-        // Use the supplied front-leg LOCAL angles, rather than solving them away.
-        p.angle[TF] = -20f * stance;
-        p.angle[CF] = -15f * stance;
-        p.angle[FF] = 0f;
-        // Keep the front ankle at its rest height without changing those angles.
-        // Then ground the rear leg against its own rest-height target.
-        p.position[Body].y += World(new Pose(), FF).y - World(p, FF).y;
-        Foot(p, false, .38f * stance, 0f);
-        // Leave the planted thrust stance for the airborne rushing silhouette.
-        float airborne = Smooth((t - 1.29f) / (Skill2DashStart - 1.29f))
-            * (1f - Smooth((t - Skill2DashEnd) / .24f));
-        float pelvisAngle = WorldAngle(p, Bottom);
-        // Keep the front-layer leg extended down-back without raising the ankle.
-        // Fold the rear-layer knee more tightly under the pelvis during the rush.
-        p.angle[TF] = Mathf.LerpAngle(p.angle[TF], -32f - pelvisAngle, airborne);
-        p.angle[CF] = Mathf.LerpAngle(p.angle[CF], -30f, airborne);
-        p.angle[TB] = Mathf.LerpAngle(p.angle[TB], 65f - pelvisAngle, airborne);
-        p.angle[CB] = Mathf.LerpAngle(p.angle[CB], -112f, airborne);
-        p.angle[FF] = Mathf.LerpAngle(p.angle[FF], -8f - WorldAngle(p, CF), airborne);
-        p.angle[FB] = Mathf.LerpAngle(p.angle[FB], -WorldAngle(p, CB), airborne);
-        // Lift the visual pose enough that neither foot touches its rest floor.
-        var rest = new Pose();
-        float clearance = Mathf.Max(0f, Mathf.Max(
-            World(rest, FF).y + .12f - World(p, FF).y,
-            World(rest, FB).y + .12f - World(p, FB).y));
-        p.position[Body].y += clearance * airborne;
-        p.angle[Cape] = Mathf.Lerp(p.angle[Cape], -40f, dash);
-        // Aim the complete sword arm down toward the smaller player's torso.
-        // Rotating at the shoulder retains the wrist, elbow and weapon attachment.
-        p.angle[SB] -= 8f * stance;
-        p.angle[Sword]=Mathf.LerpAngle(WorldAngle(p,Sword),88f,airborne)-WorldAngle(p,HB);
-        float planted=stance*(1f-dash);
-        if(planted>0)
-        {
-            float extension=0;
-            foreach(float impact in impacts)
+            float extension = 0;
+            foreach (float impact in new[] { .34f, .59f, .84f, 1.09f })
             {
-                float attack=Smooth((t-(impact-.075f))/.075f);
-                float recover=1f-Smooth((t-(impact+.025f))/.12f);
-                extension=Mathf.Max(extension,attack*recover);
+                // Hold a clearly drawn-back silhouette, then extend decisively.
+                float outstroke = Smooth((t - (impact - .065f)) / .065f);
+                float recovery = 1f - Smooth((t - (impact + .018f)) / .105f);
+                extension = Mathf.Max(extension, outstroke * recovery);
             }
-            p.position[Body].y-=.38f*planted;
-            Foot(p,true,-1.30f*planted,0);Foot(p,false,.42f*planted,0);
-            var arm=new Pose();
-            arm.position[Body]=p.position[Body];arm.angle[Body]=p.angle[Body];
-            Vector2 grip=World(p,Body)+new Vector2(Mathf.Lerp(.16f,1.05f,extension),.16f);
-            Solve(arm,SB,AB,HB,grip,-1);
-            p.angle[SB]=Mathf.LerpAngle(p.angle[SB],arm.angle[SB],planted);
-            p.angle[AB]=Mathf.LerpAngle(p.angle[AB],arm.angle[AB],planted);
-            float bladeWorld=Mathf.LerpAngle(WorldAngle(p,Sword),86f,planted);
-            p.angle[Sword]=bladeWorld-WorldAngle(p,HB);
+            p = Skill2ThrustPose(extension);
         }
+        else if (t < 1.28f)
+            p = BlendSkill2Pose(ready, Skill2ThrustPose(0f, true), Smooth((t - 1.22f) / .06f));
+        else if (t < 1.48f)
+            p = BlendSkill2Pose(Skill2ThrustPose(0f, true), Skill2RushPose(), Smooth((t - 1.28f) / .20f));
+        else if (t <= Skill2DashEnd) p = Skill2RushPose();
+        else if (t < 2.16f)
+            p = BlendSkill2Pose(Skill2RushPose(), Skill2ThrustPose(.38f), Smooth((t - Skill2DashEnd) / (2.16f - Skill2DashEnd)));
+        else p = BlendSkill2Pose(Skill2ThrustPose(.38f), Idle(0), Smooth((t - 2.16f) / .44f));
+
+        // Interpolated knees may dip slightly during landing; move the whole pose
+        // only enough to prevent either authored ankle from crossing the floor.
+        var rest = new Pose();
+        float penetration = Mathf.Max(0f, Mathf.Max(World(rest, FF).y - World(p, FF).y, World(rest, FB).y - World(p, FB).y));
+        p.position[Body].y += penetration;
+        return p;
+    }
+    private static Pose BlendSkill2Pose(Pose a, Pose b, float u)
+    {
+        var p = new Pose();
+        for (int i = 0; i < Paths.Length; i++)
+        {
+            p.position[i] = Vector3.Lerp(a.position[i], b.position[i], u);
+            p.angle[i] = Mathf.LerpAngle(a.angle[i], b.angle[i], u);
+        }
+        return p;
+    }
+    private static Pose Skill2ThrustPose(float extension, bool charge = false)
+    {
+        var p = new Pose();
+        p.position[Body] = new Vector3(Mathf.Lerp(-.12f, .14f, extension), Mathf.Lerp(-.72f, -.76f, extension), 0);
+        p.angle[Body] = Mathf.Lerp(-18f, -34f, extension);
+        if (charge) { p.position[Body] = new Vector3(.02f, -.80f, 0); p.angle[Body] = -36f; }
+        // A small neck counter-turn keeps the face visible without standing the head upright.
+        p.angle[Head] = -p.angle[Body] * .28f;
+        p.angle[Bottom] = -p.angle[Body];
+        Foot(p, true, -.94f, 0, .10f);
+        Foot(p, false, .50f, 0, .10f);
+        // Draw the grip behind the torso; the strike travels 1.6 rig units forward.
+        Vector2 grip = new Vector2(Mathf.Lerp(-.24f, 1.36f, extension), -.84f);
+        Solve(p, SB, AB, HB, grip, -1f, .06f);
+        p.angle[HB] = -5f - WorldAngle(p, AB);
+        p.angle[Sword] = 90f - WorldAngle(p, HB);
+        Solve(p, SF, AF, HF, (Vector2)p.position[Body] + new Vector2(.18f, .34f), 1f, .05f);
+        p.angle[HF] = 14f - WorldAngle(p, AF);
+        p.angle[Cape] = -p.angle[Body] * .30f;
+        return p;
+    }
+    private static Pose Skill2RushPose()
+    {
+        var p = new Pose();
+        p.position[Body] = new Vector3(.28f, -.22f, 0);
+        p.angle[Body] = -64f;
+        p.angle[Head] = 14f; // -50 degrees in world space, following the forward drive.
+        p.angle[Bottom] = 56f; // Hips stay nearly level; chest and head lead the rush.
+        float pelvis = WorldAngle(p, Bottom);
+        // Low trailing front leg, with a soft knee; rear knee folds forward and its heel tucks back.
+        p.angle[TF] = -43f - pelvis; p.angle[CF] = 20f;
+        p.angle[TB] = 72f - pelvis; p.angle[CB] = -133f;
+        p.angle[FF] = -6f - WorldAngle(p, CF);
+        p.angle[FB] = 6f - WorldAngle(p, CB);
+        Solve(p, SB, AB, HB, new Vector2(1.55f, -.68f), -1f, .07f);
+        p.angle[HB] = -5f - WorldAngle(p, AB);
+        p.angle[Sword] = 90f - WorldAngle(p, HB);
+        Solve(p, SF, AF, HF, (Vector2)p.position[Body] + new Vector2(-.30f, .18f), 1f, .06f);
+        p.angle[HF] = 10f - WorldAngle(p, AF);
+        p.angle[Cape] = -20f;
         return p;
     }
     private static Pose RushRetreat(float t)
@@ -902,7 +882,7 @@ public static class MainBoss3_AnimGenerators
                 SetCurve(clip, Paths[part], "m_LocalScale." + "xyz"[axis], new[] { new Keyframe(0, 1), new Keyframe(duration, 1) });
             }
         }
-        if (name == "MainBoss3_Skill2") SmoothSkill2LandingCurves(clip);
+
         var settings = AnimationUtility.GetAnimationClipSettings(clip);
         settings.loopTime = loop;
         settings.loopBlend = false;
