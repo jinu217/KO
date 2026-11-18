@@ -572,6 +572,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     private void OnDisable()
     {
         StopMeditating(true);
+        RestoreEnemyCollision();
     }
 
     // -------------------- 범위 시각화 --------------------
@@ -624,7 +625,13 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         originalGravity = rb.gravityScale;
         lastAttackTime = -999f;
+
+        // 새 회차인지 저장 복원인지는 다른 컴포넌트의 Start가 run.initialized를 바꾸기 전에 판정한다.
+        // (EquipmentManager.Start가 먼저 실행되면 새 회차인데도 복원으로 판단해 체력 60으로 시작하던 문제)
+        startedAsNewRun = SaveData.Instance == null || !SaveData.Instance.run.initialized;
     }
+
+    private bool startedAsNewRun;
 
     // 시작 시 GameManager/InventoryUI 연결 및 체력 초기화
     void Start()
@@ -654,7 +661,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         inventoryUI = FindInventoryUIAnyState();
 
         // 저장 데이터를 불러온 경우
-        if (SaveData.Instance != null && SaveData.Instance.run.initialized)
+        if (!startedAsNewRun && SaveData.Instance != null && SaveData.Instance.run.initialized)
         {
             LoadSaveData();
         }
@@ -1592,10 +1599,11 @@ public class PlayerController : MonoBehaviour, IDamageable
             if (combatEffects == null)
                 combatEffects = GetComponent<PlayerCombatEffects>();
             combatEffects?.PlayDamageEffect(actualDamage);
+
+            // 실제로 피해를 받았을 때만 깜빡임 실행
+            // (대시/무적으로 피해가 거절되면 깜빡임을 다시 시작하지 않는다)
+            StartHitBlink();
         }
-        // iFrame 여부와 무관하게 항상 깜빡임 실행
-        // (applyIFrame=true면 DamageInvincibleRoutine에서도 호출되지만 중복 호출 안전)
-        StartHitBlink();
     }
 
     // 방향 자동 계산 버전
@@ -1698,7 +1706,9 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         yield return new WaitForSecondsRealtime(hitStopDuration);
 
-        Time.timeScale = prevScale;
+        // 히트 스탑 중 인벤토리/상자/일시정지가 timeScale을 바꿨다면 그 값을 덮어쓰지 않는다.
+        if (Mathf.Approximately(Time.timeScale, hitStopTimeScale))
+            Time.timeScale = prevScale;
         Time.fixedDeltaTime = prevFixed;
         isHitStopRunning = false;
     }
@@ -1712,9 +1722,25 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (pL != -1 && eL != -1)
         {
             Physics2D.IgnoreLayerCollision(pL, eL, true);
+            isIgnoringEnemyCollision = true;
             yield return new WaitForSeconds(0.5f);
-            Physics2D.IgnoreLayerCollision(pL, eL, false);
+            RestoreEnemyCollision();
         }
+    }
+
+    // 레이어 충돌 설정은 씬이 바뀌어도 유지되므로, 루틴이 중간에 끊겨도 반드시 되돌린다.
+    private bool isIgnoringEnemyCollision;
+
+    private void RestoreEnemyCollision()
+    {
+        if (!isIgnoringEnemyCollision)
+            return;
+
+        int pL = LayerMask.NameToLayer("Player");
+        int eL = LayerMask.NameToLayer("Enemy");
+        if (pL != -1 && eL != -1)
+            Physics2D.IgnoreLayerCollision(pL, eL, false);
+        isIgnoringEnemyCollision = false;
     }
 
     // 바라보는 방향 갱신(입력 기준)
@@ -1799,7 +1825,16 @@ public class PlayerController : MonoBehaviour, IDamageable
         rb.gravityScale = originalGravity;
         var input = GetComponent<PlayerInput>();
         if (input != null) input.DeactivateInput();
-        if (SaveData.Instance != null) SaveData.Instance.persistent.deathCount++;
+        if (SaveData.Instance != null)
+        {
+            SaveData.Instance.persistent.deathCount++;
+
+            // 사망 연출이나 데스씬 도중 종료해도 사망이 취소되지 않도록 결과를 바로 기록한다.
+            if (SaveManager.Instance != null)
+                SaveManager.Instance.SaveDeathCheckpoint(
+                    SaveData.Instance.currentSlot,
+                    RunSoulReward.Calculate(SaveData.Instance.run));
+        }
         yield return PlayerDeathMotion.Play(gameObject, animator, rb, groundLayer | thinFloorLayer);
 
         float t = 0f;

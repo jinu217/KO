@@ -86,6 +86,13 @@ public class ChestRewardPanel : MonoBehaviour
         InitializeIfNeeded();
     }
 
+    // 열린 채로 파괴되면 static 열림 표시가 남아 ESC 일시정지가 막히므로 되돌린다.
+    private void OnDestroy()
+    {
+        if (currentRewards != null)
+            IsAnyOpen = false;
+    }
+
     // PlayerInput 컴포넌트에서 Move/Select 액션 참조 캐시(중복 호출 방지)
     private void InitializeIfNeeded()
     {

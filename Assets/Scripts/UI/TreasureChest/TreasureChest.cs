@@ -54,6 +54,13 @@ public class TreasureChest : MonoBehaviour
     // 플레이어 오브젝트에서 PlayerInput/Interact 액션 캐시, InventoryUI/ChestRewardUI 탐색
     private void Start()
     {
+        // 이번 회차에 이미 보상을 받은 상자면 열린 상태로 시작한다.
+        if (oneTimeChest && IsOpenedThisRun())
+        {
+            isOpened = true;
+            NotifyRewardPanelClosed();
+        }
+
         GameObject playerObj = GameObject.FindWithTag("Player");
         if (playerObj == null)
         {
@@ -174,6 +181,13 @@ public class TreasureChest : MonoBehaviour
         waitingRewardSelect = false;
         isOpened = true;
 
+        if (oneTimeChest && SaveData.Instance != null && SaveData.Instance.run != null)
+        {
+            SaveData.Instance.run.openedChestIds ??= new List<string>();
+            if (!SaveData.Instance.run.openedChestIds.Contains(ChestId))
+                SaveData.Instance.run.openedChestIds.Add(ChestId);
+        }
+
         if (showDebugLog)
             Debug.Log($"[{name}] 보상 획득 완료");
     }
@@ -200,10 +214,13 @@ public class TreasureChest : MonoBehaviour
         if (!allowDuplicate)
             targetCount = Mathf.Min(targetCount, possibleItems.Count);
 
+        // 1회용 상자는 회차 값 + 상자 위치로 결과를 고정해, 재접속해도 같은 보상이 나오게 한다.
+        System.Random rng = CreateRng();
+
         if (allowDuplicate)
         {
             for (int i = 0; i < targetCount; i++)
-                result.Add(possibleItems[Random.Range(0, possibleItems.Count)]);
+                result.Add(possibleItems[rng.Next(0, possibleItems.Count)]);
 
             return result;
         }
@@ -215,12 +232,43 @@ public class TreasureChest : MonoBehaviour
 
         for (int i = 0; i < targetCount; i++)
         {
-            int pick = Random.Range(0, indices.Count);
+            int pick = rng.Next(0, indices.Count);
             result.Add(possibleItems[indices[pick]]);
             indices.RemoveAt(pick);
         }
 
         return result;
+    }
+
+    //============== 회차 내 상자 기록 / 보상 고정 ==============
+    private string ChestId
+    {
+        get
+        {
+            Vector3 p = transform.position;
+            return $"{gameObject.scene.name}/{name}@{Mathf.RoundToInt(p.x * 10f)},{Mathf.RoundToInt(p.y * 10f)}";
+        }
+    }
+
+    private bool IsOpenedThisRun()
+    {
+        var ids = SaveData.Instance != null ? SaveData.Instance.run?.openedChestIds : null;
+        return ids != null && ids.Contains(ChestId);
+    }
+
+    private System.Random CreateRng()
+    {
+        if (!oneTimeChest || SaveData.Instance == null || SaveData.Instance.run == null)
+            return new System.Random(Random.Range(int.MinValue, int.MaxValue));
+
+        // 플랫폼과 관계없이 같은 값이 나오도록 직접 문자열 해시(FNV-1a)를 계산한다.
+        unchecked
+        {
+            int hash = (int)2166136261;
+            foreach (char c in ChestId)
+                hash = (hash ^ c) * 16777619;
+            return new System.Random(hash ^ SaveData.Instance.run.chestSeed);
+        }
     }
 
     // 비활성 오브젝트까지 포함해서 InventoryUI 탐색

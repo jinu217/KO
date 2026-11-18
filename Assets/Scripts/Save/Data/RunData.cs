@@ -47,6 +47,14 @@ public class RunData
     public string spawnId;
 
     public bool inBossFight;
+
+    // 이번 회차에 처치한 보스와 열어 본 상자 ("씬이름/오브젝트이름")
+    // 보스방에서 저장 후 이어하기를 해도 보스가 다시 생기거나 상자를 다시 열 수 없게 한다.
+    public List<string> defeatedBossIds = new List<string>();
+    public List<string> openedChestIds = new List<string>();
+
+    // 상자 보상을 회차마다 고정하기 위한 값. 재접속으로 상자 보상을 다시 뽑는 것을 막는다.
+    public int chestSeed = System.Guid.NewGuid().GetHashCode();
     public string currentBossID;
 
     //============= 이번 회차 기록 ==============

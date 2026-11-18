@@ -28,15 +28,20 @@ public class SaveManager : MonoBehaviour
     }
 
     //============== 저장 ==================
-    public void Save(int slot)
+    public bool Save(int slot)
     {
         SaveData.Instance.currentSlot = slot;
 
         SaveFile file = CreateSaveFile();
 
-        SaveSystem.Save(slot, file);
+        if (!SaveSystem.Save(slot, file))
+        {
+            Debug.LogError($"슬롯 {slot} 저장 실패");
+            return false;
+        }
 
         Debug.Log($"슬롯 {slot} 저장 완료");
+        return true;
     }
 
     private SaveFile CreateSaveFile()
@@ -114,24 +119,62 @@ public class SaveManager : MonoBehaviour
         file.run.inBossFight = SaveData.Instance.run.inBossFight;
         file.run.currentBossID = SaveData.Instance.run.currentBossID;
 
+        // 시작 무기 지급 여부와 엔딩 분기 선택은 이어하기 후에도 유지되어야 한다.
+        file.run.startWeaponGiven = SaveData.Instance.run.startWeaponGiven;
+        file.run.machineEquipmentCount = SaveData.Instance.run.machineEquipmentCount;
+        file.run.heroineChoice = SaveData.Instance.run.heroineChoice;
+        file.run.lastBossChoice = SaveData.Instance.run.lastBossChoice;
+
+        file.run.defeatedBossIds = SaveData.Instance.run.defeatedBossIds != null
+            ? new System.Collections.Generic.List<string>(SaveData.Instance.run.defeatedBossIds)
+            : new System.Collections.Generic.List<string>();
+        file.run.chestSeed = SaveData.Instance.run.chestSeed;
+        file.run.openedChestIds = SaveData.Instance.run.openedChestIds != null
+            ? new System.Collections.Generic.List<string>(SaveData.Instance.run.openedChestIds)
+            : new System.Collections.Generic.List<string>();
+
         return file;
     }
 
+    //============== 사망 확정 저장 ==============
+    // 사망 연출 도중 게임을 종료해도 사망 결과(사망 횟수, 소울 보상, 새 회차)가 남도록
+    // 데스씬이 끝났을 때 저장될 상태를 미리 디스크에 기록한다. 메모리의 런 데이터는 건드리지 않는다.
+    public bool SaveDeathCheckpoint(int slot, int rewardSoul)
+    {
+        if (SaveData.Instance == null || slot <= 0)
+            return false;
+
+        SaveFile file = CreateSaveFile();
+        file.persistent.soul += Mathf.Max(0, rewardSoul);
+        file.persistent.nextStage = "Tutorial_N";
+        file.run = new RunData
+        {
+            coin = Mathf.Max(0, SaveData.Instance.persistent.startingCoinBonus)
+        };
+
+        bool saved = SaveSystem.Save(slot, file);
+        if (!saved)
+            Debug.LogError($"슬롯 {slot} 사망 결과 저장 실패");
+        return saved;
+    }
+
     //============== 불러오기 ==================
-    public void Load(int slot)
+    // 본 파일과 백업을 모두 읽지 못하면 false를 반환하고 메모리 데이터를 바꾸지 않는다.
+    public bool Load(int slot)
     {
         SaveFile file = SaveSystem.Load(slot);
 
         if (file == null)
         {
-            Debug.Log("저장 데이터가 없습니다.");
-            return;
+            Debug.LogWarning($"슬롯 {slot} 저장 데이터를 불러오지 못했습니다.");
+            return false;
         }
 
         ApplySaveFile(file);
 
         SaveData.Instance.currentSlot = slot;
         SaveData.Instance.isLoaded = true;
+        return true;
     }
 
     private void ApplySaveFile(SaveFile file)
@@ -162,6 +205,8 @@ public class SaveManager : MonoBehaviour
         SaveData.Instance.run = file.run ?? new RunData();
         SaveData.Instance.run.inventoryItemIds ??= new System.Collections.Generic.List<int>();
         SaveData.Instance.run.shamanPurchasedProductIds ??= new System.Collections.Generic.List<int>();
+        SaveData.Instance.run.defeatedBossIds ??= new System.Collections.Generic.List<string>();
+        SaveData.Instance.run.openedChestIds ??= new System.Collections.Generic.List<string>();
     }
 
     //============== 저장 삭제 ==================

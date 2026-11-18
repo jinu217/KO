@@ -304,6 +304,11 @@ public class EquipmentManager : MonoBehaviour
         if (slot == null || GetItem(slot)?.rarity == ItemRarity.Mechanization)
             return false;
 
+        // 기존 장비를 돌려받을 자리가 없으면 교체하지 않는다 (장비 소실 방지)
+        ItemData current = GetItem(slot);
+        if (current != null && current != item && inventory != null && !inventory.HasSpace)
+            return false;
+
         ReplaceIfDifferent(slot, item);
 
         // 플레이어 외형 적용

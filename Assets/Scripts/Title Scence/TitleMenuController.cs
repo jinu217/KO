@@ -695,10 +695,16 @@ public class TitleMenuController : MonoBehaviour
             return;
         }
 
+        // 본 파일과 백업을 모두 읽지 못하면 슬롯 화면에 머문다.
+        if (!SaveManager.Instance.Load(slot))
+        {
+            UISound.Play(UISoundId.Cancel);
+            Debug.LogWarning($"슬롯 {slot} 세이브가 손상되어 불러올 수 없습니다.");
+            return;
+        }
+
         UISound.Play(UISoundId.SlotConfirm);
         SaveData.Instance.currentSlot = slot;
-
-        SaveManager.Instance.Load(slot);
 
         SaveData.Instance.isLoadIntro = true;
 

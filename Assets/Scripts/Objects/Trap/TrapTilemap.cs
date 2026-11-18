@@ -39,7 +39,8 @@ public class TrapTilemap : MonoBehaviour
         player = collision.gameObject.GetComponentInParent<IDamageable>();
         playerOnTrap = true;
 
-        if (player != null)
+        // 벗어났다가 다시 닿아도 피해 간격(tickInterval)은 유지한다.
+        if (player != null && Time.time >= lastDamageTime + tickInterval)
         {
             bool tutorialKnockback = TutorialManager.Instance != null && TutorialManager.Instance.IsActive;
             CombatSound.ApplyTrapDamage(player, damage, transform.position, tutorialKnockback);

@@ -13,6 +13,7 @@ public class PlayerStatus : MonoBehaviour
     [SerializeField] private PlayerController playerController;
 
     private const float MinBpm = 91f;
+    public const float MinimumBpm = MinBpm;
     private const float BpmRankAUpper = 128f;
     private const float BpmRankBUpper = 168f;
     private const float BpmRankCUpper = 202f;

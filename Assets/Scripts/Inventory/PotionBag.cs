@@ -41,6 +41,13 @@ public class PotionBag : MonoBehaviour
             return;
         }
 
+        // 체력이 가득 차 있으면 포션을 소모하지 않음
+        if (playerStatus.currentHp >= playerStatus.maxHp)
+        {
+            UISound.Play(UISoundId.PotionFail);
+            return;
+        }
+
         healPotionCount--;
 
         playerStatus.Heal(healPotionData.healAmount);
@@ -59,6 +66,13 @@ public class PotionBag : MonoBehaviour
         if (playerStatus == null || bpmPotionData == null)
         {
             Debug.LogWarning("PotionBag의 PlayerStatus 또는 BPM Potion Data 연결을 확인해 주세요.", this);
+            return;
+        }
+
+        // 탈진 중이거나 이미 최저 BPM이면 효과가 없으므로 소모하지 않음
+        if (playerStatus.IsExhausted || playerStatus.currentBpm <= PlayerStatus.MinimumBpm)
+        {
+            UISound.Play(UISoundId.PotionFail);
             return;
         }
 

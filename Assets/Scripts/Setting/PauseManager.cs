@@ -111,6 +111,10 @@ public class PauseManager : MonoBehaviour
                 return;
             }
 
+            // 상자 보상 창이 열려 있으면 일시정지하지 않음 (재개 시 보상 창 뒤에서 게임이 움직이는 문제 방지)
+            if (!IsPaused && ChestRewardPanel.IsAnyOpen)
+                return;
+
             // 정지 / 재개
             if (IsPaused)
             {
@@ -198,8 +202,8 @@ public class PauseManager : MonoBehaviour
         // 플레이어 입력 허용
         playerController?.ResumeKeyboardControl();
 
-        // 인벤토리가 열려 있으면 계속 일시정지
-        if (inventoryUI != null && inventoryUI.IsOpen)
+        // 인벤토리나 상자 보상 창이 열려 있으면 계속 일시정지
+        if ((inventoryUI != null && inventoryUI.IsOpen) || ChestRewardPanel.IsAnyOpen)
         {
             Time.timeScale = 0f;
         }
