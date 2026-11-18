@@ -49,6 +49,8 @@ public class PlayerRuntimeState : MonoBehaviour
             run.maxHp = status.maxHp;
             run.sp = status.currentSp;
             run.bpm = status.currentBpm;
+            run.exhausted = status.IsExhausted;
+            run.exhaustedElapsed = status.ExhaustionElapsed;
         }
 
         run.inventoryItemIds ??= new List<int>();
@@ -136,6 +138,9 @@ public class PlayerRuntimeState : MonoBehaviour
 
         if (currency != null)
             currency.coin = run.coin;
+
+        // Equipment must be restored first: five machine parts disable exhaustion.
+        status?.RestoreExhaustion(run.exhausted, run.exhaustedElapsed);
     }
 
     private void CacheComponents()
@@ -316,13 +321,28 @@ public class PlayerController : MonoBehaviour, IDamageable
     private Vector2 moveInput;     // Input System에서 받은 이동 입력
     private bool isKeyboardControlPaused;
     private bool pauseMenuInputBlocked;
-    private bool IsControlBlocked => isKeyboardControlPaused || pauseMenuInputBlocked ||
+    private bool tutorialBookInputBlocked;
+    private bool IsControlBlocked => isKeyboardControlPaused || pauseMenuInputBlocked || tutorialBookInputBlocked ||
         (SceneTransitionManager.Instance != null && SceneTransitionManager.Instance.IsTransitioning);
+
+    public bool CanOpenTutorialBook => !IsControlBlocked && !isGameOver && !isInventoryOpen &&
+        !ChestRewardPanel.IsAnyOpen && !ShopInteractionState.IsOpen;
+
+    public void SetTutorialBookInputBlocked(bool blocked)
+    {
+        tutorialBookInputBlocked = blocked;
+        if (!blocked) RefreshMoveInputAfterModal();
+    }
 
     public void SetPauseMenuInputBlocked(bool blocked)
     {
         pauseMenuInputBlocked = blocked;
-        if (blocked || IsControlBlocked || isAutoMovingForward) return;
+        if (!blocked) RefreshMoveInputAfterModal();
+    }
+
+    private void RefreshMoveInputAfterModal()
+    {
+        if (IsControlBlocked || isAutoMovingForward) return;
         var input = GetComponent<PlayerInput>();
         var action = input != null ? input.actions?.FindAction("Move", false) : null;
         if (action != null && action.enabled)
@@ -1303,6 +1323,11 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         if (context.started)
         {
+            // 일시정지 메뉴/전환 중의 F는 인벤토리 장착에도 전달하지 않는다.
+            // (기계장비는 장착 후 해제할 수 없으므로 잘못된 확정을 막아야 한다)
+            if (IsControlBlocked || ShopInteractionState.BlockShopThisFrame)
+                return;
+
             // 인벤토리가 열려 있으면
             // F = 선택한 아이템 장착
             if (isInventoryOpen)
@@ -1869,10 +1894,12 @@ public class PlayerController : MonoBehaviour, IDamageable
             SaveData.Instance.persistent.deathCount++;
 
             // 사망 연출이나 데스씬 도중 종료해도 사망이 취소되지 않도록 결과를 바로 기록한다.
-            if (SaveManager.Instance != null)
-                SaveManager.Instance.SaveDeathCheckpoint(
+            // 실패하면 안내만 하고 진행한다. 데스씬 마지막 저장에서 다시 시도한다.
+            if (SaveManager.Instance != null && SaveData.Instance.currentSlot > 0 &&
+                !SaveManager.Instance.SaveDeathCheckpoint(
                     SaveData.Instance.currentSlot,
-                    RunSoulReward.Calculate(SaveData.Instance.run));
+                    RunSoulReward.Calculate(SaveData.Instance.run)))
+                SaveFailureNotice.Show();
         }
         yield return PlayerDeathMotion.Play(gameObject, animator, rb, groundLayer | thinFloorLayer);
 

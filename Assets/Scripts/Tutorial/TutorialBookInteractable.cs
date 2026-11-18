@@ -172,6 +172,9 @@ public class TutorialBookInteractable : MonoBehaviour
 
     private bool ShouldBlockTutorialBookOpen()
     {
+        if (player == null || !player.TryGetComponent<PlayerController>(out var controller) ||
+            !controller.CanOpenTutorialBook || ShopInteractionState.BlockShopThisFrame)
+            return true;
         if (bookUI != null && bookUI.IsOpen)
             return true;
 

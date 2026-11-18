@@ -79,6 +79,8 @@ public class SaveManager : MonoBehaviour
         file.run.maxHp = SaveData.Instance.run.maxHp;
         file.run.sp = SaveData.Instance.run.sp;
         file.run.bpm = SaveData.Instance.run.bpm;
+        file.run.exhausted = SaveData.Instance.run.exhausted;
+        file.run.exhaustedElapsed = SaveData.Instance.run.exhaustedElapsed;
         
         file.run.killCount = SaveData.Instance.run.killCount;
         file.run.midBossKillCount = SaveData.Instance.run.midBossKillCount;
@@ -142,7 +144,24 @@ public class SaveManager : MonoBehaviour
 
     //============== 사망 확정 저장 ==============
     // Preserve the pre-boss checkpoint while persisting completion and ending choices.
+    // 엔딩 기록 저장에 실패했으면 타이틀로 돌아가기 전에 다시 시도할 수 있도록 남겨 둔다.
+    public bool HasPendingEndingRecord { get; private set; }
+    private EndingType pendingEnding;
+
+    public bool RetryPendingEndingRecord()
+    {
+        return !HasPendingEndingRecord || SaveEndingRecord(pendingEnding);
+    }
+
     public bool SaveEndingRecord(EndingType ending)
+    {
+        bool saved = WriteEndingRecord(ending);
+        HasPendingEndingRecord = !saved && ending != EndingType.None;
+        pendingEnding = ending;
+        return saved;
+    }
+
+    private bool WriteEndingRecord(EndingType ending)
     {
         if (SaveData.Instance == null || ending == EndingType.None) return false;
         int slot = SaveData.Instance.currentSlot;
