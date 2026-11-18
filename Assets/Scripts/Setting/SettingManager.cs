@@ -31,8 +31,15 @@ public class SettingManager : MonoBehaviour
 
     private readonly List<Vector2Int> resolutions = new List<Vector2Int>();
     private int initialResolutionIndex;
-    private int appliedResolutionIndex = -1;
-    private int appliedDisplayMode = -1;
+    private static Vector2Int requestedSize;
+    private static int requestedMode = -1;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetDisplayRequest()
+    {
+        requestedSize = default;
+        requestedMode = -1;
+    }
     private bool settingsLoaded;
     private float lastVolumeSoundTime = float.NegativeInfinity;
 
@@ -206,16 +213,16 @@ public class SettingManager : MonoBehaviour
     private void ApplyDisplay(int index, int mode)
     {
         if (index < 0 || index >= resolutions.Count || mode < 0 || mode > 1) return;
-        if (index == appliedResolutionIndex && mode == appliedDisplayMode) return;
-
         Vector2Int size = resolutions[index];
+        // 씬별 설정 UI가 같은 디스플레이 모드를 다시 요청하지 않도록 한다.
+        if (!settingsLoaded && size == requestedSize && mode == requestedMode) return;
         var screenMode = mode == 0 ? FullScreenMode.Windowed : FullScreenMode.FullScreenWindow;
         if (settingsLoaded) UISound.Play(UISoundId.DisplayAdjust);
         if (Screen.width != size.x || Screen.height != size.y || Screen.fullScreenMode != screenMode)
             Screen.SetResolution(size.x, size.y, screenMode);
 
-        appliedResolutionIndex = index;
-        appliedDisplayMode = mode;
+        requestedSize = size;
+        requestedMode = mode;
         PlayerPrefs.SetInt("ResolutionWidth", size.x);
         PlayerPrefs.SetInt("ResolutionHeight", size.y);
         PlayerPrefs.SetInt("DisplayMode", mode);

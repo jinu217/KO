@@ -1,7 +1,6 @@
-
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
-using System.Collections;
 
 public class FadeManager : MonoBehaviour
 {
@@ -9,66 +8,55 @@ public class FadeManager : MonoBehaviour
     public Image fadeImage;
     public float fadeSpeed = 2f;
 
-    private void Start()
+    private float targetAlpha;
+    private int startFrame;
+
+    private void Awake()
     {
         if (fadeImage == null)
         {
-            Debug.LogError("[FadeManager] FadeImage가 연결되지 않았습니다.");
+            Debug.LogError("[FadeManager] FadeImage가 연결되지 않았습니다.", this);
             return;
         }
 
-        //============== 씬 시작 페이드 인 ==============
-        StartCoroutine(FadeIn());
+        // 씬 로딩에 걸린 시간을 첫 프레임의 페이드 진행 시간으로 사용하지 않는다.
+        fadeImage.gameObject.SetActive(true);
+        SetAlpha(1f);
+        startFrame = Time.frameCount;
     }
 
-    //============== 페이드 인 ==============
-    public IEnumerator FadeIn()
+    private void Update()
     {
-        if (fadeImage == null)
-            yield break;
+        if (!fadeImage || Time.frameCount == startFrame || fadeImage.color.a == targetAlpha)
+            return;
 
-        fadeImage.gameObject.SetActive(true);
-
-        Color color = fadeImage.color;
-        color.a = 1f;
-        fadeImage.color = color;
-
-        while (color.a > 0f)
-        {
-            color.a = Mathf.MoveTowards(
-                color.a, 0f, fadeSpeed * Time.unscaledDeltaTime);
-
-            fadeImage.color = color;
-            yield return null;
-        }
-
-        color.a = 0f;
-        fadeImage.color = color;
-        fadeImage.gameObject.SetActive(false);
+        float dt = Mathf.Min(Time.unscaledDeltaTime, 1f / 30f);
+        float alpha = Mathf.MoveTowards(fadeImage.color.a, targetAlpha, fadeSpeed * dt);
+        SetAlpha(alpha);
+        if (alpha == 0f)
+            fadeImage.gameObject.SetActive(false);
     }
 
-    //============== 페이드 아웃 ==============
-    public IEnumerator FadeOut()
+    private void SetAlpha(float alpha)
     {
-        if (fadeImage == null)
-            yield break;
-
-        fadeImage.gameObject.SetActive(true);
-
         Color color = fadeImage.color;
-        color.a = 0f;
+        color.a = alpha;
         fadeImage.color = color;
+    }
 
-        while (color.a < 1f)
+    public IEnumerator FadeIn() => FadeTo(0f);
+    public IEnumerator FadeOut() => FadeTo(1f);
+
+    private IEnumerator FadeTo(float alpha)
+    {
+        if (!fadeImage) yield break;
+        if (targetAlpha != alpha)
         {
-            color.a = Mathf.MoveTowards(
-                color.a, 1f, fadeSpeed * Time.unscaledDeltaTime);
-
-            fadeImage.color = color;
-            yield return null;
+            targetAlpha = alpha;
+            startFrame = Time.frameCount;
+            fadeImage.gameObject.SetActive(true);
         }
-
-        color.a = 1f;
-        fadeImage.color = color;
+        while (targetAlpha == alpha && fadeImage.color.a != alpha)
+            yield return null;
     }
 }
