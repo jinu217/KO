@@ -1,9 +1,9 @@
 Knight Only — equipment / heartbeat trailer, 2026-11-18
 
-Video: Knight_Only_Trailer.mp4 (60.2 s, 1280 x 720, 30 fps, H.264/AAC)
+Video: Knight_Only_Trailer.mp4 (62.7 s, 1280 x 720, 30 fps, H.264/AAC)
 
 Presentation
-- Four player weapon categories: sword, dagger, blunt, scythe; four actual armor sets.
+- Four player weapon categories: sword, dagger, blunt, scythe; four actual armor sets, followed by a full five-part mechanization build.
 - Mechanization builds from zero through all five actual equipment parts.
 - Captured gameplay HUD shows the organic/mechanical heart transformation.
 - BPM rises from 91 to 205 and recovers to 145; the real screen effects and heartbeat UI are shown, with a magnified crop of that same UI.
@@ -28,3 +28,10 @@ Tools (explicit invocation only)
 - CLI output: -bossMediaOutput <folder>; default Library/BossMedia.
 
 The video was visually checked through representative frames and contact sheets. Output/channel checks do not replace subjective listening on the user's speakers.
+
+Trailer revision — 2026-11-18
+- Title caption: 인간성과 욕망 사이, 기사의 싸움
+- Player capture restores previous equipment corrections before sampling animation, then reapplies the equipment rest angle and position offsets. All captured frames assert the expected angle and configured offsets; sampled audit values are retained.
+- A fifth equipment preview shows all five mechanical equipment parts, including a mechanical sword, with the real 5/5 HUD and screen FX.
+- All nine boss showcases hide the player and assert that no player sprite renderer remains visible. Gameplay scenes are not saved by capture.
+- Re-rendered 62.7-second movie: full decode PASS, 1881 frames. Equipment and final-video contact sheets were visually reviewed.

@@ -142,18 +142,11 @@ public static class BossTrailerCapture
             placement.position=placementHome;
             size=Mathf.Clamp(Mathf.Max(motion.size.y*.76f,motion.size.x/1.777f*.67f),3.4f,8);
             cameraBase=new Vector3(motion.center.x-.3f, motion.center.y+size*.04f,-100);
-            var player=GameObject.FindGameObjectWithTag("Player");var playerAnim=player!=null?player.GetComponentInChildren<Animator>(true):null;
-            AnimationClip playerClip=null;
-            if(playerAnim!=null)playerClip=playerAnim.runtimeAnimatorController.animationClips.FirstOrDefault(c=>c.name.ToLowerInvariant().Contains("idle"));
-            if(player!=null)
-            {
-                player.transform.position=new Vector3(origin.x-3.8f,0,0);
-                if(playerAnim!=null&&playerClip!=null)playerClip.SampleAnimation(playerAnim.gameObject,0);
-                var pf=player.GetComponentsInChildren<SpriteRenderer>(true).Where(r=>r.name.StartsWith("Foot")&&r.sprite!=null).ToArray();
-                var all=player.GetComponentsInChildren<SpriteRenderer>(true).Where(r=>r.sprite!=null).ToArray();
-                if(pf.Length==0)pf=all;
-                if(pf.Length>0)player.transform.position+=Vector3.up*(floorY-pf.Min(r=>BossEffects.VisibleBounds(r).min.y)+.015f);
-            }
+            // Boss-only skill showcase: no player rig, weapon, or attached visual remains.
+            foreach(var player in scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<Transform>(true)).Where(t=>t.CompareTag("Player")).ToArray())
+                player.gameObject.SetActive(false);
+            if(scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<SpriteRenderer>(false)).Any(r=>r.GetComponentInParent<PlayerController>()!=null))
+                throw new Exception("Player renderer remains visible in boss showcase");
             int previousStrike=-1;
             for(int f=0;f<result.frames;f++)
             {
@@ -169,7 +162,6 @@ public static class BossTrailerCapture
                 previousStrike=strike;
                 if(f==0||f==result.frames-1)File.AppendAllText(W+"/boss-direction-audit.tsv",$"{clip.name}\t{f}\t{art.transform.lossyScale.x:F3}\t{art.transform.position.x:F3}\n");
                 foreach(var v in Resources.FindObjectsOfTypeAll<BossSlashSweepVisual>())if(v!=null&&v.gameObject.scene==scene)typeof(BossSlashSweepVisual).GetMethod("LateUpdate",F).Invoke(v,null);
-                if(playerAnim!=null&&playerClip!=null)playerClip.SampleAnimation(playerAnim.gameObject,Mathf.Repeat(time,playerClip.length));
                 cam.orthographicSize=size;cam.transform.position=cameraBase+new Vector3(Mathf.Sin(f/(float)result.frames*Mathf.PI)*.12f,0,0);
                 cam.Render();RenderTexture.active=rt;pixels.ReadPixels(new Rect(0,0,1280,720),0,0);pixels.Apply();RenderTexture.active=null;
                 File.WriteAllBytes(dir+"/"+f.ToString("D4")+".png",pixels.EncodeToPNG());
