@@ -140,7 +140,8 @@ public static class BossTrailerCapture
             // Frame using a short bounds pass over the actual motion, including weapon reach.
             bool found=false;Bounds motion=new Bounds();
             for(int f=0;f<=24;f++)
-            {float t=Mathf.Min(shot.offset+seconds*f/24,clip.length);placement.position=placementHome+Vector3.right*Travel(template,clip,t);clip.SampleAnimation(animator.gameObject,t);foreach(var sr in renderers)if(sr.sprite!=null){var b=BossEffects.VisibleBounds(sr);if(!found){motion=b;found=true;}else motion.Encapsulate(b);}}
+            {float t=Mathf.Min(shot.offset+seconds*f/24,clip.length);placement.position=placementHome+Vector3.right*Travel(template,clip,t);clip.SampleAnimation(animator.gameObject,t);animator.GetComponent<Stage5MainBossPathPreview>()?.SampleForGallery();foreach(var sr in renderers)if(sr.sprite!=null){var b=BossEffects.VisibleBounds(sr);if(!found){motion=b;found=true;}else motion.Encapsulate(b);}}
+            animator.GetComponent<Stage5MainBossPathPreview>()?.EndGalleryPreview();
             placement.position=placementHome;
             size=Mathf.Clamp(Mathf.Max(motion.size.y*.76f,motion.size.x/1.777f*.67f),3.4f,8);
             cameraBase=new Vector3(motion.center.x-.3f, motion.center.y+size*.04f,-100);

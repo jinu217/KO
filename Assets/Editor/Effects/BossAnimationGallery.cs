@@ -228,7 +228,8 @@ public sealed class BossAnimationGallery : EditorWindow
             SceneManager.MoveGameObjectToScene(e.orbitTarget,e.actorRoot.gameObject.scene);
             e.orbitSource=AssetDatabase.LoadAssetAtPath<GameObject>(BossAnimationPreviewAssets.SourcePath(5,true)).GetComponent<BossEffects>();
             float scale=Mathf.Abs(e.actorRoot.lossyScale.x);
-            e.orbitTarget.transform.position=e.actorRoot.position+Vector3.right*3*scale;
+            float facing=Mathf.Sign(e.actorRoot.TransformVector(Vector3.right).x);
+            e.orbitTarget.transform.position=e.actorRoot.position+Vector3.right*(3*scale*facing);
         }
         e.orbit.transform.SetPositionAndRotation(e.actorRoot.position,e.actorRoot.rotation);
         e.orbit.transform.localScale=e.actorRoot.lossyScale;

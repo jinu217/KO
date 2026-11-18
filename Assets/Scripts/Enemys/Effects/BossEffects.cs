@@ -6,6 +6,7 @@ using UnityEngine.Rendering;
 [DisallowMultipleComponent]
 public sealed class BossEffects : MonoBehaviour
 {
+    public const float Main4AttackFXScale = 1.15f;
     public MobEffects.Effect attack = new MobEffects.Effect { flipY = true };
     public MobEffects.Effect shot = new MobEffects.Effect();
     public MobEffects.Effect hit = new MobEffects.Effect();
@@ -704,7 +705,7 @@ public sealed class BossEffects : MonoBehaviour
                     var target=torso.center+new Vector3(facing*(torso.extents.x+.25f*Mathf.Abs(motionAnimator.transform.lossyScale.x)),torso.size.y*.15f,0);
                     shift=target-PunchContactPoint(fist,out _);
                 }
-                instance.FistImpact(fist,shift,skillIndex<0?.02f:0,skillIndex==1 && StepIndex(step)==2);
+                instance.FistImpact(fist,shift,skillIndex<0?.02f:0,skillIndex==1 && StepIndex(step)==2,Main4AttackFXScale);
             }
             if(!fromFist && weaponAnchor!=null)FitWeaponEffect(instance.GetComponent<SpriteRenderer>(),weaponAnchor);
             if(!fromFist && kind==Kind.Thrust && weaponAnchor!=null)instance.FollowWeaponThrust(weaponAnchor,stage==4 && !mainBoss);

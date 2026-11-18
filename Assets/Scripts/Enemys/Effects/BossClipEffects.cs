@@ -241,6 +241,8 @@ public sealed class BossClipEffects : MonoBehaviour
                 sr.transform.position = bounds.center + new Vector3(cue.offset.x * facing, cue.offset.y, 0);
             }
             sr.transform.localScale=new Vector3(sr.transform.localScale.x,sr.transform.localScale.y*(cue.verticalScale>0?cue.verticalScale:1),1);
+            if(combat && source!=null && source.stage==4 && source.mainBoss)
+                sr.transform.localScale*=BossEffects.Main4AttackFXScale;
             if (cue.style == Style.Dash || cue.style == Style.Dust)
                 BossEffects.AlignTrail(sr, position, cueFacing);
             // This contact cue places the original sheet's origin at the floor.

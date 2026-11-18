@@ -77,9 +77,10 @@ public sealed class MobEffectInstance : MonoBehaviour
         AlignToAnchor();
     }
     // One short burst at contact; recovery must not drag the flash back to the guard.
-    Vector3 fistOffset;bool betweenFrontHand;
-    public void FistImpact(SpriteRenderer fist,Vector3 offset=default,float lead=0,bool behindFrontHand=false)
+    Vector3 fistOffset;bool betweenFrontHand;float fistImpactScale=1f;
+    public void FistImpact(SpriteRenderer fist,Vector3 offset=default,float lead=0,bool behindFrontHand=false,float sizeMultiplier=1f)
     {
+        fistImpactScale=Mathf.Max(.01f,sizeMultiplier);
         betweenFrontHand=behindFrontHand;visualLead=lead;fistOffset=offset;FollowFist(fist);
         if(spriteRenderer!=null)spriteRenderer.color=new Color(1f,.24f,.18f,1f);
         followedFist=null;
@@ -114,7 +115,7 @@ public sealed class MobEffectInstance : MonoBehaviour
             Vector3 contact=BossEffects.PunchContactPoint(fist,out var axis);
             float size=Mathf.Max(bounds.size.x,bounds.size.y);
             float cell=Mathf.Max(spriteRenderer.sprite.rect.width,spriteRenderer.sprite.rect.height)/spriteRenderer.sprite.pixelsPerUnit;
-            transform.localScale=Vector3.one*(size*1.65f/Mathf.Max(.001f,cell));
+            transform.localScale=Vector3.one*(size*1.65f*fistImpactScale/Mathf.Max(.001f,cell));
             // MainBoss4's rear hand is the left jab. Lift only the visual, not contact.
             Vector3 lift=fist.name=="Hand_B"?Vector3.up*size*.10f:Vector3.zero;
             transform.SetPositionAndRotation(contact+axis*size*.08f+lift+fistOffset,Quaternion.Euler(0,0,Mathf.Atan2(axis.y,axis.x)*Mathf.Rad2Deg));
