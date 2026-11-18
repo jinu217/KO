@@ -12107,6 +12107,10 @@ MonoBehaviour:
   persistent:
     playTime: 0
     deathCount: 0
+    hasClearedGame: 0
+    lastCompletedEnding: 0
+    lastCompletedHeroineChoice: 0
+    lastCompletedBossChoice: 0
     nextStage: 
     soul: 0
     bonusAttackDamage: 0
@@ -12131,6 +12135,8 @@ MonoBehaviour:
     maxHp: 60
     sp: 100
     bpm: 91
+    exhausted: 0
+    exhaustedElapsed: 0
     inventoryItemIds: 
     weaponItemId: -1
     handItemId: -1
@@ -12160,6 +12166,9 @@ MonoBehaviour:
     currentScene: 
     spawnId: 
     inBossFight: 0
+    defeatedBossIds: []
+    openedChestIds: []
+    chestSeed: -1957340851
     currentBossID: 
     killCount: 0
     midBossKillCount: 0
@@ -23531,7 +23540,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 4452329408209123724, guid: 9966cb117eb4d6740a51f3d8b1a458ad, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -32294,16 +32303,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!1660057539 &9223372036854775807
-SceneRoots:
-  m_ObjectHideFlags: 0
-  m_Roots:
-  - {fileID: 327487249}
-  - {fileID: 986591593}
-  - {fileID: 1769234285}
-  - {fileID: 267145803}
-  - {fileID: 1672903180}
-  - {fileID: 1584302582}
 --- !u!114 &900000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32335,3 +32334,13 @@ MonoBehaviour:
     rotationAmount: 5
     speed: 50
   changeSpeed: 6
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 327487249}
+  - {fileID: 986591593}
+  - {fileID: 1769234285}
+  - {fileID: 267145803}
+  - {fileID: 1672903180}
+  - {fileID: 1584302582}
