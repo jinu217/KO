@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,6 +24,9 @@ public class BossArmorUI : MonoBehaviour
     private Vector2 armor60StartPos;
     private Vector2 armor40StartPos;
 
+    private AudioClip armorBreakSound;
+    private int lastBreakSoundFrame = -1;
+
     private bool armor100Broken;
     private bool armor80Broken;
     private bool armor60Broken;
@@ -31,6 +34,7 @@ public class BossArmorUI : MonoBehaviour
 
     private void Awake()
     {
+        armorBreakSound = Resources.Load<AudioClip>("Audio/Boss/ArmorBreak");
         SaveStartPositions();
     }
 
@@ -81,7 +85,7 @@ public class BossArmorUI : MonoBehaviour
     }
 
     // 현재 HP 비율을 기준으로 갑옷 파괴 확인
-    public void UpdateArmor(float hpPercent)
+    public void UpdateArmor(float hpPercent, bool playSound = true)
     {
         // HP 80% 이하
         // 첫 번째 갑옷 제거
@@ -90,7 +94,7 @@ public class BossArmorUI : MonoBehaviour
             armor100Broken = true;
 
             if (armor100 != null)
-                StartCoroutine(BreakArmor(armor100));
+                StartCoroutine(BreakArmor(armor100, playSound));
         }
 
         // HP 60% 이하
@@ -100,7 +104,7 @@ public class BossArmorUI : MonoBehaviour
             armor80Broken = true;
 
             if (armor80 != null)
-                StartCoroutine(BreakArmor(armor80));
+                StartCoroutine(BreakArmor(armor80, playSound));
         }
 
         // HP 40% 이하
@@ -110,7 +114,7 @@ public class BossArmorUI : MonoBehaviour
             armor60Broken = true;
 
             if (armor60 != null)
-                StartCoroutine(BreakArmor(armor60));
+                StartCoroutine(BreakArmor(armor60, playSound));
         }
 
         // HP 20% 이하
@@ -120,11 +124,11 @@ public class BossArmorUI : MonoBehaviour
             armor40Broken = true;
 
             if (armor40 != null)
-                StartCoroutine(BreakArmor(armor40));
+                StartCoroutine(BreakArmor(armor40, playSound));
         }
     }
 
-    private IEnumerator BreakArmor(RectTransform armor)
+    private IEnumerator BreakArmor(RectTransform armor, bool playSound)
     {
         Vector2 startPos = armor.anchoredPosition;
 
@@ -152,6 +156,13 @@ public class BossArmorUI : MonoBehaviour
 
         // 흔들림 종료
         armor.anchoredPosition = startPos;
+
+        // 여러 조각이 한 타격으로 동시에 떨어져도 한 번만 들린다.
+        if (playSound && lastBreakSoundFrame != Time.frameCount)
+        {
+            lastBreakSoundFrame = Time.frameCount;
+            AudioManager.Instance?.PlaySFX(armorBreakSound, 1f);
+        }
 
         // 2. 갑옷 떨어짐
         timer = 0f;
