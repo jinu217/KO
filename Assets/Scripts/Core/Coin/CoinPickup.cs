@@ -123,16 +123,28 @@ public class CoinPickup : MonoBehaviour
 
     //============== 바닥 반동 (물리 머티리얼을 코드로 적용) ==============
 
+    // 코드로 만든 머티리얼은 직접 해제해야 누적되지 않는다.
+    private PhysicsMaterial2D runtimeMaterial;
+
     private void ApplyPhysicsMaterial()
     {
-        PhysicsMaterial2D material = new PhysicsMaterial2D("CoinMaterial")
+        if (runtimeMaterial == null)
         {
-            bounciness = bounciness,
-            friction = friction
-        };
+            runtimeMaterial = new PhysicsMaterial2D("CoinMaterial")
+            {
+                bounciness = bounciness,
+                friction = friction
+            };
+        }
 
         for (int i = 0; i < solidColliders.Length; i++)
-            solidColliders[i].sharedMaterial = material;
+            solidColliders[i].sharedMaterial = runtimeMaterial;
+    }
+
+    private void OnDestroy()
+    {
+        if (runtimeMaterial != null)
+            Destroy(runtimeMaterial);
     }
 
     //============== 플레이어/몹과의 물리 충돌 무시 ==============

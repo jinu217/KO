@@ -167,6 +167,13 @@ public class MidBossController : MonoBehaviour, IDamageable, IBossSkillContext
             return;
         }
 
+        // 이번 회차에 이미 처치한 보스면 다시 등장시키지 않는다 (상점 저장 후 이어하기로 재처치 방지)
+        if (IsDefeatedThisRun())
+        {
+            RestoreDefeatedState();
+            return;
+        }
+
         currentHp = data.maxHp;
         GameObject player = GameObject.FindWithTag("Player");
         if (player != null)
@@ -536,7 +543,41 @@ public class MidBossController : MonoBehaviour, IDamageable, IBossSkillContext
         // 사망 후 대화
         yield return BeforeDeactivateAfterDeath();
 
+        // 처치 후 대화까지 끝난 시점에 처치 기록을 남긴다.
+        RecordDefeatedThisRun();
+
         // Retain the original event order: deactivate first, then notify room clear/rewards.
+        gameObject.SetActive(false);
+        Defeated?.Invoke();
+    }
+
+    //============== 회차 내 처치 기록 ==============
+    private string DefeatId => gameObject.scene.name + "/" + name;
+
+    private bool IsDefeatedThisRun()
+    {
+        var ids = SaveData.Instance != null ? SaveData.Instance.run?.defeatedBossIds : null;
+        return ids != null && ids.Contains(DefeatId);
+    }
+
+    private void RecordDefeatedThisRun()
+    {
+        if (SaveData.Instance == null || SaveData.Instance.run == null)
+            return;
+
+        SaveData.Instance.run.defeatedBossIds ??= new System.Collections.Generic.List<string>();
+        if (!SaveData.Instance.run.defeatedBossIds.Contains(DefeatId))
+            SaveData.Instance.run.defeatedBossIds.Add(DefeatId);
+    }
+
+    // 보상·처치 수 기록 없이 처치된 상태로만 만든다 (문/방 클리어 판정은 정상 처리됨)
+    private void RestoreDefeatedState()
+    {
+        isDead = true;
+        currentHp = 0f;
+        isChasing = false;
+        isAttacking = false;
+        currentSkillIndex = -1;
         gameObject.SetActive(false);
         Defeated?.Invoke();
     }

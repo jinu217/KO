@@ -10,6 +10,7 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
     PlayerStatus player;
     EquipmentManager equipment;
     EquipmentTestRoom testRoom;
+    bool testRoomSearched;
     Camera pulseCamera, renderingCamera;
     MachineNoisePostProcess distortion;
     float savedSize, savedFov;
@@ -85,7 +86,7 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
     }
     void SceneChanged(Scene oldScene, Scene newScene)
     {
-        RestoreProjection(); zoomAmount = 0; pulseCamera = null; testRoom = null;
+        RestoreProjection(); zoomAmount = 0; pulseCamera = null; testRoom = null; testRoomSearched = false;
         StopDistortion();
         player = null; equipment = null; inventory = null;
         nextFind = 0; machineAmount = redAmount = tension = phase = zoomPhase = 0;
@@ -113,7 +114,12 @@ public sealed class PlayerStressScreenFX : MonoBehaviour
         if (Time.unscaledTime >= nextFind)
         {
             nextFind = Time.unscaledTime + .5f;
-            if (testRoom == null) testRoom = FindFirstObjectByType<EquipmentTestRoom>();
+            // 테스트룸은 테스트 씬에만 있으므로 씬마다 한 번만 찾는다.
+            if (testRoom == null && !testRoomSearched)
+            {
+                testRoom = FindFirstObjectByType<EquipmentTestRoom>();
+                testRoomSearched = true;
+            }
             if (testRoom == null && (player == null || !player.isActiveAndEnabled))
             {
                 player = FindFirstObjectByType<PlayerStatus>();

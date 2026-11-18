@@ -173,6 +173,19 @@ public class Inventory : MonoBehaviour
 
     //============== 아이템 제거 ==============
 
+    // 장착 실패 시 아이템을 원래 위치로 되돌릴 때 사용
+    public void InsertItem(int index, ItemData item)
+    {
+        if (item == null || !HasSpace)
+            return;
+
+        items.Insert(Mathf.Clamp(index, 0, items.Count), new InventorySlot(item, 1));
+
+        SyncToSaveData();
+
+        onInventoryChanged?.Invoke();
+    }
+
     public void RemoveItem(int index)
     {
         if (index < 0 || index >= items.Count)

@@ -332,12 +332,18 @@ public abstract class NPCShopBase : MonoBehaviour
         return false;
     }
 
-    protected void SaveRuntimeState()
+    // 저장 성공 여부를 반환한다. 저장 슬롯이 없는 테스트 실행은 저장할 대상이 없으므로 성공으로 본다.
+    protected bool SaveRuntimeState()
     {
         RuntimeState?.Capture();
 
-        if (SaveManager.Instance != null && SaveData.Instance != null && SaveData.Instance.currentSlot > 0)
-            SaveManager.Instance.Save(SaveData.Instance.currentSlot);
+        if (SaveManager.Instance == null || SaveData.Instance == null || SaveData.Instance.currentSlot <= 0)
+            return true;
+
+        bool saved = SaveManager.Instance.Save(SaveData.Instance.currentSlot);
+        if (!saved)
+            Debug.LogError($"[{name}] 구매 후 저장에 실패했습니다. 재실행하면 이번 구매가 되돌아갈 수 있습니다.", this);
+        return saved;
     }
 
     protected void SetFeedback(string message)

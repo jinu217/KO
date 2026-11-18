@@ -3,6 +3,8 @@ using UnityEngine;
 public class EndingManager : MonoBehaviour
 {
     //============== 테스트용 (에디터 전용) ==============
+    // 아래 값은 에디터에서만 쓰여 빌드에서는 CS0414 경고가 나므로 경고를 끈다.
+#pragma warning disable 0414
     [Header("테스트용 (에디터에서만 적용)")]
     [Tooltip("-1이면 실제 장비 개수 사용. 0~5로 두면 그 개수로 동작")]
     [SerializeField, Range(-1, 5)] private int debugMachineCount = -1;
@@ -12,6 +14,7 @@ public class EndingManager : MonoBehaviour
 
     [Tooltip("useDebugHeroineChoice가 켜져 있을 때 강제로 기록할 히로인 선택")]
     [SerializeField] private HeroineEndingChoice debugHeroineChoice = HeroineEndingChoice.Alive;
+#pragma warning restore 0414
 
     //============== 선택지 제한 종류 ==============
     public enum ChoiceRestriction

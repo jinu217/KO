@@ -289,15 +289,19 @@ public class InventoryDisplay : MonoBehaviour
             }
         }
 
-        // 장비 장착
+        // 장착할 아이템을 먼저 빼서 자리를 만든다.
+        // 인벤토리가 가득 차 있어도 기존 장비가 그 자리로 들어가므로 교체 중 장비가 사라지지 않는다.
+        inventory.RemoveItem(index);
+
+        // 장비 장착 (실패하면 원래 자리로 되돌림)
         if (!inventory.EquipItem(item))
+        {
+            inventory.InsertItem(index, item);
             return;
+        }
 
         if (item.rarity == ItemRarity.Mechanization)
             UISound.Play(UISoundId.MechanizedEquip);
-
-        // 장착에 사용한 인벤토리 아이템 제거
-        inventory.RemoveItem(index);
     }
 
     public void HideMechanizationWarning()
