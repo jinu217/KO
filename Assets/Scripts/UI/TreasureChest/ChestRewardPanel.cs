@@ -70,6 +70,7 @@ public class ChestRewardPanel : MonoBehaviour
     private int selectedIndex = -1;
     private float lastMoveTime;
     private bool isInitialized;
+    private bool rewardClaimed;
 
     // 현재 rewardPanel이 활성화 상태인지 여부
     public bool IsOpen => rewardPanel != null && rewardPanel.activeSelf;
@@ -129,6 +130,7 @@ public class ChestRewardPanel : MonoBehaviour
     {
         InitializeIfNeeded();
 
+        rewardClaimed = false;
         currentRewards = rewards;
         currentChest = ownerChest;
         inventoryUI = targetInventory;
@@ -397,7 +399,7 @@ public class ChestRewardPanel : MonoBehaviour
     // 선택된 아이템을 인벤토리에 추가하고 보상 지급 완료 처리
     private void OnSelectReward(int index)
     {
-        if (currentRewards == null || index < 0 || index >= currentRewards.Count) return;
+        if (rewardClaimed || currentRewards == null || index < 0 || index >= currentRewards.Count) return;
 
         ItemData selected = currentRewards[index];
         if (selected == null) return;
@@ -411,6 +413,8 @@ public class ChestRewardPanel : MonoBehaviour
         bool added = inventoryUI.TryAddItemToInventory(selected);
         if (!added) return;
 
+        // hideAfterClaim may keep the panel visible; a reward is still granted only once.
+        rewardClaimed = true;
         UISound.Play(UISoundId.ItemPickup);
 
         Debug.Log($"보물상자 보상 선택: {selected.itemName}");

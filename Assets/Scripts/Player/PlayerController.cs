@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -567,6 +567,9 @@ public class PlayerController : MonoBehaviour, IDamageable
     [Range(0f, 1f)] public float hitStopTimeScale = 0.05f;
 
     private bool isHitStopRunning;
+    private int hitStopVersion;
+    private float hitStopPreviousScale;
+    private float hitStopPreviousFixed;
 
     [Header("피격 보정")]
     [Tooltip("피격 직후 추가 피해를 무시하는 무적 시간")]
@@ -610,6 +613,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         StopMeditating(true);
         RestoreEnemyCollision();
+        RestoreHitStop();
     }
 
     // -------------------- 범위 시각화 --------------------
@@ -1760,20 +1764,30 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (isHitStopRunning) yield break;
         if (Time.timeScale <= 0f) yield break;
 
+        int version = ++hitStopVersion;
         isHitStopRunning = true;
-
-        float prevScale = Time.timeScale;
-        float prevFixed = Time.fixedDeltaTime;
+        hitStopPreviousScale = Time.timeScale;
+        hitStopPreviousFixed = Time.fixedDeltaTime;
 
         Time.timeScale = hitStopTimeScale;
         Time.fixedDeltaTime = 0.02f * Time.timeScale;
 
         yield return new WaitForSecondsRealtime(hitStopDuration);
 
-        // 히트 스탑 중 인벤토리/상자/일시정지가 timeScale을 바꿨다면 그 값을 덮어쓰지 않는다.
+        if (version == hitStopVersion)
+            RestoreHitStop();
+    }
+
+    // A scene unload or disabled player can stop the coroutine before it restores global time.
+    // Release only the values owned by this hit stop, preserving a menu's pause or another effect.
+    private void RestoreHitStop()
+    {
+        if (!isHitStopRunning) return;
+        ++hitStopVersion;
         if (Mathf.Approximately(Time.timeScale, hitStopTimeScale))
-            Time.timeScale = prevScale;
-        Time.fixedDeltaTime = prevFixed;
+            Time.timeScale = hitStopPreviousScale;
+        if (Mathf.Approximately(Time.fixedDeltaTime, 0.02f * hitStopTimeScale))
+            Time.fixedDeltaTime = hitStopPreviousFixed;
         isHitStopRunning = false;
     }
 

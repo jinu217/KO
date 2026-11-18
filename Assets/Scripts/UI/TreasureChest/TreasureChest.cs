@@ -116,6 +116,8 @@ public class TreasureChest : MonoBehaviour
     // 보상 아이템을 롤한 뒤 ChestRewardUI를 열어 선택 대기 상태로 전환
     private void Interact()
     {
+        // One interaction may open only one chest, including when nearby ranges overlap.
+        if (ChestRewardPanel.IsAnyOpen || LastInteractFrame == Time.frameCount) return;
         LastInteractFrame = Time.frameCount;
 
         if (rewardUI == null)
@@ -195,6 +197,8 @@ public class TreasureChest : MonoBehaviour
     // 보상을 받은 상자만 보상 창이 닫힐 때 열린 이미지로 변경
     public void NotifyRewardPanelClosed()
     {
+        // The confirmation key that closed this reward must not open another chest this frame.
+        LastInteractFrame = Time.frameCount;
         if (!isOpened || openedSprite == null) return;
 
         if (chestRenderer == null)
