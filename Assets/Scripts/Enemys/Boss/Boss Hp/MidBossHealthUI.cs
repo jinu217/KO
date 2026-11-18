@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
@@ -145,7 +145,7 @@ public class MidBossHealthUI : MonoBehaviour
         if (armorUI != null)
         {
             armorUI.ResetArmor();
-            armorUI.UpdateArmor(hpPercent);
+            armorUI.UpdateArmor(hpPercent, playSound: false);
         }
     }
 
