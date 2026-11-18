@@ -236,17 +236,14 @@ public class SettingController : MonoBehaviour
         {
             case 0:
                 masterSlider.value = Adjust(masterSlider.value, dir);
-                settingManager.SetMaster(masterSlider.value);
                 break;
 
             case 1:
                 bgmSlider.value = Adjust(bgmSlider.value, dir);
-                settingManager.SetBGM(bgmSlider.value);
                 break;
 
             case 2:
                 sfxSlider.value = Adjust(sfxSlider.value, dir);
-                settingManager.SetSFX(sfxSlider.value);
                 break;
         }
     }

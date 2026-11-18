@@ -47,6 +47,21 @@ public class SettingManager : MonoBehaviour
     // INIT
     //====================================================
 
+    // Keep pointer dragging and keyboard navigation on the same volume path.
+    void OnEnable()
+    {
+        if (masterSlider != null) masterSlider.onValueChanged.AddListener(SetMaster);
+        if (bgmSlider != null) bgmSlider.onValueChanged.AddListener(SetBGM);
+        if (sfxSlider != null) sfxSlider.onValueChanged.AddListener(SetSFX);
+    }
+
+    void OnDisable()
+    {
+        if (masterSlider != null) masterSlider.onValueChanged.RemoveListener(SetMaster);
+        if (bgmSlider != null) bgmSlider.onValueChanged.RemoveListener(SetBGM);
+        if (sfxSlider != null) sfxSlider.onValueChanged.RemoveListener(SetSFX);
+    }
+
     void Start()
     {
         InitializeResolution();
