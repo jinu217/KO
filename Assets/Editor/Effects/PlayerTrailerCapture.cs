@@ -36,7 +36,7 @@ public static class PlayerTrailerCapture
         foreach(var b in UnityEngine.Object.FindObjectsByType<MidBossController>(FindObjectsInactive.Include,FindObjectsSortMode.None))b.gameObject.SetActive(false);
         EditorSettings.enterPlayModeOptionsEnabled=true;EditorSettings.enterPlayModeOptions=EnterPlayModeOptions.DisableDomainReload;
         launched=EditorApplication.timeSinceStartup;Application.logMessageReceived+=Log;EditorApplication.update+=Update;
-        Directory.CreateDirectory(W);File.WriteAllText(W+"/equipment-pose-audit.tsv","part\tframe\tweapon\tbeforeAngle\texpectedRestAngle\tafterAngle\tmaxPositionError\tmachineParts\n");File.WriteAllText(W+"/player-ui-audit.tsv","part\tframe\tbpm\tmachine\tvisibleMachineUI\tred\tnoise\n");
+        Directory.CreateDirectory(W);File.WriteAllText(W+"/meditation-audit.tsv","frame\ttime\tclip\tbpm\tmeditating\n");File.WriteAllText(W+"/equipment-pose-audit.tsv","part\tframe\tweapon\tbeforeAngle\texpectedRestAngle\tafterAngle\tmaxPositionError\tmachineParts\n");File.WriteAllText(W+"/player-ui-audit.tsv","part\tframe\tbpm\tmachine\tvisibleMachineUI\tred\tnoise\n");
         EditorApplication.isPlaying=true;
     }
     static void Log(string msg,string stack,LogType type)
@@ -70,7 +70,7 @@ public static class PlayerTrailerCapture
         stress=UnityEngine.Object.FindFirstObjectByType<PlayerStressScreenFX>();if(stress==null)throw new Exception("Missing actual screen FX");
         stress.preview=true;
         for(int i=0;i<4;i++)manifest.parts.Add(new Part{name="gear"+i.ToString("D2"),label=names[i],frames=69,seconds=2.3f,weapon=weapons[i],machineCount=i==3?5:0});
-        manifest.parts.Add(new Part{name="bpm",label="BPM",frames=105,seconds=3.5f});
+        manifest.parts.Add(new Part{name="bpm",label="BPM",frames=150,seconds=5f});
         Time.captureFramerate=30;Time.timeScale=1;warmup=15;
     }
     static void EquipBase(int index)
@@ -83,10 +83,10 @@ public static class PlayerTrailerCapture
     }
     static void EquipMachine(int count, InventoryWeaponType weaponType)
     {
-        var set=sets.First(s=>s.name.StartsWith("3기사")&&s.items.Count(i=>i!=null&&i.rarity==ItemRarity.Mechanization)==4);
+        var set=sets.First(s=>s.name.StartsWith("4기사")&&s.items.Count(i=>i!=null&&i.rarity==ItemRarity.Mechanization)==4);
         var types=new[]{EquipmentType.Head,EquipmentType.Body,EquipmentType.Hand,EquipmentType.Foot,EquipmentType.Weapon};
         var machineItems=types.Select(type=>type==EquipmentType.Weapon
-            ?items.First(i=>i!=null&&i.equipType==type&&i.rarity==ItemRarity.Mechanization&&i.weaponType==weaponType&&i.previewSprite!=null)
+            ?items.First(i=>i!=null&&i.equipType==type&&i.rarity==ItemRarity.Mechanization&&i.weaponType==weaponType&&i.itemName=="제로 커터 기계낫"&&i.previewSprite!=null)
             :set.items.First(i=>i!=null&&i.equipType==type)).ToArray();
         for(int i=0;i<count;i++)appearance.Equip(machineItems[i]);
         if(count==5)controller.currentWeapon=WeaponType.Scythe;
@@ -121,7 +121,8 @@ public static class PlayerTrailerCapture
         part++;frame=0;if(part>=manifest.parts.Count){Finish();return;}
         EquipBase(part<4?part:0);if(manifest.parts[part].machineCount==5)EquipMachine(5,InventoryWeaponType.Scythe);Directory.CreateDirectory(W+"/player/"+manifest.parts[part].name);
         foreach(string field in new[]{"machineAmount","redAmount","tension","zoomAmount"})typeof(PlayerStressScreenFX).GetField(field,F)?.SetValue(stress,0f);
-        stress.previewMachineCount=0;stress.previewBpm=manifest.parts[part].name=="bpm"?91:105;Call(stress,"Update");
+        status.isMeditating=false;if(manifest.parts[part].name=="bpm"){status.currentBpm=190;status.bpmLocked=false;}
+        stress.previewMachineCount=0;stress.previewBpm=manifest.parts[part].name=="bpm"?190:105;Call(stress,"Update");
         if(combat!=null)combat.PreviewAttack(WeaponType.Sword,Vector2.zero,1,-1);
     }
     static void Update()
@@ -136,15 +137,27 @@ public static class PlayerTrailerCapture
             if(warmup>0){warmup--;return;}
             if(part<0){Begin();return;}if(part>=manifest.parts.Count)return;
             var shot=manifest.parts[part];float t=frame/30f;int count=shot.machineCount;float bpm=105;
-            if(shot.name=="bpm")bpm=Mathf.Lerp(105,190,Mathf.Clamp01(t/2.4f));
+            if(shot.name=="bpm")
+            {
+                status.isMeditating=t>=1.1f&&t<4.3f;
+                bpm=status.currentBpm; // Real PlayerStatus decay and meditation, not a fabricated numeric ramp.
+            }
             typeof(EndingManager).GetField("debugMachineCount",F).SetValue(EndingManager.Instance,count);
-            status.currentBpm=bpm;status.bpmLocked=true;status.bpmLockTimer=9999;
+            status.currentBpm=bpm;status.bpmLocked=shot.name!="bpm";status.bpmLockTimer=9999;
             stress.previewMachineCount=count;stress.previewBpm=bpm;
             controller.transform.position=home;
             var idle=clips.First(c=>c.name=="Player_Idle");AnimationClip clip=idle;float poseTime=Mathf.Repeat(t,idle.length);
             if(shot.name.StartsWith("gear")&&t>=.35f&&t<1.85f)
             {clip=clips.First(c=>c.name==PlayerController.WeaponAttackClipName(controller.currentWeapon));poseTime=Mathf.Min(t-.35f,clip.length);}
+            if(shot.name=="bpm"&&t>=1.1f&&t<4.58f)
+            {
+                string name=t<1.7f?"Start":t<4.3f?"Loop":"End";
+                clip=AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Animations/1/Player/Player_Meditation"+name+".anim");
+                if(clip==null)throw new Exception("Missing original meditation clip: "+name);
+                poseTime=t<1.7f?t-1.1f:t<4.3f?Mathf.Repeat(t-1.7f,clip.length):Mathf.Min(t-4.3f,clip.length);
+            }
             SamplePose(clip,poseTime);
+            if(shot.name=="bpm"&&frame%15==0)File.AppendAllText(W+"/meditation-audit.tsv",$"{frame}\t{t:F3}\t{clip.name}\t{status.currentBpm:F3}\t{status.isMeditating}\n");
             if(shot.name.StartsWith("gear")&&clip!=idle&&combat!=null)combat.PreviewAttack(controller.currentWeapon,controller.transform.position,1,poseTime);
             else if(combat!=null)combat.PreviewAttack(WeaponType.Sword,Vector2.zero,1,-1);
             Call(ui,"UpdateUI");

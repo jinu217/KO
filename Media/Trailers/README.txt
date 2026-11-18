@@ -1,19 +1,18 @@
 Knight Only — trailer revision, 2026-11-18
 
-Video: Knight_Only_Trailer.mp4 (49.5 seconds, 1280 x 720, 30 fps, H.264/AAC)
-Caption: 인간성과 욕망 사이, 기사의 싸움
+Video: Knight_Only_Trailer.mp4 (51 seconds, 1280 x 720, 30 fps, H.264/AAC)
+Main caption: 인간성과 욕망 사이, 기사의 싸움
 
-- Equipment flow: sword, dagger, blunt, scythe. The scythe build wears all five mechanical equipment parts, including a mechanical scythe. No separate mechanization build or progression segment remains.
-- BPM explanation lasts 3.5 seconds. The captured gameplay heart UI visibly beats while BPM increases from 105 to 190; the short caption explains that the heart beats faster as BPM rises. Heartbeat sound events use the captured game AudioSource timings.
-- Equipment capture restores prior offsets before animation sampling and reapplies the real weapon rest angles and configured equipment offsets afterward. Assertions run on every captured frame; equipment-pose-audit.tsv stores representative samples.
-- Nine boss showcases hide the player. Bosses face left, keep authored forward movement, and clamp clips at their end without looping back to preparation.
-- Actual project maps, sprites, clips, selected SFX and stage-5 boss music. These are staged showcases, not an unassisted gameplay recording.
+- Equipment flow: sword, dagger, blunt, scythe. The scythe build wears the four 4기사의 욕망 armour parts with 제로 커터 기계낫. Its caption is 기사 장비 장착.
+- No separate mechanization progression or build segment.
+- The five-second BPM scene first shows a fast heartbeat, then the original meditation start, loop, and end animations. Caption: bpm을 조절하며 전투하기. No numeric BPM overlay.
+- BPM recovery uses actual PlayerStatus decay, delay/ramp and meditation processing; the heartbeat UI and heartbeat audio react to those game values. During the scene BPM falls from about 190 to below 168. No new meditation sound is added.
+- Equipment capture uses restore -> authored animation -> equipment rest angle/position offsets. Assertions check all captured frames. Equipment selection and representative pose values are retained in Validation.
+- All nine boss showcases hide the player, face left, and preserve authored forward travel. Main boss 3 skill2 includes the reviewed deeper thrust, forward-leaning rush and smooth landing. The trailer uses the same eased travel profile as runtime.
+- Actual project maps, art, motion clips, selected effects/sounds and stage-5 boss music. Staged showcases, not an unassisted gameplay recording.
 
 Validation
-- Player capture PASS; weapon angles and equipment offsets verified, scythe build has five mechanical parts.
-- Full video decode PASS: 1485 frames / 49.5 seconds. Representative final frames and equipment contact sheets visually reviewed.
-- Existing runtime integration results remain in Validation: 50/50 ordinary boss attacks/skills; the original editor retry and earlier scene/FX audits are documented there. Those checks are separate from this video edit.
-- Captures use a disposable Unity project. Gameplay scenes, inventory and save files are not saved or modified by capture.
-- All editor tools are explicitly invoked, with no automatic startup execution.
-
-Main boss 3 skill2 now uses the revised drawn-back thrust, forward-leaning rush and whole-body landing. Its runtime and trailer movement share the same eased travel profile. Targeted actual-controller checks passed 2/2; see Documentation/Validation/MainBoss3Skill2_20261118. The complete updated movie decoded successfully (1485 frames).
+- Player capture PASS, exact requested scythe and armour set confirmed.
+- Main boss 3 skill2 end pose matches Idle start across all 17 animated bones: zero position, rotation and scale difference. See Documentation/Validation/MainBoss3Skill2_20261118/end-transition.txt. Its targeted actual-controller skill2/skill3 checks previously passed 2/2 and are retained there.
+- Complete movie decode PASS: 1530 frames / 51 seconds. Final equipment, meditation, heartbeat and boss frames visually inspected.
+- Tools run only on explicit invocation in a disposable Unity project. Capture does not save gameplay scenes, inventory or save data.
