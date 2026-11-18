@@ -26,7 +26,6 @@ public class AudioManager : MonoBehaviour
     private AudioClip bossDoorClip;
     private readonly AudioClip[] worldClips = new AudioClip[System.Enum.GetValues(typeof(WorldSoundId)).Length];
     private readonly AudioClip[] combatClips = new AudioClip[5];
-    private readonly AudioClip[,,] impactClips = new AudioClip[5, 2, 3];
     private readonly AudioClip[,] swingClips = new AudioClip[4, 3];
     private readonly int[] swingVariants = new int[4];
     private float lastSwingTime = -100f;
@@ -114,11 +113,6 @@ public class AudioManager : MonoBehaviour
                  i == (int)CombatSoundId.Critical ? "Critical_A" :
                  i == (int)CombatSoundId.PlayerDeath ? "PlayerDeath_Original" :
                  i == (int)CombatSoundId.PlayerHurt ? "PlayerHurt_TrapOriginal" : ((CombatSoundId)i).ToString()));
-        for (int stage = 0; stage < 5; stage++)
-            for (int type = 0; type < 2; type++)
-                for (int variant = 0; variant < 3; variant++)
-                    impactClips[stage, type, variant] = Resources.Load<AudioClip>(
-                        $"Audio/Combat/Impacts/Stage{stage + 1}_{(type == 0 ? "Hit" : "Critical")}_{variant + 1:00}");
         string[] weapons = { "Sword", "Blunt", "Spear", "Scythe" };
         for (int weapon = 0; weapon < weapons.Length; weapon++)
             for (int variant = 0; variant < 3; variant++)
