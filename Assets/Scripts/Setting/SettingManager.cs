@@ -94,12 +94,14 @@ public class SettingManager : MonoBehaviour
             }
         }
 
-        resolutions = validResolutions.ToArray();
-
         resolutionDropdown.ClearOptions();
 
+        // 해상도 목록은 낮은 → 높은 순서. 현재 해상도가 목록에 없으면 가장 높은 해상도를 기본값으로 쓴다.
+        validResolutions.Sort((a, b) => a.width != b.width ? a.width.CompareTo(b.width) : a.height.CompareTo(b.height));
+        resolutions = validResolutions.ToArray();
+
         List<string> options = new List<string>();
-        int currentIndex = 0;
+        int currentIndex = Mathf.Max(0, resolutions.Length - 1);
 
         for (int i = 0; i < resolutions.Length; i++)
         {

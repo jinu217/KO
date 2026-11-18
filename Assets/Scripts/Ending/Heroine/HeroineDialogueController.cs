@@ -1699,7 +1699,11 @@ public class HeroineDialogueController : MonoBehaviour
     private void LockPlayer()
     {
         if (playerController != null)
+        {
             playerController.PauseKeyboardControl();
+            // 플레이어 물리 갱신이 중력을 기본값으로 되돌리지 않게 고정한다
+            playerController.SetDialoguePhysicsLocked(true);
+        }
 
         if (playerBody != null)
         {
@@ -1726,7 +1730,10 @@ public class HeroineDialogueController : MonoBehaviour
         playerGravityCached = false;
 
         if (playerController != null)
+        {
+            playerController.SetDialoguePhysicsLocked(false);
             playerController.ResumeKeyboardControl();
+        }
     }
 
     //============== HUD 숨김/복구 ==============

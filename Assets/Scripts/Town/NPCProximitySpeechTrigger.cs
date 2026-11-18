@@ -302,8 +302,13 @@ public class NPCProximitySpeechTrigger : MonoBehaviour
             saveBeforeSceneLoad,
             autoMoveSpeed);
 
+        // 게임 시간 기준으로 기다린다 (일시정지 중에는 시간이 흐르지 않고, 재개 후 이어서 진행)
         if (autoMoveDuration > 0f)
-            yield return new WaitForSecondsRealtime(autoMoveDuration);
+            yield return new WaitForSeconds(autoMoveDuration);
+
+        // 대기가 끝난 순간 일시정지 중이면 재개할 때까지 전환을 미룬다
+        while (Time.timeScale <= 0f || ShopInteractionState.IsPauseMenuOpen)
+            yield return null;
 
         if (!transitionManager.TryLoadPendingTransition(player))
         {

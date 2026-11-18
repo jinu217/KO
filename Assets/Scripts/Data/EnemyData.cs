@@ -6,6 +6,10 @@ public enum EnemySwingSound { None, Sword, Dagger, Blunt }
 [CreateAssetMenu(fileName = "NewEnemyData", menuName = "ScriptableObjects/EnemyData")]
 public class EnemyData : ScriptableObject
 {
+    [Header("분류")]
+    [Tooltip("엘리트 몬스터면 켠다 (처치 기록·소울 보상이 엘리트 기준으로 계산됨)")]
+    public bool isElite;
+
     [Header("공격 효과음")]
     public EnemySwingSound swingSound;
     [Header("기본 스탯")]

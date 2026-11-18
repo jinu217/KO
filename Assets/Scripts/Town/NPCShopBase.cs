@@ -103,7 +103,7 @@ public abstract class NPCShopBase : MonoBehaviour
             return;
 
         bool visible = playerColliderCount > 0 && playerInput != null &&
-            activeShop == null && !IsPlayerInventoryOpen();
+            activeShop == null && !IsPlayerInventoryOpen() && !TutorialBookUI.IsAnyOpen;
         interactionPrompt.gameObject.SetActive(visible);
         if (!visible)
             return;
@@ -137,6 +137,10 @@ public abstract class NPCShopBase : MonoBehaviour
                 return;
 
             if (ShopInteractionState.BlockShopThisFrame)
+                return;
+
+            // 튜토리얼북·상자 보상 창이 열려 있으면 상점을 열지 않는다 (창 겹침/입력 중복 방지)
+            if (TutorialBookUI.IsAnyOpen || ChestRewardPanel.IsAnyOpen)
                 return;
 
             if (activeShop == null && Pressed(interactAction))

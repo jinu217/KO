@@ -336,8 +336,8 @@ public abstract class EnemyController : MonoBehaviour, IDamageable
     //============== 엘리트 몬스터 판별 ==============
     protected virtual bool IsEliteMonster()
     {
-        // 엘리트 몬스터를 구분하는 기준을 확인한 뒤 구현
-        return false;
+        // EnemyData의 엘리트 표시로 구분한다 (엘리트 프리팹은 전용 데이터 에셋을 사용)
+        return data != null && data.isElite;
     }
 
     private System.Collections.IEnumerator FinishDeath(AnimationClip clip, string state)

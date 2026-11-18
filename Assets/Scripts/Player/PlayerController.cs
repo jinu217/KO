@@ -813,7 +813,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         }
 
         // 가변 점프 높이(버튼 유지 시 상승 보정) + 강화 하강 중력
-        if (!isDashing)
+        if (!isDashing && !dialoguePhysicsLocked)
         {
             if (isDownJumping && isEmpoweredDownJump)
             {
@@ -1082,8 +1082,13 @@ public class PlayerController : MonoBehaviour, IDamageable
         availableDashCount--;
         canDash = availableDashCount > 0;
 
+        // 대시 비용으로 탈진하면 대시는 취소되지만, 차감한 횟수는 쿨다운 뒤 돌려준다.
+        // (재충전은 대시가 끝날 때만 시작되므로 여기서 시작하지 않으면 횟수가 영구히 사라진다)
         if (!playerStatus.CanAttackOrDash)
+        {
+            StartCoroutine(RestoreDashCharge());
             return;
+        }
 
         dashRoutine = StartCoroutine(DashAction()); // 실제 이동
     }
@@ -1449,6 +1454,20 @@ public class PlayerController : MonoBehaviour, IDamageable
             StopCoroutine(meditatingRoutine);
             meditatingRoutine = null;
         }
+    }
+
+    // 보스/히로인 대화 중에는 물리 갱신이 중력을 되돌리지 않도록 플레이어를 제자리에 고정한다.
+    private bool dialoguePhysicsLocked;
+
+    public void SetDialoguePhysicsLocked(bool locked)
+    {
+        dialoguePhysicsLocked = locked;
+        if (rb == null) return;
+
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+        airGravityScale = originalGravity;
+        rb.gravityScale = locked ? 0f : originalGravity;
     }
 
     public void PauseKeyboardControl()
@@ -2261,7 +2280,11 @@ public class PlayerController : MonoBehaviour, IDamageable
             float excessHeight = fallenHeight - fallDamageMinHeight;
             float totalFallDamage = fallDamageAmount + excessHeight * fallDamagePerUnit;
 
-            playerStatus.TakeDamage(totalFallDamage, transform.position);
+            // 튜토리얼의 체력 피해 방지 설정은 낙하 피해에도 똑같이 적용한다
+            bool suppressHpDamage = TutorialManager.Instance != null &&
+                TutorialManager.Instance.ShouldSuppressPlayerHpDamage();
+            if (!suppressHpDamage)
+                playerStatus.TakeDamage(totalFallDamage, transform.position);
             ApplyMoveDelay(fallDamageStunDelay);
 
             if (debugEmpoweredDownJump)
@@ -2313,6 +2336,13 @@ public class PlayerController : MonoBehaviour, IDamageable
     // 물리 프레임 이동 처리(관성/미끄러짐 제거 + 모서리 보정)
     void FixedUpdate()
     {
+        if (dialoguePhysicsLocked)
+        {
+            rb.gravityScale = 0f;
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
         if (isMeditating)
         {
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);

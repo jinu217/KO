@@ -70,6 +70,8 @@ public class TitleMenuController : MonoBehaviour
     private int lastSlotSoundIndex = -1;
 
     private bool isSelecting = false;
+    // 새 게임/이어하기 전환을 시작한 뒤에는 모든 메뉴 입력을 막는다 (다른 슬롯 재적용·중복 전환 방지)
+    private bool isStartingGame = false;
     private bool isOptionOpen = false;
     private bool isLoadOpen = false;
 
@@ -139,6 +141,7 @@ public class TitleMenuController : MonoBehaviour
 
     void Update()
     {
+        if (isStartingGame) return;
         if (isSelecting) return;
         if (isOptionOpen) return;
 
@@ -256,6 +259,9 @@ public class TitleMenuController : MonoBehaviour
     // 실제 새 게임 시작
     void BeginNewGame(int slot)
     {
+        if (isStartingGame) return;
+        isStartingGame = true;
+
         UISound.Play(UISoundId.SlotConfirm);
         Debug.Log($"새 게임 시작 - 슬롯 {slot}");
 
@@ -689,6 +695,8 @@ public class TitleMenuController : MonoBehaviour
 
     void LoadGame(int slot)
     {
+        if (isStartingGame) return;
+
         if (!SaveManager.Instance.HasSave(slot))
         {
             Debug.Log("저장 데이터가 없습니다.");
@@ -703,6 +711,7 @@ public class TitleMenuController : MonoBehaviour
             return;
         }
 
+        isStartingGame = true;
         UISound.Play(UISoundId.SlotConfirm);
         SaveData.Instance.currentSlot = slot;
 
