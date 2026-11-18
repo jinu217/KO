@@ -146,7 +146,9 @@ public class SceneTransitionManager : MonoBehaviour
         PendingTransition transition)
     {
         isTransitioning = true;
-        previousTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
+        // 히트 스탑(일시적인 슬로모션) 중에 전환이 시작돼도 그 값을 되돌리지 않도록 1 미만은 정상 속도로 본다.
+        // 히트 스탑을 되돌릴 코루틴은 이전 씬과 함께 사라지므로, 그대로 두면 다음 씬이 느린 속도로 고정된다.
+        previousTimeScale = Time.timeScale >= 1f ? Time.timeScale : 1f;
         Time.timeScale = 0f;
         AudioManager.Instance?.SetLoadingAudioActive(true);
         AudioManager.Instance?.PlayWorldSound(WorldSoundId.PortalUse);

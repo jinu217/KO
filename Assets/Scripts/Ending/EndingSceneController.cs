@@ -157,6 +157,17 @@ public class EndingSceneController : MonoBehaviour
                 yield return StartCoroutine(fadeManager.FadeOut());
         }
 
+        // 엔딩 진입 때 클리어 기록 저장이 실패했다면, 타이틀에서 슬롯을 불러와 기록이 덮어써지기 전에 다시 시도한다.
+        if (SaveManager.Instance != null && SaveManager.Instance.HasPendingEndingRecord)
+        {
+            for (int attempt = 0; attempt < 3 && SaveManager.Instance.HasPendingEndingRecord; attempt++)
+            {
+                if (attempt > 0)
+                    yield return new WaitForSecondsRealtime(0.5f);
+                SaveManager.Instance.RetryPendingEndingRecord();
+            }
+        }
+
         SceneManager.LoadScene(titleSceneName);
     }
 

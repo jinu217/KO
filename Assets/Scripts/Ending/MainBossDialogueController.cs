@@ -571,6 +571,13 @@ public class MainBossDialogueController : MonoBehaviour
 
         while (true)
         {
+            // 일시정지 메뉴가 열려 있거나 막 닫힌 프레임의 입력은 선택지에 전달하지 않는다.
+            if (ShopInteractionState.BlockShopThisFrame)
+            {
+                yield return null;
+                continue;
+            }
+
             Keyboard keyboard = Keyboard.current;
 
             if (keyboard != null)
