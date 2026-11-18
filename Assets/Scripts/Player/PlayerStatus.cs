@@ -150,6 +150,25 @@ public class PlayerStatus : MonoBehaviour
     }
 
     public bool IsExhausted => isExhausted;
+    public float ExhaustionElapsed => exhaustedTimer;
+
+    public void RestoreExhaustion(bool wasExhausted, float elapsed)
+    {
+        isExhausted = false;
+        exhaustedTimer = 0f;
+        if (IsMachineHeart() || (!wasExhausted && currentBpm <= BpmRankCUpper)) return;
+
+        // Old saves contain only BPM; normalize those into the correct state as well.
+        isExhausted = true;
+        exhaustedTimer = float.IsNaN(elapsed) ? 0f : Mathf.Clamp(elapsed, 0f, exhaustedResetDelay);
+        bpmLocked = false;
+        if (exhaustedTimer >= exhaustedResetDelay)
+        {
+            currentBpm = MinBpm;
+            isExhausted = false;
+            exhaustedTimer = 0f;
+        }
+    }
     public bool IsExhaustedFullStop => isExhausted && exhaustedTimer < exhaustedFullStopDuration;
     public bool IsExhaustedImpaired => isExhausted && exhaustedTimer < exhaustedImpairDuration;
     public bool CanMove => !IsExhaustedFullStop;

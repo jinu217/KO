@@ -26,6 +26,7 @@ public class SceneTransitionManager : MonoBehaviour
     private SceneLoadingPanel loadingPanel;
     private bool isTransitioning;
     private float displayedProgress;
+    private float previousTimeScale = 1f;
 
     public bool IsTransitioning => isTransitioning;
     public bool HasPendingTransition => pendingTransition != null;
@@ -145,6 +146,11 @@ public class SceneTransitionManager : MonoBehaviour
         PendingTransition transition)
     {
         isTransitioning = true;
+        // 히트 스탑(일시적인 슬로모션) 중에 전환이 시작돼도 그 값을 되돌리지 않도록 1 미만은 정상 속도로 본다.
+        // 히트 스탑을 되돌릴 코루틴은 이전 씬과 함께 사라지므로, 그대로 두면 다음 씬이 느린 속도로 고정된다.
+        previousTimeScale = Time.timeScale >= 1f ? Time.timeScale : 1f;
+        Time.timeScale = 0f;
+        AudioManager.Instance?.SetLoadingAudioActive(true);
         AudioManager.Instance?.PlayWorldSound(WorldSoundId.PortalUse);
         displayedProgress = 0f;
         ShowLoadingPanel();
@@ -154,9 +160,16 @@ public class SceneTransitionManager : MonoBehaviour
 
         yield return AnimateProgress(0f, previousSceneProgress, minimumPreviousSceneDuration);
 
-        SaveBeforeTransition(player, transition);
+        if (!SaveBeforeTransition(player, transition))
+        {
+            SaveFailureNotice.Show();
+            AbortTransition(player, "저장에 실패하여 씬 이동을 취소했습니다. 출구를 벗어났다가 다시 진입해 재시도할 수 있습니다.");
+            yield break;
+        }
 
-        AsyncOperation loadOperation = SceneManager.LoadSceneAsync(transition.TargetSceneName);
+        AsyncOperation loadOperation = null;
+        try { loadOperation = SceneManager.LoadSceneAsync(transition.TargetSceneName); }
+        catch (System.Exception exception) { Debug.LogException(exception, this); }
         if (loadOperation == null)
         {
             AbortTransition(player, $"씬을 불러올 수 없습니다: {transition.TargetSceneName}");
@@ -196,19 +209,29 @@ public class SceneTransitionManager : MonoBehaviour
         loadingPanel?.Hide();
         pendingTransition = null;
         isTransitioning = false;
+        Time.timeScale = previousTimeScale;
+        AudioManager.Instance?.SetLoadingAudioActive(false);
     }
 
-    private void SaveBeforeTransition(PlayerController player, PendingTransition transition)
+    private bool SaveBeforeTransition(PlayerController player, PendingTransition transition)
     {
-        if (!transition.SaveBeforeLoad || SaveData.Instance == null || SaveManager.Instance == null)
-            return;
+        if (!transition.SaveBeforeLoad || SaveData.Instance == null)
+            return true;
 
         player?.UpdateSaveData();
+        string previousStage = SaveData.Instance.persistent.nextStage;
+        string previousSpawn = SaveData.Instance.run.spawnId;
         SaveData.Instance.persistent.nextStage = transition.TargetSceneName;
         SaveData.Instance.run.spawnId = transition.TargetSpawnId;
 
-        if (SaveData.Instance.currentSlot > 0)
-            SaveManager.Instance.Save(SaveData.Instance.currentSlot);
+        bool saved = SaveData.Instance.currentSlot <= 0 ||
+            (SaveManager.Instance != null && SaveManager.Instance.Save(SaveData.Instance.currentSlot));
+        if (!saved)
+        {
+            SaveData.Instance.persistent.nextStage = previousStage;
+            SaveData.Instance.run.spawnId = previousSpawn;
+        }
+        return saved;
     }
 
     private IEnumerator AnimateProgress(float from, float to, float duration)
@@ -247,14 +270,16 @@ public class SceneTransitionManager : MonoBehaviour
         Debug.LogError(message, this);
         loadingPanel?.Hide();
         player?.ResumeKeyboardControl();
-        pendingTransition = null;
         isTransitioning = false;
+        Time.timeScale = previousTimeScale;
+        AudioManager.Instance?.SetLoadingAudioActive(false);
         displayedProgress = 0f;
     }
 
     //============== 씬 로드 완료 ==============
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        if (!isTransitioning) pendingTransition = null;
         RecordStageFromSceneName(scene.name);
     }
 

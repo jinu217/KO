@@ -276,10 +276,14 @@ public class InventoryDisplay : MonoBehaviour
                 return;
             }
 
-            if (equippedItem != null && equippedItem.rarity == ItemRarity.Mechanization)
+            if (equippedItem != null && equippedItem.rarity == ItemRarity.Mechanization &&
+                item.rarity != ItemRarity.Mechanization)
             {
                 if (mechanizationWarningPanel != null)
                 {
+                    var warningText = mechanizationWarningPanel.GetComponentInChildren<TMPro.TMP_Text>(true);
+                    if (warningText != null)
+                        warningText.text = "기계화 장비는\n다른 기계화 장비로만 교체할 수 있습니다.";
                     mechanizationWarningPanel.SetActive(true);
                     warningShownAt = Time.unscaledTime;
                     warningShownFrame = Time.frameCount;

@@ -51,6 +51,10 @@ public class SaveManager : MonoBehaviour
         // Persistent
         file.persistent.playTime = SaveData.Instance.persistent.playTime;
         file.persistent.deathCount = SaveData.Instance.persistent.deathCount;
+        file.persistent.hasClearedGame = SaveData.Instance.persistent.hasClearedGame;
+        file.persistent.lastCompletedEnding = SaveData.Instance.persistent.lastCompletedEnding;
+        file.persistent.lastCompletedHeroineChoice = SaveData.Instance.persistent.lastCompletedHeroineChoice;
+        file.persistent.lastCompletedBossChoice = SaveData.Instance.persistent.lastCompletedBossChoice;
         file.persistent.nextStage = SaveData.Instance.persistent.nextStage;
         file.persistent.soul = SaveData.Instance.persistent.soul;
         file.persistent.bonusAttackDamage = SaveData.Instance.persistent.bonusAttackDamage;
@@ -75,6 +79,8 @@ public class SaveManager : MonoBehaviour
         file.run.maxHp = SaveData.Instance.run.maxHp;
         file.run.sp = SaveData.Instance.run.sp;
         file.run.bpm = SaveData.Instance.run.bpm;
+        file.run.exhausted = SaveData.Instance.run.exhausted;
+        file.run.exhaustedElapsed = SaveData.Instance.run.exhaustedElapsed;
         
         file.run.killCount = SaveData.Instance.run.killCount;
         file.run.midBossKillCount = SaveData.Instance.run.midBossKillCount;
@@ -137,6 +143,46 @@ public class SaveManager : MonoBehaviour
     }
 
     //============== 사망 확정 저장 ==============
+    // Preserve the pre-boss checkpoint while persisting completion and ending choices.
+    // 엔딩 기록 저장에 실패했으면 타이틀로 돌아가기 전에 다시 시도할 수 있도록 남겨 둔다.
+    public bool HasPendingEndingRecord { get; private set; }
+    private EndingType pendingEnding;
+
+    public bool RetryPendingEndingRecord()
+    {
+        return !HasPendingEndingRecord || SaveEndingRecord(pendingEnding);
+    }
+
+    public bool SaveEndingRecord(EndingType ending)
+    {
+        bool saved = WriteEndingRecord(ending);
+        HasPendingEndingRecord = !saved && ending != EndingType.None;
+        pendingEnding = ending;
+        return saved;
+    }
+
+    private bool WriteEndingRecord(EndingType ending)
+    {
+        if (SaveData.Instance == null || ending == EndingType.None) return false;
+        int slot = SaveData.Instance.currentSlot;
+        var persistent = SaveData.Instance.persistent;
+        persistent.hasClearedGame = true;
+        persistent.lastCompletedEnding = ending;
+        persistent.lastCompletedHeroineChoice = SaveData.Instance.run.heroineChoice;
+        persistent.lastCompletedBossChoice = SaveData.Instance.run.lastBossChoice;
+        if (slot <= 0) return true;
+        SaveFile checkpoint = SaveSystem.Load(slot);
+        if (checkpoint == null) { SaveFailureNotice.Show(); return false; }
+        checkpoint.persistent.hasClearedGame = true;
+        checkpoint.persistent.lastCompletedEnding = ending;
+        checkpoint.persistent.lastCompletedHeroineChoice = persistent.lastCompletedHeroineChoice;
+        checkpoint.persistent.lastCompletedBossChoice = persistent.lastCompletedBossChoice;
+        checkpoint.persistent.playTime = persistent.playTime;
+        bool saved = SaveSystem.Save(slot, checkpoint);
+        if (!saved) SaveFailureNotice.Show();
+        return saved;
+    }
+
     // 사망 연출 도중 게임을 종료해도 사망 결과(사망 횟수, 소울 보상, 새 회차)가 남도록
     // 데스씬이 끝났을 때 저장될 상태를 미리 디스크에 기록한다. 메모리의 런 데이터는 건드리지 않는다.
     public bool SaveDeathCheckpoint(int slot, int rewardSoul)
@@ -182,6 +228,10 @@ public class SaveManager : MonoBehaviour
         // Persistent
         SaveData.Instance.persistent.playTime = file.persistent.playTime;
         SaveData.Instance.persistent.deathCount = file.persistent.deathCount;
+        SaveData.Instance.persistent.hasClearedGame = file.persistent.hasClearedGame;
+        SaveData.Instance.persistent.lastCompletedEnding = file.persistent.lastCompletedEnding;
+        SaveData.Instance.persistent.lastCompletedHeroineChoice = file.persistent.lastCompletedHeroineChoice;
+        SaveData.Instance.persistent.lastCompletedBossChoice = file.persistent.lastCompletedBossChoice;
         SaveData.Instance.persistent.nextStage = file.persistent.nextStage;
         SaveData.Instance.persistent.soul = file.persistent.soul;
         SaveData.Instance.persistent.bonusAttackDamage = file.persistent.bonusAttackDamage;

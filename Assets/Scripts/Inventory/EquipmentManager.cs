@@ -76,6 +76,7 @@ public class EquipmentManager : MonoBehaviour
 
         SaveCurrentEquipmentToRunData();
 
+        playerController?.InitializeNewRunVitals();
         run.initialized = true;
 
         Debug.Log(
@@ -301,7 +302,8 @@ public class EquipmentManager : MonoBehaviour
             _ => null
         };
 
-        if (slot == null || GetItem(slot)?.rarity == ItemRarity.Mechanization)
+        if (slot == null || (GetItem(slot)?.rarity == ItemRarity.Mechanization &&
+            item.rarity != ItemRarity.Mechanization))
             return false;
 
         // 기존 장비를 돌려받을 자리가 없으면 교체하지 않는다 (장비 소실 방지)
@@ -324,6 +326,8 @@ public class EquipmentManager : MonoBehaviour
 
         // 현재 장비를 RunData에 저장
         SaveCurrentEquipmentToRunData();
+        if (item.equipType == EquipmentType.Weapon)
+            TutorialManager.Instance?.NotifyWeaponEquipped(this);
         if (EndingManager.Instance != null)
             Debug.Log($"기계장비 개수: {EndingManager.Instance.MachineEquipmentCount}");
         return true;

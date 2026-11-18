@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -49,6 +49,8 @@ public class PlayerRuntimeState : MonoBehaviour
             run.maxHp = status.maxHp;
             run.sp = status.currentSp;
             run.bpm = status.currentBpm;
+            run.exhausted = status.IsExhausted;
+            run.exhaustedElapsed = status.ExhaustionElapsed;
         }
 
         run.inventoryItemIds ??= new List<int>();
@@ -136,6 +138,9 @@ public class PlayerRuntimeState : MonoBehaviour
 
         if (currency != null)
             currency.coin = run.coin;
+
+        // Equipment must be restored first: five machine parts disable exhaustion.
+        status?.RestoreExhaustion(run.exhausted, run.exhaustedElapsed);
     }
 
     private void CacheComponents()
@@ -315,6 +320,38 @@ public class PlayerController : MonoBehaviour, IDamageable
     [SerializeField] private Animator animator;   // 애니메이션 파라미터 갱신용
     private Vector2 moveInput;     // Input System에서 받은 이동 입력
     private bool isKeyboardControlPaused;
+    private bool pauseMenuInputBlocked;
+    private bool tutorialBookInputBlocked;
+    private bool IsControlBlocked => isKeyboardControlPaused || pauseMenuInputBlocked || tutorialBookInputBlocked ||
+        (SceneTransitionManager.Instance != null && SceneTransitionManager.Instance.IsTransitioning);
+
+    public bool CanOpenTutorialBook => !IsControlBlocked && !isGameOver && !isInventoryOpen &&
+        !ChestRewardPanel.IsAnyOpen && !ShopInteractionState.IsOpen;
+
+    public void SetTutorialBookInputBlocked(bool blocked)
+    {
+        tutorialBookInputBlocked = blocked;
+        if (!blocked) RefreshMoveInputAfterModal();
+    }
+
+    public void SetPauseMenuInputBlocked(bool blocked)
+    {
+        pauseMenuInputBlocked = blocked;
+        if (!blocked) RefreshMoveInputAfterModal();
+    }
+
+    private void RefreshMoveInputAfterModal()
+    {
+        if (IsControlBlocked || isAutoMovingForward) return;
+        var input = GetComponent<PlayerInput>();
+        var action = input != null ? input.actions?.FindAction("Move", false) : null;
+        if (action != null && action.enabled)
+        {
+            moveInput = action.ReadValue<Vector2>();
+            if (action.activeControl?.device is Keyboard)
+                moveInput.x = Mathf.Abs(moveInput.x) > .01f ? Mathf.Sign(moveInput.x) : 0f;
+        }
+    }
     private bool isAutoMovingForward;
     private float autoMoveDirection = 1f;
     private float autoMoveSpeed = 5f;
@@ -436,7 +473,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         && isGrounded
         && Mathf.Abs(moveInput.x) > 0.01f
         && !attackMovementLocked && !isDashing && !isKnockback && !isMoveDelayed && !isMeditating
-        && !isDownJumping && !isInventoryOpen && !isKeyboardControlPaused
+        && !isDownJumping && !isInventoryOpen && !IsControlBlocked
         && (playerStatus == null || playerStatus.CanMove)
         && !ChestRewardPanel.IsAnyOpen;
 
@@ -633,6 +670,28 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private bool startedAsNewRun;
 
+    // Called after initial equipment is installed, regardless of Start order.
+    public void InitializeNewRunVitals()
+    {
+        if (!startedAsNewRun) return;
+        if (playerStatus == null) playerStatus = GetComponent<PlayerStatus>();
+        if (playerStatus == null) return;
+        playerStatus.currentHp = playerStatus.maxHp;
+        playerStatus.currentSp = playerStatus.maxSp;
+        playerStatus.currentBpm = PlayerStatus.MinimumBpm;
+        if (SaveData.Instance != null)
+        {
+            var run = SaveData.Instance.run;
+            run.hp = playerStatus.currentHp;
+            run.maxHp = playerStatus.maxHp;
+            run.sp = playerStatus.currentSp;
+            run.bpm = playerStatus.currentBpm;
+            var bag = GetComponent<PotionBag>();
+            if (bag != null) { bag.healPotionCount = run.healPotionCount; bag.bpmPotionCount = run.bpmPotionCount; }
+        }
+    }
+
+
     // 시작 시 GameManager/InventoryUI 연결 및 체력 초기화
     void Start()
     {
@@ -819,7 +878,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             }
         }
 
-        if (isKeyboardControlPaused)
+        if (IsControlBlocked)
         {
             moveInput = Vector2.zero;
             return;
@@ -856,7 +915,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (attackMovementLocked && !context.canceled) return;
         if (isGameOver) return;
         if (isMeditating) return;
-        if (isKeyboardControlPaused) return;
+        if (IsControlBlocked) return;
         if (playerStatus != null && !playerStatus.CanMove) return;
         if (isDashing || isKnockback || isMoveDelayed || isInventoryOpen || ChestRewardPanel.IsAnyOpen) return;
 
@@ -986,7 +1045,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         if (isGameOver) return;
         if (isMeditating) return;
-        if (isKeyboardControlPaused) return;
+        if (IsControlBlocked) return;
         if (TutorialManager.Instance != null && !TutorialManager.Instance.CanDash()) return;
         if (playerStatus != null && !playerStatus.CanAttackOrDash) return;
         if (attackMovementLocked || isKnockback || isMoveDelayed || isInventoryOpen || ChestRewardPanel.IsAnyOpen)
@@ -1151,7 +1210,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         if (isGameOver) return;
         if (isMeditating) return;
-        if (isKeyboardControlPaused) return;
+        if (IsControlBlocked) return;
         if (playerStatus != null && !playerStatus.CanAttackOrDash) return;
         if (!context.started || attackMovementLocked || isDashing || isKnockback || isInventoryOpen || ChestRewardPanel.IsAnyOpen) return;
 
@@ -1185,7 +1244,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     public void OnInventory(InputAction.CallbackContext context)
     {
         if (isMeditating) return;
-        if (isKeyboardControlPaused) return;
+        if (IsControlBlocked) return;
         if (TutorialManager.Instance != null && !TutorialManager.Instance.CanOpenInventory()) return;
         if (TutorialBookUI.IsAnyOpen) return;
         if (!context.started || ChestRewardPanel.IsAnyOpen) return;
@@ -1206,7 +1265,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     public void OnInventoryDrop(InputAction.CallbackContext context)
     {
         if (isMeditating) return;
-        if (isKeyboardControlPaused) return;
+        if (IsControlBlocked) return;
         if (TutorialManager.Instance != null && !TutorialManager.Instance.CanUseExtraAction()) return;
         if (!context.started)
             return;
@@ -1223,7 +1282,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     public void OnHPPotion(InputAction.CallbackContext context)
     {
         if (isMeditating) return;
-        if (isKeyboardControlPaused) return;
+        if (IsControlBlocked) return;
         if (TutorialManager.Instance != null && !TutorialManager.Instance.CanUseExtraAction()) return;
         if (!context.started || isInventoryOpen || ChestRewardPanel.IsAnyOpen)
             return;
@@ -1242,7 +1301,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     public void OnBPMPotion(InputAction.CallbackContext context)
     {
         if (isMeditating) return;
-        if (isKeyboardControlPaused) return;
+        if (IsControlBlocked) return;
         if (TutorialManager.Instance != null && !TutorialManager.Instance.CanUseExtraAction()) return;
         if (!context.started || isInventoryOpen || ChestRewardPanel.IsAnyOpen)
             return;
@@ -1264,6 +1323,11 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         if (context.started)
         {
+            // 일시정지 메뉴/전환 중의 F는 인벤토리 장착에도 전달하지 않는다.
+            // (기계장비는 장착 후 해제할 수 없으므로 잘못된 확정을 막아야 한다)
+            if (IsControlBlocked || ShopInteractionState.BlockShopThisFrame)
+                return;
+
             // 인벤토리가 열려 있으면
             // F = 선택한 아이템 장착
             if (isInventoryOpen)
@@ -1281,7 +1345,7 @@ public class PlayerController : MonoBehaviour, IDamageable
                 return;
 
             if (isGameOver || !isGrounded || attackMovementLocked || isDownJumping ||
-                isKeyboardControlPaused ||
+                IsControlBlocked ||
                 isDashing ||
                 isKnockback ||
                 isMoveDelayed ||
@@ -1320,7 +1384,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         // Recheck after the interaction frame: damage, death, or leaving the floor
         // must not start a pending meditation.
         if (isGameOver || !isGrounded || isKnockback || isDashing || attackMovementLocked ||
-            isDownJumping || isMoveDelayed || isKeyboardControlPaused || isInventoryOpen || ChestRewardPanel.IsAnyOpen)
+            isDownJumping || isMoveDelayed || IsControlBlocked || isInventoryOpen || ChestRewardPanel.IsAnyOpen)
         {
             meditatingRoutine = null;
             yield break;
@@ -1746,7 +1810,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     // 바라보는 방향 갱신(입력 기준)
     private void UpdateFacingDirection()
     {
-        if (attackMovementLocked || isDashing || isKnockback || isMoveDelayed || isMeditating || isKeyboardControlPaused ||
+        if (attackMovementLocked || isDashing || isKnockback || isMoveDelayed || isMeditating || IsControlBlocked ||
             isInventoryOpen || ChestRewardPanel.IsAnyOpen ||
             (playerStatus != null && !playerStatus.CanMove) || Mathf.Abs(moveInput.x) <= 0.01f)
             return;
@@ -1830,10 +1894,12 @@ public class PlayerController : MonoBehaviour, IDamageable
             SaveData.Instance.persistent.deathCount++;
 
             // 사망 연출이나 데스씬 도중 종료해도 사망이 취소되지 않도록 결과를 바로 기록한다.
-            if (SaveManager.Instance != null)
-                SaveManager.Instance.SaveDeathCheckpoint(
+            // 실패하면 안내만 하고 진행한다. 데스씬 마지막 저장에서 다시 시도한다.
+            if (SaveManager.Instance != null && SaveData.Instance.currentSlot > 0 &&
+                !SaveManager.Instance.SaveDeathCheckpoint(
                     SaveData.Instance.currentSlot,
-                    RunSoulReward.Calculate(SaveData.Instance.run));
+                    RunSoulReward.Calculate(SaveData.Instance.run)))
+                SaveFailureNotice.Show();
         }
         yield return PlayerDeathMotion.Play(gameObject, animator, rb, groundLayer | thinFloorLayer);
 

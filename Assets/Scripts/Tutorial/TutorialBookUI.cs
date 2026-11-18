@@ -7,7 +7,8 @@ using UnityEngine.UI;
 public class TutorialBookUI : MonoBehaviour
 {
     public static bool IsAnyOpen { get; private set; }
-    public static bool EscUsedToClose { get; private set; }
+    private static int escClosedFrame = -1;
+    public static bool EscUsedToClose => escClosedFrame == Time.frameCount;
 
     [System.Serializable]
     public class TutorialBookEntry
@@ -94,6 +95,7 @@ public class TutorialBookUI : MonoBehaviour
     private int selectedIndex;
     private int descriptionPartIndex;
     private bool isOpen;
+    private bool ownsInputBlock;
     private Vector3 fingerStartAnchoredPosition;
     private bool hasFingerStartPosition;
 
@@ -113,7 +115,7 @@ public class TutorialBookUI : MonoBehaviour
 
         if (ShouldCloseFromTutorialBookInput())
         {
-            EscUsedToClose = true;
+            escClosedFrame = Time.frameCount;
             Close();
             return;
         }
@@ -135,13 +137,20 @@ public class TutorialBookUI : MonoBehaviour
         CachePlayerReferences();
         CaptureFingerStartPosition();
 
+        if (!wasOpen && playerController != null && !playerController.CanOpenTutorialBook)
+            return;
+
         isOpen = true;
         IsAnyOpen = true;
         selectedIndex = Mathf.Clamp(pageIndex, 0, Mathf.Max(0, GetSelectionCount() - 1));
         descriptionPartIndex = 0;
         previousMoveInput = Vector2.zero;
 
-        playerController?.PauseKeyboardControl();
+        if (!wasOpen && playerController != null)
+        {
+            playerController.SetTutorialBookInputBlocked(true);
+            ownsInputBlock = true;
+        }
         SetRootActive(true);
         Refresh();
         if (!wasOpen) UISound.Play(UISoundId.TutorialBookOpen);
@@ -164,22 +173,30 @@ public class TutorialBookUI : MonoBehaviour
         previousMoveInput = Vector2.zero;
 
         SetRootActive(false);
-        playerController?.ResumeKeyboardControl();
+        ReleaseInputBlock();
         Closed?.Invoke();
     }
 
     public static void ClearEscUsedToClose()
     {
-        EscUsedToClose = false;
+        escClosedFrame = -1;
     }
 
     private void OnDisable()
     {
+        ReleaseInputBlock();
         if (isOpen)
         {
             isOpen = false;
             IsAnyOpen = false;
         }
+    }
+
+    private void ReleaseInputBlock()
+    {
+        if (!ownsInputBlock) return;
+        ownsInputBlock = false;
+        playerController?.SetTutorialBookInputBlocked(false);
     }
 
     private void HandleMenuInput(Vector2 input)

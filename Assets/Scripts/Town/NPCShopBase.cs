@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 public abstract class NPCShopBase : MonoBehaviour
 {
     private static NPCShopBase activeShop;
+    private bool saveRetryPending;
 
     [Header("Interaction Prompt")]
     [SerializeField] private Sprite interactionPromptSprite;
@@ -212,6 +213,7 @@ public abstract class NPCShopBase : MonoBehaviour
         }
         SetFeedback(string.Empty);
         OnShopOpened();
+        if (saveRetryPending) SaveRuntimeState();
     }
 
     public void CloseShop()
@@ -341,8 +343,13 @@ public abstract class NPCShopBase : MonoBehaviour
             return true;
 
         bool saved = SaveManager.Instance.Save(SaveData.Instance.currentSlot);
+        saveRetryPending = !saved;
         if (!saved)
+        {
+            SaveFailureNotice.Show();
+            SetFeedback("저장 실패: 구매는 적용됐지만 재실행 시 사라질 수 있습니다. 상점을 닫았다 다시 열어 저장을 재시도하세요.");
             Debug.LogError($"[{name}] 구매 후 저장에 실패했습니다. 재실행하면 이번 구매가 되돌아갈 수 있습니다.", this);
+        }
         return saved;
     }
 

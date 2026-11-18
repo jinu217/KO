@@ -688,9 +688,17 @@ public class DeathSceneController : MonoBehaviour
 
         SaveData.Instance.ResetRun();
 
-        SaveManager.Instance.Save(
-            SaveData.Instance.currentSlot
-        );
+        // 사망 결과(사망 횟수, 소울, 새 회차)는 반드시 남아야 하므로 실패하면 몇 번 더 시도하고 안내한다.
+        // 그래도 실패하면 메모리 상태는 유지되어 다음 방 이동 저장에서 다시 기록된다.
+        bool saved = false;
+        for (int attempt = 0; attempt < 3 && !saved; attempt++)
+        {
+            if (attempt > 0)
+                yield return new WaitForSecondsRealtime(0.5f);
+            saved = SaveManager.Instance.Save(SaveData.Instance.currentSlot);
+        }
+        if (!saved && SaveData.Instance.currentSlot > 0)
+            SaveFailureNotice.Show();
 
         if (AudioManager.Instance != null)
         {

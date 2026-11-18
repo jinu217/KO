@@ -142,11 +142,20 @@ public class TutorialManager : MonoBehaviour
 
     public void NotifyInventoryClosed()
     {
-        AdvanceIfCurrent(TutorialStep.InventoryEquipGuide, TutorialStep.WeaponEquipConfirmed);
+        NotifyWeaponEquipped();
     }
 
     public void NotifyWeaponEquipped()
     {
+        PlayerController player = FindFirstObjectByType<PlayerController>();
+        NotifyWeaponEquipped(player != null ? player.GetComponent<EquipmentManager>() : null);
+    }
+
+    public void NotifyWeaponEquipped(EquipmentManager equipment)
+    {
+        if (!tutorialActive || currentStep != TutorialStep.InventoryEquipGuide) return;
+        if (equipment != null && equipment.weaponSlot != null && equipment.weaponSlot.GetItem() != null)
+            AdvanceIfCurrent(TutorialStep.InventoryEquipGuide, TutorialStep.WeaponEquipConfirmed);
     }
 
     public void NotifyEmpoweredDownJumpHit(TutorialTrainingDummy dummy)

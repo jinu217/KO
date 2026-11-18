@@ -38,6 +38,35 @@ public class AudioManager : MonoBehaviour
     private bool sequencePlayingB;
     private bool bgmPaused;
     private bool sceneBGMActive;
+    private bool loadingAudioActive;
+    private readonly System.Collections.Generic.Dictionary<AudioSource, bool> loadingAudioSources =
+        new System.Collections.Generic.Dictionary<AudioSource, bool>();
+
+    // Loading pauses gameplay, but scene music and SFX keep using the audio clock.
+    public void SetLoadingAudioActive(bool active)
+    {
+        loadingAudioActive = active;
+        if (active)
+        {
+            KeepLoadingAudioPlaying(bgmSource);
+            KeepLoadingAudioPlaying(sfxSource);
+            KeepLoadingAudioPlaying(combatSource);
+        }
+        else
+        {
+            foreach (var entry in loadingAudioSources)
+                if (entry.Key != null) entry.Key.ignoreListenerPause = entry.Value;
+            loadingAudioSources.Clear();
+        }
+    }
+
+    private void KeepLoadingAudioPlaying(AudioSource source)
+    {
+        if (source == null) return;
+        if (!loadingAudioSources.ContainsKey(source))
+            loadingAudioSources.Add(source, source.ignoreListenerPause);
+        source.ignoreListenerPause = true;
+    }
     private float musicGainDb;
     //프롤로그
     private Coroutine bgmSwapRoutine;
@@ -189,9 +218,11 @@ public class AudioManager : MonoBehaviour
 
     private void Update()
     {
+        bool loading = SceneTransitionManager.Instance != null && SceneTransitionManager.Instance.IsTransitioning;
+        if (loading || loadingAudioActive) SetLoadingAudioActive(loading);
         // Pausing must not be mistaken for a track reaching its end.
         if (sequenceA == null || sequenceB == null || bgmSource == null ||
-            bgmPaused || bgmFading || AudioListener.pause || bgmSource.isPlaying) return;
+            bgmPaused || bgmFading || (AudioListener.pause && !bgmSource.ignoreListenerPause) || bgmSource.isPlaying) return;
         if (bgmSource.clip == null ||
             bgmSource.clip.loadState != AudioDataLoadState.Loaded) return;
 

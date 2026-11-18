@@ -9,6 +9,8 @@ public class RunData
     public float maxHp = 60f;
     public float sp = 100f;
     public float bpm = 91f;
+    public bool exhausted;
+    public float exhaustedElapsed;
 
     public List<int> inventoryItemIds = new List<int>();
 

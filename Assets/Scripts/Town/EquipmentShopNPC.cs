@@ -274,10 +274,10 @@ public class EquipmentShopNPC : NPCShopBase
         SetSold(type, true);
         confirming = false;
         confirmYes = true;
-        SaveRuntimeState();
         selectedIndex = FindNextAvailableIndex(selectedIndex, 1);
         SetFeedback(DefaultFeedback);
         RefreshUI();
+        if (!SaveRuntimeState()) return;
     }
 
     private void EnsureRoundOffers()
@@ -342,10 +342,10 @@ public class EquipmentShopNPC : NPCShopBase
         EnsureRoundOffers();
         confirming = false;
         selectedIndex = FindNextAvailableIndex(0, 1);
-        SaveRuntimeState();
         confirmYes = true;
         SetFeedback(DefaultFeedback);
         RefreshUI();
+        if (!SaveRuntimeState()) return;
     }
 
     private ItemData RollEquipment(EquipmentType type)
