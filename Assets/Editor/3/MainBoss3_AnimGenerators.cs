@@ -615,6 +615,22 @@ public static class MainBoss3_AnimGenerators
             p = BlendSkill2Pose(Skill2RushPose(), Skill2ThrustPose(.38f), Smooth((t - Skill2DashEnd) / (2.16f - Skill2DashEnd)));
         else p = BlendSkill2Pose(Skill2ThrustPose(.38f), Idle(0), Smooth((t - 2.16f) / .44f));
 
+        if (t >= 1.28f && t < 1.48f)
+        {
+            float drive = Smooth((t - 1.28f) / .10f) * (1f - Smooth((t - Skill2DashStart) / .10f));
+            p.position[Body] += new Vector3(.18f, .10f, 0) * drive;
+            if (t <= Skill2DashStart)
+                PlantSkill2PushFoot(p, -24f * Smooth((t - 1.28f) / .10f));
+            else
+            {
+                var takeoff = BlendSkill2Pose(Skill2ThrustPose(0f, true), Skill2RushPose(), .5f);
+                takeoff.position[Body] += new Vector3(.18f, .10f, 0);
+                PlantSkill2PushFoot(takeoff, -24f);
+                float release = Smooth((t - Skill2DashStart) / .10f);
+                foreach (int bone in new[] { TF, CF, FF })
+                    p.angle[bone] = Mathf.LerpAngle(takeoff.angle[bone], p.angle[bone], release);
+            }
+        }
         // The sword arm reaches full extension at the first moving frame, while
         // the torso and legs finish their softer launch blend independently.
         if (t >= 1.28f && t <= Skill2DashEnd)
@@ -647,10 +663,10 @@ public static class MainBoss3_AnimGenerators
         var p = new Pose();
         p.position[Body] = new Vector3(Mathf.Lerp(-.12f, .14f, extension), Mathf.Lerp(-.72f, -.76f, extension), 0);
         p.angle[Body] = Mathf.Lerp(-18f, -34f, extension);
-        if (charge) { p.position[Body] = new Vector3(.02f, -.80f, 0); p.angle[Body] = -36f; }
+        if (charge) { p.position[Body] = new Vector3(-.08f, -.92f, 0); p.angle[Body] = -40f; }
         // A small neck counter-turn keeps the face visible without standing the head upright.
         p.angle[Head] = -p.angle[Body] * .28f;
-        p.angle[Bottom] = -p.angle[Body];
+        p.angle[Bottom] = -p.angle[Body] - (charge ? 6f : 0f);
         Foot(p, true, -.94f, 0, .10f);
         Foot(p, false, .50f, 0, .10f);
         // Draw the grip behind the torso; the strike travels 1.6 rig units forward.
@@ -669,7 +685,7 @@ public static class MainBoss3_AnimGenerators
         p.position[Body] = new Vector3(.28f, -.22f, 0);
         p.angle[Body] = -64f;
         p.angle[Head] = 14f; // -50 degrees in world space, following the forward drive.
-        p.angle[Bottom] = 56f; // Hips stay nearly level; chest and head lead the rush.
+        p.angle[Bottom] = 46f; // Hips lean forward 18 degrees with the 64-degree torso.
         float pelvis = WorldAngle(p, Bottom);
         // Low trailing front leg, with a soft knee; rear knee folds forward and its heel tucks back.
         p.angle[TF] = -43f - pelvis; p.angle[CF] = 20f;
@@ -696,6 +712,16 @@ public static class MainBoss3_AnimGenerators
         Solve(p, SB, AB, HB, shoulder + new Vector2(forward, drop), -1f);
         p.angle[HB] = -5f - WorldAngle(p, AB);
         p.angle[Sword] = 90f - WorldAngle(p, HB);
+    }
+    private static void PlantSkill2PushFoot(Pose p, float heelAngle)
+    {
+        // Foot_F is the rear ground contact in this stance. Keep its visible toe
+        // fixed while the heel rises, then release only when forward travel starts.
+        // Local toe corner from the 83x82 Foot_F artwork (64 PPU, pivot .37/.57).
+        var toe = new Vector2(.44203125f, -.2771875f);
+        Vector2 ankle = World(new Pose(), FF) + new Vector2(-.94f, 0) + toe - Rotate(toe, heelAngle);
+        Solve(p, TF, CF, FF, ankle, 1f);
+        p.angle[FF] = heelAngle - WorldAngle(p, CF);
     }
     private static Pose RushRetreat(float t)
     {
@@ -885,6 +911,8 @@ public static class MainBoss3_AnimGenerators
         var timeSet = new SortedSet<float> { 0, duration };
         int count = Mathf.RoundToInt(duration * SampleRate);
         for (int i = 1; i < count; i++) timeSet.Add(duration * i / count);
+        if (name == "MainBoss3_Skill2")
+            timeSet.UnionWith(new[] { .22f, .34f, .59f, .84f, 1.09f, 1.22f, 1.28f, Skill2DashStart, 1.48f, Skill2DashEnd, 2.16f });
         var times = new List<float>(timeSet);
         var poses = new Pose[times.Count];
         for (int i = 0; i < times.Count; i++)

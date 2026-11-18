@@ -24,3 +24,11 @@ All review commands are explicitly invoked in a disposable project; no automatic
 The old absolute wrist target (1.55, -0.68) kept the elbow folded as the torso leaned. The rush now derives its wrist target from the shoulder and the actual two arm-link lengths, reaches near-full extension at 1.38 seconds, and maintains it through 1.88 seconds. The wrist advances to about X=2.107 rig units while keeping Y=-0.68, so the horizontal blade remains at the established player-height contact line.
 
 31 samples across the rush: minimum shoulder-to-wrist reach is 99.738% of the two link lengths; elbow bend is at most 8.315 degrees. Body/head/leg poses, movement profile, dash interval and ordinary thrust timing remain unchanged. Real-controller skill2/skill3 execution passed 2/2; skill2 emitted all five hit queries (four stabs and final rush) and six audio cues. The full 17-bone end pose still matches Idle exactly. The GIF and 51-second trailer have been regenerated.
+
+## Push-off and pelvis follow-up
+
+The final rush preparation compresses the stance more deeply. Between 1.28 and 1.38 seconds the rear ground-contact toe stays planted, the heel rises 24 degrees, and the supporting knee extends from about 83 to 34 degrees. The torso drives forward/up, then the foot releases as forward travel begins. From 1.38 to 1.48 the leg blends into the airborne rush, rather than sliding immediately into flight.
+
+The pelvis now leans 18 degrees forward with the 64-degree torso (previously 8 degrees); leg angles compensate for that parent rotation. The fully extended sword arm and player-height blade line are retained. Exact animation keys preserve the original thrust impacts and the toe-release boundary.
+
+Checks passed: planted-toe drift 0.003186 rig units; near-full arm reach throughout the rush; no ankle below the rest floor in the sampled pose audit; exact 17-bone return to Idle; real-controller skill2/skill3 2/2, with all five skill2 hit queries. The GIF and 51-second trailer were regenerated and the movie decoded fully.
