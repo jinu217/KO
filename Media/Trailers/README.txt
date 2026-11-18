@@ -16,3 +16,5 @@ Validation
 - Main boss 3 skill2 end pose matches Idle start across all 17 animated bones: zero position, rotation and scale difference. See Documentation/Validation/MainBoss3Skill2_20261118/end-transition.txt. Its targeted actual-controller skill2/skill3 checks previously passed 2/2 and are retained there.
 - Complete movie decode PASS: 1530 frames / 51 seconds. Final equipment, meditation, heartbeat and boss frames visually inspected.
 - Tools run only on explicit invocation in a disposable Unity project. Capture does not save gameplay scenes, inventory or save data.
+
+Main boss 3 rush follow-up: the sword arm now reaches near full extension from the first moving frame, maintaining the prior player-height blade line. Body/leg pose and timing remain unchanged. Full-arm sampling, actual hit checks and idle return passed; GIF and trailer updated.

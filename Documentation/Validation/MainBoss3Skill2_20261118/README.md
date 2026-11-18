@@ -18,3 +18,9 @@ Validation
 
 MainBoss3_Skill2.gif is the staged map/FX preview. runtime-pose.tsv is the separate real-controller/physics trace.
 All review commands are explicitly invoked in a disposable project; no automatic startup tools were added.
+
+## Forward arm extension follow-up
+
+The old absolute wrist target (1.55, -0.68) kept the elbow folded as the torso leaned. The rush now derives its wrist target from the shoulder and the actual two arm-link lengths, reaches near-full extension at 1.38 seconds, and maintains it through 1.88 seconds. The wrist advances to about X=2.107 rig units while keeping Y=-0.68, so the horizontal blade remains at the established player-height contact line.
+
+31 samples across the rush: minimum shoulder-to-wrist reach is 99.738% of the two link lengths; elbow bend is at most 8.315 degrees. Body/head/leg poses, movement profile, dash interval and ordinary thrust timing remain unchanged. Real-controller skill2/skill3 execution passed 2/2; skill2 emitted all five hit queries (four stabs and final rush) and six audio cues. The full 17-bone end pose still matches Idle exactly. The GIF and 51-second trailer have been regenerated.

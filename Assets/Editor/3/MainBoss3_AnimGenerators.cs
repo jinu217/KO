@@ -615,6 +615,16 @@ public static class MainBoss3_AnimGenerators
             p = BlendSkill2Pose(Skill2RushPose(), Skill2ThrustPose(.38f), Smooth((t - Skill2DashEnd) / (2.16f - Skill2DashEnd)));
         else p = BlendSkill2Pose(Skill2ThrustPose(.38f), Idle(0), Smooth((t - 2.16f) / .44f));
 
+        // The sword arm reaches full extension at the first moving frame, while
+        // the torso and legs finish their softer launch blend independently.
+        if (t >= 1.28f && t <= Skill2DashEnd)
+        {
+            var extended = BlendSkill2Pose(p, p, 0);
+            ExtendSkill2RushArm(extended);
+            float reach = Smooth((t - 1.28f) / (Skill2DashStart - 1.28f));
+            foreach (int bone in new[] { SB, AB, HB, Sword })
+                p.angle[bone] = Mathf.LerpAngle(p.angle[bone], extended.angle[bone], reach);
+        }
         // Interpolated knees may dip slightly during landing; move the whole pose
         // only enough to prevent either authored ankle from crossing the floor.
         var rest = new Pose();
@@ -666,13 +676,26 @@ public static class MainBoss3_AnimGenerators
         p.angle[TB] = 72f - pelvis; p.angle[CB] = -133f;
         p.angle[FF] = -6f - WorldAngle(p, CF);
         p.angle[FB] = 6f - WorldAngle(p, CB);
-        Solve(p, SB, AB, HB, new Vector2(1.55f, -.68f), -1f, .07f);
-        p.angle[HB] = -5f - WorldAngle(p, AB);
-        p.angle[Sword] = 90f - WorldAngle(p, HB);
+        ExtendSkill2RushArm(p);
         Solve(p, SF, AF, HF, (Vector2)p.position[Body] + new Vector2(-.30f, .18f), 1f, .06f);
         p.angle[HF] = 10f - WorldAngle(p, AF);
         p.angle[Cape] = -20f;
         return p;
+    }
+    private static void ExtendSkill2RushArm(Pose p)
+    {
+        // Derive reach from the actual two arm links, rather than a nearby
+        // absolute wrist target that folds the elbow as the torso leans.
+        float length = ((Vector2)RestPositions[AB]).magnitude + ((Vector2)RestPositions[HB]).magnitude;
+        Vector2 shoulder = World(p, SB);
+        float reach = length - .003f;
+        // Keep the established player-height blade line while straightening the
+        // whole arm; a horizontal arm would lift the sword above the player.
+        float drop = Mathf.Clamp(-.68f - shoulder.y, -reach * .70f, reach * .20f);
+        float forward = Mathf.Sqrt(reach * reach - drop * drop);
+        Solve(p, SB, AB, HB, shoulder + new Vector2(forward, drop), -1f);
+        p.angle[HB] = -5f - WorldAngle(p, AB);
+        p.angle[Sword] = 90f - WorldAngle(p, HB);
     }
     private static Pose RushRetreat(float t)
     {
