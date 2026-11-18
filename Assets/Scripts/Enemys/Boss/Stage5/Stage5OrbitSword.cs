@@ -184,7 +184,7 @@ public sealed class Stage5OrbitSword : MonoBehaviour
                 // Start the sweep at this stroke's launch, never at the previous angle.
                 previous = contact; previous.center += StartPoint(damagingStrike) - point;
             }
-            if (!hit) hit = Stage5PatternMotion.SweepAttack(strike, owner, previous, contact);
+            if (!hit) hit = Stage5PatternMotion.SweepAttack(strike, owner, previous, contact, includeBody: false);
         }
         previous = contact;
     }

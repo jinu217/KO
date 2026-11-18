@@ -257,25 +257,31 @@ public sealed class Stage4_MidBoss : MidBossController
         if (step.damage <= 0) return;
         Effects?.PlayStep(step, center, lockedDirection);
         hitTargets.Clear();
+        var bodyHit = PlayerOverlappingBody();
 #if UNITY_EDITOR
-        BossSkillExecutor.ObserveHitbox(this, step, center, Physics2D.OverlapBox(center, step.hitboxSize, 0, playerLayer));
+        var observed = Physics2D.OverlapBox(center, step.hitboxSize, 0, playerLayer);
+        BossSkillExecutor.ObserveHitbox(this, step, center, observed != null ? observed : bodyHit);
 #endif
         foreach (Collider2D hit in Physics2D.OverlapBoxAll(center, step.hitboxSize, 0, playerLayer))
+            DamageTarget(step, center, hit);
+        if (bodyHit != null) DamageTarget(step, center, bodyHit);
+    }
+
+    private void DamageTarget(BossAttackStepData step, Vector2 center, Collider2D hit)
+    {
+        if (!BossSkillExecutor.CanDamagePlayer(hit)) return;
+        IDamageable target = hit.GetComponentInParent<IDamageable>();
+        if (target == null || !hitTargets.Add(target)) return;
+        bool knockback = step.knockbackForce != Vector2.zero;
+        target.TakeDamage(GetSkillDamage(step.damage), transform.position, knockback, false);
+        OnSkillAttackHit(step);
+        Rigidbody2D body = hit.attachedRigidbody;
+        if (body != null && knockback)
         {
-            if (!BossSkillExecutor.CanDamagePlayer(hit)) continue;
-            IDamageable target = hit.GetComponentInParent<IDamageable>();
-            if (target == null || !hitTargets.Add(target)) continue;
-            bool knockback = step.knockbackForce != Vector2.zero;
-            target.TakeDamage(GetSkillDamage(step.damage), transform.position, knockback, false);
-            OnSkillAttackHit(step);
-            Rigidbody2D body = hit.attachedRigidbody;
-            if (body != null && knockback)
-            {
-                body.linearVelocity = Vector2.zero;
-                float direction = step.knockbackAwayFromCenter ? Mathf.Sign(body.position.x - center.x) : lockedDirection;
-                if (direction == 0) direction = lockedDirection;
-                body.AddForce(new Vector2(direction * step.knockbackForce.x, step.knockbackForce.y), ForceMode2D.Impulse);
-            }
+            body.linearVelocity = Vector2.zero;
+            float direction = step.knockbackAwayFromCenter ? Mathf.Sign(body.position.x - center.x) : lockedDirection;
+            if (direction == 0) direction = lockedDirection;
+            body.AddForce(new Vector2(direction * step.knockbackForce.x, step.knockbackForce.y), ForceMode2D.Impulse);
         }
     }
     private void Pull(BossAttackStepData step)

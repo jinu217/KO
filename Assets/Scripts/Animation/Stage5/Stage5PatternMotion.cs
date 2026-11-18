@@ -49,16 +49,17 @@ public static class Stage5PatternMotion
         Bounds bounds=BossSkillExecutor.AttackBounds(step,owner);
         foreach(var hit in Physics2D.OverlapBoxAll(bounds.center,bounds.size,0,owner.PlayerLayer))
             if (!(owner is IBossHitValidationContext validation) || validation.CanHitPlayer(hit)) return true;
-        return false;
+        var bodyHit = BossSkillExecutor.FindMeleeBodyContact(step, owner);
+        return bodyHit != null && (!(owner is IBossHitValidationContext bodyValidation) || bodyValidation.CanHitPlayer(bodyHit));
     }
-    public static bool SweepAttack(BossAttackStepData step, IBossSkillContext owner, Bounds previous, Bounds current)
+    public static bool SweepAttack(BossAttackStepData step, IBossSkillContext owner, Bounds previous, Bounds current, bool includeBody = true)
     {
         float spacing=Mathf.Max(.08f,Mathf.Min(current.size.x,current.size.y)*.4f);
         int count=Mathf.Clamp(Mathf.CeilToInt(Vector3.Distance(previous.center,current.center)/spacing),1,64);
         for(int i=0;i<=count;i++)
         {
             float t=(float)i/count;
-            if(BossSkillExecutor.HitPlayerAt(step,owner,new Bounds(Vector3.Lerp(previous.center,current.center,t),Vector3.Lerp(previous.size,current.size,t))))return true;
+            if(BossSkillExecutor.HitPlayerAt(step,owner,new Bounds(Vector3.Lerp(previous.center,current.center,t),Vector3.Lerp(previous.size,current.size,t)), includeBody))return true;
         }
         return false;
     }

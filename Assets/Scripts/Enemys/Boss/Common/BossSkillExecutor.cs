@@ -602,7 +602,24 @@ public static class BossSkillExecutor
     private static bool IsPlayerInHitbox(BossAttackStepData step, IBossSkillContext context)
     {
         Bounds bounds = AttackBounds(step, context);
-        return Physics2D.OverlapBox(bounds.center, bounds.size, 0f, context.PlayerLayer) != null;
+        return FindAttackContact(step, context, bounds) != null;
+    }
+
+    internal static Collider2D FindAttackContact(BossAttackStepData step, IBossSkillContext context,
+        Bounds bounds, bool includeBody = true)
+    {
+        var hit = Physics2D.OverlapBox(bounds.center, bounds.size, 0f, context.PlayerLayer);
+        if (hit != null || !includeBody) return hit;
+        return FindMeleeBodyContact(step, context);
+    }
+
+    internal static Collider2D FindMeleeBodyContact(BossAttackStepData step, IBossSkillContext context)
+    {
+        if (step.damage <= 0f || !(context is MidBossController boss)) return null;
+        bool attachedAttack = step.actionType == BossActionType.MeleeAttack
+            || step.actionType == BossActionType.DashAttack || step.actionType == BossActionType.Slam
+            || (step.actionType == BossActionType.PersistentHitbox && boss is Stage3_MainBoss);
+        return attachedAttack ? boss.PlayerOverlappingBody() : null;
     }
 
     // 피해를 거부하는 회피는 적중 알림과 별도 넉백도 발생시키지 않는다.
@@ -654,11 +671,11 @@ public static class BossSkillExecutor
         return HitPlayerAt(step, context, bounds);
     }
 
-    public static bool HitPlayerAt(BossAttackStepData step, IBossSkillContext context, Bounds bounds)
+    public static bool HitPlayerAt(BossAttackStepData step, IBossSkillContext context, Bounds bounds, bool includeBody = true)
     {
         if (step.damage <= 0f || bounds.size.x <= 0f || bounds.size.y <= 0f) return false;
         Vector2 center = bounds.center;
-        Collider2D hit = Physics2D.OverlapBox(center, bounds.size, 0f, context.PlayerLayer);
+        Collider2D hit = FindAttackContact(step, context, bounds, includeBody);
 #if UNITY_EDITOR
         LastObservedBounds = bounds;
         HitboxObserved?.Invoke(context, step, center, hit);

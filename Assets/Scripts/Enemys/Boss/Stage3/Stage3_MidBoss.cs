@@ -183,7 +183,7 @@ public sealed class Stage3_MidBoss : MidBossController, IBossTimedMovementContex
                     if (!stopped && remaining > 0 && Time.time >= nextHit)
                     {
                         Vector2 center = (Vector2)transform.position + new Vector2(lookDirection * step.hitboxOffset.x, step.hitboxOffset.y);
-                        var hit = Physics2D.OverlapBox(center, step.hitboxSize, 0, playerLayer);
+                        var hit = BossSkillExecutor.FindAttackContact(step, this, new Bounds(center, step.hitboxSize));
                         if (BossSkillExecutor.CanDamagePlayer(hit))
                         {
                             yield return BossSkillExecutor.ExecuteRepeatedAttacks(single, this);

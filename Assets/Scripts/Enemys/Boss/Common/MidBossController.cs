@@ -51,6 +51,23 @@ public class MidBossController : MonoBehaviour, IDamageable, IBossSkillContext
     protected Rigidbody2D rb;
     protected SpriteRenderer spriteRenderer;
     protected Collider2D bossCollider;
+    private Collider2D playerBodyCollider;
+
+    internal Collider2D PlayerOverlappingBody()
+    {
+        if (bossCollider == null || !bossCollider.isActiveAndEnabled || playerTransform == null)
+            return null;
+        if (playerBodyCollider == null || playerBodyCollider.transform != playerTransform)
+            playerBodyCollider = playerTransform.GetComponent<Collider2D>();
+        if (playerBodyCollider == null || !playerBodyCollider.isActiveAndEnabled
+            || (playerLayer.value & (1 << playerBodyCollider.gameObject.layer)) == 0
+            || !bossCollider.bounds.Intersects(playerBodyCollider.bounds))
+            return null;
+
+        // Boss/player movement ignores collisions. Test the actual collider shapes at impact.
+        var separation = bossCollider.Distance(playerBodyCollider);
+        return separation.isValid && separation.isOverlapped ? playerBodyCollider : null;
+    }
     protected Transform playerTransform;
     protected int lookDirection = 1;
 
@@ -179,9 +196,9 @@ public class MidBossController : MonoBehaviour, IDamageable, IBossSkillContext
         if (player != null)
         {
             playerTransform = player.transform;
-            Collider2D playerCollider = player.GetComponent<Collider2D>();
-            if (bossCollider != null && playerCollider != null)
-                Physics2D.IgnoreCollision(bossCollider, playerCollider, true);
+            playerBodyCollider = player.GetComponent<Collider2D>();
+            if (bossCollider != null && playerBodyCollider != null)
+                Physics2D.IgnoreCollision(bossCollider, playerBodyCollider, true);
         }
 
         lastSkillTimes = new float[data.skills != null ? data.skills.Count : 0];

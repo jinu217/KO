@@ -96,7 +96,7 @@ public sealed class Stage3_MainBoss : MainBossController, IBossTimedMovementCont
                 if (!stopped && singleHit != null && hits < damage.attackCount && now >= nextHit)
                 {
                     Bounds contact = BossSkillExecutor.AttackBounds(damage, this);
-                    Collider2D hit = Physics2D.OverlapBox(contact.center, contact.size, 0f, PlayerLayer);
+                    Collider2D hit = BossSkillExecutor.FindAttackContact(damage, this, contact);
                     if (BossSkillExecutor.CanDamagePlayer(hit))
                     {
                         yield return BossSkillExecutor.ExecuteRepeatedAttacks(singleHit, this);
