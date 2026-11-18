@@ -51,9 +51,15 @@ public class EndingSceneController : MonoBehaviour
     [SerializeField] private float continueBlinkSpeed = 1f;
     private Coroutine continueBlinkCoroutine;
 
-    //============== 엔딩 BGM 페이드 아웃 ==============
-    [Header("엔딩 BGM")]
-    [SerializeField] private float bgmFadeOutDuration = 1.5f;
+    [Header("크레딧")]
+    [SerializeField] private CanvasGroup creditsPanel;
+    [SerializeField] private TMP_Text creditsRolesText;
+    [SerializeField] private TMP_Text creditsNamesText;
+    [SerializeField, Min(0f)] private float creditsFadeDuration = 1.2f;
+    [SerializeField, Min(0f)] private float creditsStartDelay = 0.5f;
+    [SerializeField, Min(0f)] private float creditsNamesDelay = 0.5f;
+    [SerializeField, Min(1f)] private float creditsTypingSpeed = 20f;
+    [SerializeField, Min(0f)] private float creditsHoldDuration = 5f;
 
     //============== 엔딩 테스트 모드 ==============
     [Header("테스트 모드")]
@@ -99,31 +105,102 @@ public class EndingSceneController : MonoBehaviour
         isReturningToTitle = true;
         canReturnToTitle = false;
 
-        //============== 엔딩 BGM 페이드 아웃 시작 ==============
-        float bgmFade = Mathf.Max(0f, bgmFadeOutDuration);
+        if (continueBlinkCoroutine != null)
+            StopCoroutine(continueBlinkCoroutine);
+        if (continueText != null)
+            continueText.gameObject.SetActive(false);
 
-        if (bgmFade > 0f && AudioManager.Instance != null)
-            AudioManager.Instance.FadeOutBGM(bgmFade);
+        if (creditsPanel != null && creditsRolesText != null && creditsNamesText != null)
+        {
+            creditsRolesText.maxVisibleCharacters = 0;
+            creditsNamesText.maxVisibleCharacters = 0;
+            creditsPanel.alpha = 0f;
+            creditsPanel.gameObject.SetActive(true);
+            creditsPanel.transform.SetAsLastSibling();
 
-        float startTime = Time.unscaledTime;
-
-        //============== 화면 페이드 아웃 ==============
-        if (fadeManager != null)
-            yield return StartCoroutine(fadeManager.FadeOut());
-
-        //============== 화면 페이드가 먼저 끝났다면 BGM 페이드가 끝날 때까지 대기 ==============
-        float remaining = bgmFade - (Time.unscaledTime - startTime);
-
-        if (remaining > 0f)
-            yield return new WaitForSecondsRealtime(remaining);
+            float elapsed = 0f;
+            while (elapsed < creditsFadeDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                creditsPanel.alpha = Mathf.Clamp01(elapsed / creditsFadeDuration);
+                yield return null;
+            }
+            creditsPanel.alpha = 1f;
+            yield return new WaitForSecondsRealtime(creditsStartDelay);
+            yield return TypeCredits(creditsRolesText);
+            yield return new WaitForSecondsRealtime(creditsNamesDelay);
+            yield return TypeCredits(creditsNamesText);
+            // Keep the black background opaque; fade only the lettering in the last second.
+            float holdStart = Time.unscaledTime;
+            float fadeStart = Mathf.Max(0f, creditsHoldDuration - 1f);
+            while (Time.unscaledTime - holdStart < creditsHoldDuration)
+            {
+                float holdElapsed = Time.unscaledTime - holdStart;
+                float alpha = 1f - Mathf.Clamp01(holdElapsed - fadeStart);
+                Color roleColor = creditsRolesText.color;
+                Color nameColor = creditsNamesText.color;
+                roleColor.a = nameColor.a = alpha;
+                creditsRolesText.color = roleColor;
+                creditsNamesText.color = nameColor;
+                yield return null;
+            }
+            Color finalRoleColor = creditsRolesText.color;
+            Color finalNameColor = creditsNamesText.color;
+            finalRoleColor.a = finalNameColor.a = 0f;
+            creditsRolesText.color = finalRoleColor;
+            creditsNamesText.color = finalNameColor;
+        }
+        else
+        {
+            Debug.LogError("[EndingSceneController] 크레딧 UI가 연결되지 않았습니다.");
+            if (fadeManager != null)
+                yield return StartCoroutine(fadeManager.FadeOut());
+        }
 
         SceneManager.LoadScene(titleSceneName);
+    }
+
+    private IEnumerator TypeCredits(TMP_Text text)
+    {
+        text.ForceMeshUpdate();
+        int count = 0;
+        for (int i = 0; i < text.textInfo.lineCount; i++)
+        {
+            TMP_LineInfo line = text.textInfo.lineInfo[i];
+            count = Mathf.Max(count, line.lastVisibleCharacterIndex - line.firstCharacterIndex + 1);
+        }
+        float visible = 0f;
+        text.maxVisibleCharacters = int.MaxValue;
+        while (visible < count)
+        {
+            visible += Mathf.Max(1f, creditsTypingSpeed) * Time.unscaledDeltaTime;
+            int columns = Mathf.FloorToInt(visible);
+            text.ForceMeshUpdate();
+            for (int i = 0; i < text.textInfo.characterCount; i++)
+            {
+                TMP_CharacterInfo character = text.textInfo.characterInfo[i];
+                int column = i - text.textInfo.lineInfo[character.lineNumber].firstCharacterIndex;
+                if (!character.isVisible || column < columns)
+                    continue;
+                Color32[] colors = text.textInfo.meshInfo[character.materialReferenceIndex].colors32;
+                for (int vertex = 0; vertex < 4; vertex++)
+                    colors[character.vertexIndex + vertex].a = 0;
+            }
+            text.UpdateVertexData(TMP_VertexDataUpdateFlags.Colors32);
+            yield return null;
+        }
+        text.ForceMeshUpdate();
     }
 
 
     //============== 엔딩 초기화 ==============
     private void InitializeEnding()
     {
+        if (creditsPanel != null)
+        {
+            creditsPanel.alpha = 0f;
+            creditsPanel.gameObject.SetActive(false);
+        }
         //============== 엔딩 판정 / 테스트 모드 ==============
         if (useTestMode)
         {
