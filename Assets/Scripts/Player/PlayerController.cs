@@ -891,6 +891,14 @@ public class PlayerController : MonoBehaviour, IDamageable
         animator.SetBool(AnimIsDownJumping, isDownJumping);
         if (HasPlungeParameter("IsEmpoweredDownJump", AnimatorControllerParameterType.Bool))
             animator.SetBool("IsEmpoweredDownJump", isEmpoweredDownJump || isAirPlunging || Time.time < empoweredLandingAnimationUntil);
+
+        // 대시 진행 여부: Dash 상태는 이 값이 꺼질 때 Idle/Run/Fall로 빠져나간다
+        if (HasPlungeParameter("IsDashing", AnimatorControllerParameterType.Bool))
+            animator.SetBool("IsDashing", isDashing);
+        // 대시가 끝났는데 소비되지 않은 Dash 트리거는 지운다
+        // (강화 하강 중 대시하면 트리거가 남아 있다가 착지 후 뒤늦게 재생되는 문제 방지)
+        if (!isDashing)
+            animator.ResetTrigger(AnimDash);
     }
 
     // 입력 콜백: 이동(인벤토리 열림 중에는 인벤토리 커서 이동에 사용)
