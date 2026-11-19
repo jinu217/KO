@@ -508,6 +508,12 @@ public class PlayerController : MonoBehaviour, IDamageable
     [Tooltip("강화 하강/낙하 디버그 로그 출력")]
     public bool debugEmpoweredDownJump = false;
 
+    [Header("공중 강화 하강 설정")]
+    [Tooltip("점프·낙하 중 아래 키를 새로 누르면 강화 하강. 발밑 땅까지 이 높이 이상일 때만 발동")]
+    public float airPlungeMinHeight = 1.5f;
+    [Tooltip("공중 강화 하강 착지 후 다시 쓸 수 있기까지의 시간")]
+    public float airPlungeCooldown = 1f;
+
     [Header("낙하 데미지/스턴 설정")]
     [Tooltip("이 높이 이상 떨어지면 낙하 데미지 적용")]
     public float fallDamageMinHeight = 10.0f;
@@ -520,6 +526,9 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private bool isDownJumping;       // 하향 점프 진행 중 여부
     private bool isEmpoweredDownJump; // 강화 하향 점프 여부
+    private bool isAirPlunging;        // 공중 강화 하강 중 여부 (얇은 발판 하향 점프와 별도)
+    private float airPlungeStartY;     // 공중 강화 하강을 시작한 높이 (충격 피해 거리 계산용)
+    private float airPlungeReadyTime;  // 공중 강화 하강을 다시 쓸 수 있는 시각
     private float downJumpStartTime = -999f;
     private bool empowerWindowActive; // 강화 하강 입력 허용 창 활성 여부
     private bool wasDownInputHeld;    // 직전 프레임에 아래 입력이 유지되었는지
@@ -779,7 +788,10 @@ public class PlayerController : MonoBehaviour, IDamageable
         }
         else
         {
-            wasDownInputHeld = moveInput.y < -0.1f;
+            bool isDownHeld = moveInput.y < -0.1f;
+            if (isDownHeld && !wasDownInputHeld)
+                TryStartAirPlunge();
+            wasDownInputHeld = isDownHeld;
         }
 
         // 코요테 타임 & 점프 횟수/버퍼 관리
@@ -819,6 +831,12 @@ public class PlayerController : MonoBehaviour, IDamageable
             {
                 rb.gravityScale = originalGravity * empoweredDownJumpFallSpeedMultiplier;
             }
+            else if (isAirPlunging)
+            {
+                // FixedUpdate가 airGravityScale을 적용하므로 이 값으로 가속을 유지한다
+                airGravityScale = originalGravity * empoweredDownJumpFallSpeedMultiplier;
+                rb.gravityScale = airGravityScale;
+            }
             else if (isJumpHeld && !isGrounded && rb.linearVelocity.y > 0f)
             {
                 jumpHoldTimer += Time.deltaTime;
@@ -841,6 +859,10 @@ public class PlayerController : MonoBehaviour, IDamageable
         // 이동 지연 타이머 갱신
         if (isMoveDelayed && Time.time >= moveDelayEndTime)
             isMoveDelayed = false;
+
+        // 공중 강화 하강 착지 충격 (낙하 피해는 아래에서 평소대로 처리)
+        if (isAirPlunging && isGrounded && rb.linearVelocity.y <= 0f)
+            LandAirPlunge();
 
         // 착지 시 낙하 데미지/스턴 처리
         if (!wasGrounded && isGrounded)
@@ -868,7 +890,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         animator.SetBool(AnimIsGrounded, suppressAir || isGrounded);
         animator.SetBool(AnimIsDownJumping, isDownJumping);
         if (HasPlungeParameter("IsEmpoweredDownJump", AnimatorControllerParameterType.Bool))
-            animator.SetBool("IsEmpoweredDownJump", isEmpoweredDownJump || Time.time < empoweredLandingAnimationUntil);
+            animator.SetBool("IsEmpoweredDownJump", isEmpoweredDownJump || isAirPlunging || Time.time < empoweredLandingAnimationUntil);
     }
 
     // 입력 콜백: 이동(인벤토리 열림 중에는 인벤토리 커서 이동에 사용)
@@ -1096,6 +1118,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     // 대쉬 실행 루틴(중력 무시 + 일정 거리 직진 후 정지)
     private IEnumerator DashAction()
     {
+        CancelAirPlunge();
         isDashing = true;
         if (animator != null) animator.SetTrigger(AnimDash);
 
@@ -1461,6 +1484,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     public void SetDialoguePhysicsLocked(bool locked)
     {
+        if (locked) CancelAirPlunge();
         dialoguePhysicsLocked = locked;
         if (rb == null) return;
 
@@ -1495,6 +1519,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     public void StartAutoMoveForward(float speed)
     {
+        CancelAirPlunge();
         PauseKeyboardControl();
 
         if (dashRoutine != null)
@@ -1740,6 +1765,7 @@ public class PlayerController : MonoBehaviour, IDamageable
                 suppressKnockbackAirAnimation = true;
                 knockbackAirAnimationUnlockTime = Time.time + Mathf.Max(0f, knockbackDuration);
             }
+            CancelAirPlunge();
             isKnockback = true;
             rb.linearVelocity = Vector2.zero;
 
@@ -2079,6 +2105,63 @@ public class PlayerController : MonoBehaviour, IDamageable
     }
 
     // 하강 시작 후 일정 시간 내 "아래" 신규 입력을 받으면 강화 하강 전환
+    //============== 공중 강화 하강 ==============
+    // 점프·낙하 중 아래 키를 새로 누르면 발동한다. (얇은 발판 하향 점프의 강화 하강과 별도)
+    // 조건: 발밑 땅까지 airPlungeMinHeight 이상, 쿨다운 종료, 대시·넉백·경직·조작 잠금 아님
+    private void TryStartAirPlunge()
+    {
+        if (isGrounded || isAirPlunging || isDownJumping || isGameOver || isMeditating) return;
+        if (isDashing || isKnockback || isMoveDelayed || attackMovementLocked || IsControlBlocked || dialoguePhysicsLocked) return;
+        if (Time.time < airPlungeReadyTime) return;
+        if (playerStatus != null && !playerStatus.CanMove) return;
+        if (TutorialManager.Instance != null && !TutorialManager.Instance.CanUseEmpoweredDownJump()) return;
+
+        // 발밑 땅이 너무 가까우면 발동하지 않는다 (낮은 점프로 연타하는 것 방지)
+        Vector2 origin = groundCheck != null ? (Vector2)groundCheck.position : (Vector2)transform.position;
+        if (Physics2D.Raycast(origin, Vector2.down, airPlungeMinHeight, groundLayer | thinFloorLayer).collider != null)
+            return;
+
+        isAirPlunging = true;
+        airPlungeStartY = transform.position.y;
+        isJumpHeld = false;
+
+        // 상승 중이면 즉시 하강으로 전환하고, 하강 중이면 속도를 보정한다
+        float vy = rb.linearVelocity.y;
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x,
+            vy > 0f ? 0f : vy * empoweredDownJumpFallSpeedMultiplier);
+
+        if (debugEmpoweredDownJump)
+            Debug.Log($"[AirPlunge] Start y={airPlungeStartY:F2} t={Time.time:F3}");
+    }
+
+    private void LandAirPlunge()
+    {
+        isAirPlunging = false;
+        airPlungeReadyTime = Time.time + Mathf.Max(0f, airPlungeCooldown);
+        airGravityScale = originalGravity;
+
+        float fallenDist = Mathf.Max(0f, airPlungeStartY - transform.position.y);
+        if (debugEmpoweredDownJump)
+            Debug.Log($"[AirPlunge] Landing impact fallen={fallenDist:F2} t={Time.time:F3}");
+
+        ApplyEmpoweredDownJumpImpact(fallenDist);
+        ApplyMoveDelay(empoweredDownJumpMoveDelay);
+        if (HasPlungeParameter("EmpoweredLand", AnimatorControllerParameterType.Trigger))
+        {
+            empoweredLandingAnimationUntil = Time.time + .35f;
+            animator.ResetTrigger("EmpoweredLand");
+            animator.SetTrigger("EmpoweredLand");
+        }
+    }
+
+    // 대시·넉백·자동 이동·대화 시작 시 공중 강화 하강을 취소한다 (충격 없음, 쿨다운 없음)
+    private void CancelAirPlunge()
+    {
+        if (!isAirPlunging) return;
+        isAirPlunging = false;
+        airGravityScale = originalGravity;
+    }
+
     private void HandleEmpoweredDownJumpInput()
     {
         if (!empowerWindowActive || isEmpoweredDownJump)

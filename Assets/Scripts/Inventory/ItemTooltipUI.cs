@@ -73,6 +73,8 @@ public class ItemTooltipUI : MonoBehaviour
 
         // 고정 위치
         tooltipTransform.anchoredPosition = new Vector2(-150f, -305f);
+        // 일부 씬에 크기 0으로 저장된 툴팁이 있어 보이지 않던 문제 방지
+        tooltipTransform.localScale = Vector3.one;
     }
 
     //============== 이름 스타일 적용 ==============
