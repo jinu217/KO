@@ -4988,7 +4988,7 @@ Transform:
   m_GameObject: {fileID: 214827965}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 3.9, y: 1.8, z: 0}
+  m_LocalPosition: {x: 3.9, y: 1.9, z: 0}
   m_LocalScale: {x: -1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -13387,10 +13387,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29a2fcaa54d303d4aa67a2b79f4bd4f1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneTransitionManager
-  previousSceneProgress: 0.45
-  minimumPreviousSceneDuration: 0.35
-  minimumNextSceneDuration: 0.25
-  completedHoldDuration: 0.15
 --- !u!1001 &642448286
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -38931,7 +38927,7 @@ Transform:
   m_GameObject: {fileID: 1875021532}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 3, y: 1.21, z: 0}
+  m_LocalPosition: {x: 3.9, y: 1.4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -94520,6 +94516,10 @@ MonoBehaviour:
   persistent:
     playTime: 0
     deathCount: 0
+    hasClearedGame: 0
+    lastCompletedEnding: 0
+    lastCompletedHeroineChoice: 0
+    lastCompletedBossChoice: 0
     nextStage: 
     soul: 0
     bonusAttackDamage: 0
@@ -94544,6 +94544,8 @@ MonoBehaviour:
     maxHp: 60
     sp: 100
     bpm: 91
+    exhausted: 0
+    exhaustedElapsed: 0
     inventoryItemIds: 
     weaponItemId: -1
     handItemId: -1
@@ -94573,6 +94575,9 @@ MonoBehaviour:
     currentScene: 
     spawnId: 
     inBossFight: 0
+    defeatedBossIds: []
+    openedChestIds: []
+    chestSeed: -1802151774
     currentBossID: 
     killCount: 0
     midBossKillCount: 0
