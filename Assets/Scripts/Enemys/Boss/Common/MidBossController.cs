@@ -53,6 +53,43 @@ public class MidBossController : MonoBehaviour, IDamageable, IBossSkillContext
     protected Collider2D bossCollider;
     private Collider2D playerBodyCollider;
 
+    internal Collider2D FindStrikeFollowThrough(BossAttackStepData step, Bounds weapon)
+    {
+        if (bossCollider == null || !bossCollider.isActiveAndEnabled) return null;
+        bool sweep = step.actionType == BossActionType.Slam || (Effects != null && Effects.SweepsPastBody(step));
+        Bounds body = bossCollider.bounds;
+        Vector2 authoredCenter = (Vector2)transform.position + new Vector2(
+            LookDirection * step.hitboxOffset.x, step.hitboxOffset.y);
+        // The impact pose can be above the player, or the blade can already be retracting.
+        // Keep the original weapon query and also cover the intended swing at standing height.
+        float origin = body.center.x;
+        float weaponEnd = LookDirection > 0 ? weapon.max.x : weapon.min.x;
+        float forward = (weaponEnd - origin) * LookDirection;
+        float bottom = weapon.min.y;
+        float top = weapon.max.y;
+        if (sweep)
+        {
+            float authoredReach = (authoredCenter.x - origin) * LookDirection + step.hitboxSize.x * .5f;
+            forward = Mathf.Max(forward, authoredReach);
+            bottom = authoredCenter.y - step.hitboxSize.y * .5f;
+            top = authoredCenter.y + step.hitboxSize.y * .5f;
+            if (this is Stage1_MidBoss axe)
+                forward = Mathf.Max(forward + axe.MeleeReachBonus, Mathf.Max(weapon.size.x, weapon.size.y));
+        }
+        const float tipAllowance = .35f;
+        if (sweep && (weapon.min.y < bottom || weapon.max.y > top))
+        {
+            var tip = new Vector2(weaponEnd + LookDirection * tipAllowance * .5f, weapon.center.y);
+            var atTip = Physics2D.OverlapBox(tip, new Vector2(tipAllowance, weapon.size.y + .30f), 0f, playerLayer);
+            if (atTip != null) return atTip;
+        }
+        float front = origin + LookDirection * (Mathf.Max(0f, forward) + tipAllowance);
+        float back = sweep ? origin - LookDirection * (body.extents.x + .45f) : origin;
+        Vector2 size = new Vector2(Mathf.Abs(front - back), top - bottom + .30f);
+        Vector2 center = new Vector2((front + back) * .5f, (bottom + top) * .5f);
+        return Physics2D.OverlapBox(center, size, 0f, playerLayer);
+    }
+
     internal Collider2D PlayerOverlappingBody()
     {
         if (bossCollider == null || !bossCollider.isActiveAndEnabled || playerTransform == null)

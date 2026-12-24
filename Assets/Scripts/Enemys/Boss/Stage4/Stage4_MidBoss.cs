@@ -257,7 +257,8 @@ public sealed class Stage4_MidBoss : MidBossController
         if (step.damage <= 0) return;
         Effects?.PlayStep(step, center, lockedDirection);
         hitTargets.Clear();
-        var bodyHit = PlayerOverlappingBody();
+        var bodyHit = FindStrikeFollowThrough(step, new Bounds(center, step.hitboxSize));
+        if (bodyHit == null) bodyHit = PlayerOverlappingBody();
 #if UNITY_EDITOR
         var observed = Physics2D.OverlapBox(center, step.hitboxSize, 0, playerLayer);
         BossSkillExecutor.ObserveHitbox(this, step, center, observed != null ? observed : bodyHit);

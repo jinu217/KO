@@ -610,16 +610,18 @@ public static class BossSkillExecutor
     {
         var hit = Physics2D.OverlapBox(bounds.center, bounds.size, 0f, context.PlayerLayer);
         if (hit != null || !includeBody) return hit;
-        return FindMeleeBodyContact(step, context);
+        return FindAdditionalMeleeContact(step, context, bounds);
     }
 
-    internal static Collider2D FindMeleeBodyContact(BossAttackStepData step, IBossSkillContext context)
+    internal static Collider2D FindAdditionalMeleeContact(BossAttackStepData step, IBossSkillContext context, Bounds weapon)
     {
         if (step.damage <= 0f || !(context is MidBossController boss)) return null;
         bool attachedAttack = step.actionType == BossActionType.MeleeAttack
             || step.actionType == BossActionType.DashAttack || step.actionType == BossActionType.Slam
             || (step.actionType == BossActionType.PersistentHitbox && boss is Stage3_MainBoss);
-        return attachedAttack ? boss.PlayerOverlappingBody() : null;
+        if (!attachedAttack) return null;
+        var followThrough = boss.FindStrikeFollowThrough(step, weapon);
+        return followThrough != null ? followThrough : boss.PlayerOverlappingBody();
     }
 
     // 피해를 거부하는 회피는 적중 알림과 별도 넉백도 발생시키지 않는다.

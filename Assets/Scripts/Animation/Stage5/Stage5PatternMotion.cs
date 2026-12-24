@@ -49,7 +49,7 @@ public static class Stage5PatternMotion
         Bounds bounds=BossSkillExecutor.AttackBounds(step,owner);
         foreach(var hit in Physics2D.OverlapBoxAll(bounds.center,bounds.size,0,owner.PlayerLayer))
             if (!(owner is IBossHitValidationContext validation) || validation.CanHitPlayer(hit)) return true;
-        var bodyHit = BossSkillExecutor.FindMeleeBodyContact(step, owner);
+        var bodyHit = BossSkillExecutor.FindAdditionalMeleeContact(step, owner, bounds);
         return bodyHit != null && (!(owner is IBossHitValidationContext bodyValidation) || bodyValidation.CanHitPlayer(bodyHit));
     }
     public static bool SweepAttack(BossAttackStepData step, IBossSkillContext owner, Bounds previous, Bounds current, bool includeBody = true)

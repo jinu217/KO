@@ -454,6 +454,13 @@ public sealed class BossEffects : MonoBehaviour
         if (kind == Kind.Horizontal) angle = -90;
         return kind;
     }
+    internal bool SweepsPastBody(BossAttackStepData step)
+    {
+        int pulse = pulses.TryGetValue(step, out int played) ? Mathf.Max(0, played - 1) : 0;
+        var kind = Resolve(step, pulse, out _);
+        if (kind == Kind.Punch) return step.stepName != null && step.stepName.Contains("훅");
+        return kind == Kind.Down || kind == Kind.Up || kind == Kind.Horizontal || kind == Kind.Spin;
+    }
     Kind ResolveExisting(BossAttackStepData step, int pulse, out float angle)
     {
         angle = 0;
