@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3207274789780336389
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4655972891641806870}
+  - component: {fileID: 768374810847822470}
+  m_Layer: 0
+  m_Name: HeartbeatAudio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4655972891641806870
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3207274789780336389}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 44.68697, y: 311.71362, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &768374810847822470
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3207274789780336389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73de3695cd7f59c4691473943a28ba51, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeartbeatAudio
+  playerStatus: {fileID: 0}
+  heartbeatGroup: {fileID: -4086860494407488313, guid: dc4c6be4b0632d8489fe4a6e3ff549c9, type: 2}
+  beatClip: {fileID: 8300000, guid: 166071a30d96e3e42b848eb2d70ba802, type: 3}
+  secondBeatClip: {fileID: 0}
+  secondBeatVolumeRatio: 0.2
+  secondBeatPitchRatio: 0.5
+  beatStartTime: 0
+  beatLength: 0.7
+  secondBeatStartTime: 1
+  secondBeatLength: 1.7
+  segmentFadeOut: 0.03
+  ranks:
+  - volume: 0.3
+    pitch: 0.9
+    lowpassHz: 22000
+  - volume: 0.5
+    pitch: 1
+    lowpassHz: 8000
+  - volume: 0.75
+    pitch: 1.1
+    lowpassHz: 3000
+  - volume: 1
+    pitch: 1.2
+    lowpassHz: 900
+  bgmLowpassParam: BGMLowpass
+  sfxLowpassParam: SFXLowpass
+  muffleSpeed: 3
+  machineHeartCount: 5
+  machineBeatClip: {fileID: 8300000, guid: 10dabf6e005c3e1489e245f7c430fb42, type: 3}
+  machineSecondBeatClip: {fileID: 0}
+  machineSecondBeatVolumeRatio: 0.2
+  machineSecondBeatPitchRatio: 0.5
+  machineSecondBeatDelay: 0.16
+  machineBeatStartTime: 0
+  machineBeatLength: 0.7
+  machineSecondBeatStartTime: 1
+  machineSecondBeatLength: 1.7
+  machineRanks:
+  - volume: 0.3
+    pitch: 0.9
+    delay: 0.85
+  - volume: 0.65
+    pitch: 1
+    delay: 0.55
+  - volume: 0.85
+    pitch: 1.1
+    delay: 0.32
+  - volume: 1
+    pitch: 1.2
+    delay: 0.16
